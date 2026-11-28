@@ -131,17 +131,13 @@ jobs:
 
 
       - name: Publish direct APK download (pre-release)
-        env:
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          TAG="qa-2.5d-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}"
-          gh release create "$TAG" app/build/outputs/apk/debug/app-debug.apk \\
-            --repo "$GITHUB_REPOSITORY" \\
-            --title "FAMILY COLONY 2.5D QA ${GITHUB_RUN_NUMBER}" \\
-            --notes "Debug APK direct-download test build. Separate test package; not final release." \\
-            --prerelease
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: qa-2.5d-${{ github.run_number }}-${{ github.run_attempt }}
+          name: FAMILY COLONY 2.5D QA ${{ github.run_number }}
+          prerelease: true
+          body: Debug APK direct-download test build. Separate test package; not final release.
+          files: app/build/outputs/apk/debug/app-debug.apk
 
       - name: Report internal APK size
         shell: bash
