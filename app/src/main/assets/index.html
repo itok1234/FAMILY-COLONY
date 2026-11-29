@@ -316,6 +316,14 @@ main{padding:30px 0 60px}.hero{display:grid;grid-template-columns:1.15fr .85fr;g
   .app-layout>.sidebar.mobile-nav-open{display:block!important}
   .app-layout>.content{display:block!important;width:100%!important}
 }
+
+/* HOME FIRST — approved 2.5D plaza must appear immediately after member login.
+   Keep the existing navigation available, but move it below the home content on phones. */
+@media (orientation:portrait){
+  #workspace .app-layout{display:flex!important;flex-direction:column!important}
+  #workspace .content{order:1!important;min-width:0;width:100%}
+  #workspace .sidebar{order:2!important;position:static!important}
+}
 </style>
 <script>window.FC_SUPABASE_URL="https://irwtnqekrwhgompulach.supabase.co";</script>
 </head>
