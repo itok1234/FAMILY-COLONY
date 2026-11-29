@@ -187,6 +187,29 @@ main{padding:30px 0 60px}.hero{display:grid;grid-template-columns:1.15fr .85fr;g
 .fc-home-cards .module-card h3{color:#e4dccb;font-weight:700}.fc-home-cards .module-card p{color:#aebdcb;}
 @media(max-width:420px){.fc-home-sky{height:180px}.fc-home-land{height:335px}.fc-home-road{height:290px}.hall{top:14px}.chat,.arcade{top:120px}.music{top:188px}.fc-home-building .building-body{font-size:9px;padding:8px 3px}.fc-home-building .building-roof{height:49px}.fc-home-stat{padding:11px 5px}}
 
+
+/* TRUE 2.5D HOME — depth hierarchy, sculpted terrain and premium micro-interactions */
+.fc-home{isolation:isolate;overflow:hidden;transform:translateZ(0);}
+.fc-home-sky{position:relative;overflow:hidden;background:linear-gradient(180deg,#142b43 0%,#294b61 58%,#536e70 100%);}
+.fc-home-sky:before{content:'';position:absolute;left:50%;top:15px;width:220px;height:220px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle,#d8c69a26 0%,#c8b78a0b 48%,transparent 72%);pointer-events:none}
+.fc-home-land{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(180deg,#657e75 0%,#496c5e 48%,#29483d 100%);}
+.fc-home-land:before{transform:rotate(-5deg);left:-15%;width:130%;top:8px;height:230px;border-radius:48%;background:linear-gradient(180deg,#79978a,#557869);box-shadow:0 22px 30px #0b241e55,inset 0 2px #d9e3c522;}
+.fc-home-land:after{transform:rotate(4deg);left:-20%;width:140%;top:118px;height:285px;border-radius:48%;background:linear-gradient(180deg,#537a68 0%,#315a49 55%,#203d33 100%);box-shadow:inset 0 14px #e3e5c50b,0 -12px 30px #142f2655;}
+.fc-home-road{z-index:3;opacity:1;filter:drop-shadow(0 12px 9px #122b2255);background:linear-gradient(90deg,#8b8069 0%,#c5b795 48%,#8c8068 100%);}
+.fc-home-road:after{opacity:.24;background:repeating-linear-gradient(180deg,transparent 0 45px,#e8e2c555 46px 48px,transparent 49px 95px)}
+.fc-home-building{z-index:5;transform:translateZ(0);filter:drop-shadow(0 16px 10px #0a201b66);}
+.fc-home-building:active{transform:translateY(5px) scale(.97);filter:drop-shadow(0 6px 4px #0a201b66)}
+.building-roof{position:relative;transform:translateY(0);box-shadow:inset 0 2px #ffffff66,0 6px 0 #3d483e,0 11px 18px #10251f66!important;}
+.building-body{position:relative;box-shadow:inset 0 2px #ffffff22,0 5px 0 #253b35,0 10px 18px #10251f55!important;}
+.fc-home-tree{z-index:4;filter:drop-shadow(0 14px 9px #102a2255);}
+.fc-home-bee{z-index:7;filter:drop-shadow(0 8px 5px #132e2555);}
+.fc-home-stat{position:relative;overflow:hidden;}
+.fc-home-stat:before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,#ffffff0b,transparent 60%);pointer-events:none}
+.fc-home-cards .module-card{position:relative;overflow:hidden;transform:translateZ(0);transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease;}
+.fc-home-cards .module-card:before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180,#c8b78a66,#c8b78a00);}
+.fc-home-cards .module-card:active{transform:translateY(3px) scale(.985);box-shadow:0 5px 12px #02091366!important}
+@media(prefers-reduced-motion:no-preference){.fc-home-building{animation:fcBuildingFloat 5s ease-in-out infinite alternate}.chat{animation-delay:.5s}.arcade{animation-delay:1s}.music{animation-delay:1.4s}@keyframes fcBuildingFloat{from{translate:0 0}to{translate:0 -2px}}}
+@media(max-width:420px){.fc-home-land:before{height:215px}.fc-home-land:after{top:108px}}
 </style>
 <script>window.FC_SUPABASE_URL="https://irwtnqekrwhgompulach.supabase.co";</script>
 </head>
