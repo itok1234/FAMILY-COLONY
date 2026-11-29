@@ -47,6 +47,18 @@ jobs:
           const buildingCount = (html.match(/class="fc-home-building/g)||[]).length;
           if (buildingCount < 4) throw new Error('Expected four 2.5D building templates');
           console.log('2.5D source markers verified; building templates:', buildingCount);
+          const overviewStart = html.indexOf('case "overview":');
+          const overviewEnd = html.indexOf('case "profile":', overviewStart);
+          if (overviewStart < 0 || overviewEnd < 0) throw new Error('Overview render block missing');
+          const overview = html.slice(overviewStart, overviewEnd);
+          for (const target of ['COLONY HALL','CHAT HOUSE','GAME ARCADE','MUSIC HOUSE','COLONY SERVICES','COLONY MEMBERS','REQUESTS','ANNOUNCEMENTS']) {
+            if (!overview.includes(target)) throw new Error('Overview missing expected content: '+target);
+          }
+          for (const nav of ['kingdom','groupChat','games','music','profile','roomChat','missionCenter','achievementCenter','information']) {
+            if (!overview.includes("navigate('"+nav+"')")) throw new Error('Overview navigation missing: '+nav);
+          }
+          if (!html.includes('function loadDB') || !html.includes('function saveDB')) throw new Error('Local database load/save functions missing');
+          console.log('Overview content/navigation and local database hooks verified');
           console.log('HTML length:', html.length, '| inline scripts:', scripts.length);
           NODE
       - name: Browser login-screen smoke test and screenshot
