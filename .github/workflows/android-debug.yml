@@ -16,6 +16,7 @@ on:
       - '.github/workflows/android-release.yml'
       - '.github/workflows/godot-validation.yml'
       - '.github/workflows/android-emulator-smoke.yml'
+      - '.github/workflows/validate-home-25d.yml'
 
 permissions:
   contents: write
