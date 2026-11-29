@@ -4,8 +4,15 @@ on:
   push:
     branches:
       - feature/guest-premium-access
+      - feature/family-colony-integrated-overhaul
     paths:
       - "godot_world/**"
+      - "app/src/main/assets/index.html"
+      - "app/src/main/java/**"
+      - "app/build.gradle"
+      - "app/src/main/assets/index.html"
+      - "app/src/main/java/**"
+      - "app/build.gradle"
       - "app/build.gradle"
       - "build.gradle"
       - "settings.gradle"
