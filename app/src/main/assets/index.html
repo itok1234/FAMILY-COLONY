@@ -306,6 +306,24 @@ main{padding:30px 0 60px}.hero{display:grid;grid-template-columns:1.15fr .85fr;g
  .fc-home-stat{padding:11px 5px}
 }
 
+
+/* 2.5D visual polish pass — preserve the existing home scene and navigation */
+.fc-home{border-color:#c9b98e99;box-shadow:0 24px 50px #02091388,inset 0 1px #ffffff24;}
+.fc-home-sky{background:radial-gradient(ellipse at 50% 100%,#d8c69a33,transparent 64%),linear-gradient(180deg,#142a42 0%,#345568 66%,#607c78 100%);}
+.fc-home-land{min-height:365px;background:linear-gradient(180deg,#809688 0%,#547565 45%,#29483b 100%);}
+.fc-home-land:before{background:linear-gradient(180deg,#9aab9a 0%,#678675 100%);}
+.fc-home-land:after{background:linear-gradient(180deg,#5a806b 0%,#3a634e 54%,#264638 100%);}
+.fc-home-road{background:linear-gradient(90deg,#887d65 0%,#d1c5a0 48%,#9a8b6d 100%);}
+.fc-home-building{filter:drop-shadow(0 16px 13px #071b194e);}
+.fc-home-building:focus-visible,.fc-home-cards .module-card:focus-visible{outline:3px solid #f4dfaa;outline-offset:4px;}
+.fc-home-building .building-roof{box-shadow:inset 0 1px #ffffff66,0 6px 0 #514b3d,0 13px 22px #10251f66!important;}
+.fc-home-building .building-body{box-shadow:inset 0 1px #ffffff26,0 5px 0 #253b35,0 12px 19px #10251f55!important;}
+.fc-home-stats{gap:clamp(7px,2vw,12px);}
+.fc-home-stat{box-shadow:0 10px 22px #02091344,inset 0 1px #ffffff10;}
+.fc-home-cards .module-card{min-width:0;}
+@media(max-width:560px){.fc-home{border-radius:20px}.fc-home-sky{height:170px;padding-top:23px}.fc-home-title{letter-spacing:1.5px}.fc-home-sub{letter-spacing:2.5px}.fc-home-welcome{padding:8px 12px;font-size:11px}.fc-home-land{height:350px;min-height:350px}.hall{width:36%;left:32%;top:15px}.chat{width:27%;left:3%;top:125px}.arcade{width:27%;right:3%;top:125px}.music{width:25%;left:37.5%;top:218px}.fc-home-building .building-roof{height:49px;font-size:34px}.fc-home-building .building-body{padding:9px 4px;font-size:9px}.fc-home-building .building-body small{font-size:8px}.fc-home-bee{bottom:17px;font-size:30px}.fc-home-sign{letter-spacing:1.7px;font-size:9px}.fc-home-stat{padding:12px 5px}.fc-home-stat span{font-size:8px;letter-spacing:.8px}.fc-home-stat b{font-size:22px}.fc-home-cards .module-card{min-height:138px;padding:13px;border-radius:16px!important}}
+@media(max-width:360px){.fc-home-land{height:330px;min-height:330px}.hall{width:39%;left:30.5%}.chat{width:29%;left:2%;top:124px}.arcade{width:29%;right:2%;top:124px}.music{width:28%;left:36%;top:210px}.fc-home-sign{letter-spacing:1px;font-size:8px}.fc-home-welcome{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.fc-home-building,.fc-home-bee{animation:none!important;transition:none!important}.fc-home-cards .module-card{transition:none!important}}
 </style>
 <script>window.FC_SUPABASE_URL="https://irwtnqekrwhgompulach.supabase.co";</script>
 </head>
