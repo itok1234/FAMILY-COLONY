@@ -14,7 +14,7 @@ permissions:
   contents: read
 
 jobs:
-  home-smoke-test:
+  home-login-and-home-source-test:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -29,7 +29,7 @@ jobs:
           npm init -y
           npm install --no-save playwright
           npx playwright install --with-deps chromium
-      - name: Check HTML and inline JavaScript syntax
+      - name: Check HTML and inline JavaScript syntax and 2.5D source
         run: |
           node <<'NODE'
           const fs = require('fs');
@@ -41,9 +41,15 @@ jobs:
             new Function(script);
             console.log('Inline script', i + 1, 'syntax OK');
           });
+          for (const cls of ['fc-home','fc-home-sky','fc-home-land','fc-home-building','fc-home-stats','fc-home-cards']) {
+            if (!html.includes(cls)) throw new Error('Missing 2.5D home source marker: '+cls);
+          }
+          const buildingCount = (html.match(/class="fc-home-building/g)||[]).length;
+          if (buildingCount < 4) throw new Error('Expected four 2.5D building templates');
+          console.log('2.5D source markers verified; building templates:', buildingCount);
           console.log('HTML length:', html.length, '| inline scripts:', scripts.length);
           NODE
-      - name: Browser smoke test and screenshot
+      - name: Browser login-screen smoke test and screenshot
         run: |
           node <<'NODE'
           const { chromium } = require('playwright');
@@ -61,14 +67,13 @@ jobs:
               documentWidth: document.documentElement.scrollWidth,
               viewportHeight: document.documentElement.clientHeight,
               documentHeight: document.documentElement.scrollHeight,
-              bodyPresent: !!document.body,
-              homeElements: document.querySelectorAll('.fc-home').length,
-              buildings: document.querySelectorAll('.fc-home-building').length
+              bodyPresent: !!document.body
             }));
-            await page.screenshot({path: 'home-25d-393x851.png', fullPage: true});
+            await page.screenshot({path: 'family-colony-login-393x851.png', fullPage: true});
             console.log(JSON.stringify(metrics, null, 2));
             console.log('Runtime errors:', errors);
             if (!metrics.bodyPresent) throw new Error('Body not rendered');
+            if (!metrics.title.includes('FAMILY COLONY')) throw new Error('Unexpected app title');
             if (metrics.documentWidth > metrics.viewportWidth + 2) throw new Error('Horizontal overflow detected');
             if (errors.length) throw new Error('Browser runtime errors detected');
             await browser.close();
@@ -78,7 +83,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: home-25d-mobile-screenshot
-          path: home-25d-393x851.png
+          name: family-colony-login-screen-screenshot
+          path: family-colony-login-393x851.png
           if-no-files-found: warn
           retention-days: 7
