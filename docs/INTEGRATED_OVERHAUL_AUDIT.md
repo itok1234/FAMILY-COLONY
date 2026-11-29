@@ -20,6 +20,15 @@
 | 3D world | Godot world scene, session gate, avatar controller, room manager and chat/multiplayer scripts are packaged into the APK. | World session is gated, but room/network systems are foundations; backend/realtime production behavior is not verified. |
 | Persistence | App state is merged with schema defaults and stored in WebView LocalStorage; auth session is held in sessionStorage. | Device-local storage, backups, migration, and privacy remain important; clearing WebView data can affect local state. Do not migrate/delete without a verified backup and mapping. |
 
+## Backend auth/session review
+
+- Member credentials are verified through Supabase Auth; the Edge Function then checks the linked member record and active status.
+- Activation codes are hashed, time-limited and consumed through a server-only RPC that links the Auth UID. The function attempts to delete a newly created Auth account when code consumption fails.
+- Developer PIN storage is hashed in the database. The verification function tracks failed attempts and applies a temporary lock; Developer session issuance checks the reserved Developer member and Auth link.
+- Guest recommendation codes are hashed, one-use and time-limited; guest tokens are stored as hashes and guest sessions expire. Guest applications are server-validated.
+- The world-session Edge Function validates the bearer token, member/Auth UID link and active status before returning a constrained world-permission snapshot. Developer is mapped to ordinary world-player permissions.
+- Static review did not alter any of these flows. Deployment secrets must remain in Supabase environment configuration; do not put service-role or bootstrap secrets into the app/repository.
+
 ## Concrete CI defects fixed in this checkpoint
 
 1. **Android emulator ABI mismatch:** the smoke workflow requested an x86_64 emulator while the default debug APK was filtered to ARM ABIs. Added a dedicated `fcEmulatorX86_64` build property for the smoke-only APK.
