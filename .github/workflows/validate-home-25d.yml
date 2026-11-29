@@ -1,0 +1,84 @@
+name: Validate FAMILY COLONY Home 2.5D
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feature/home-2-5d-premium-visual
+      - beranda-25d-pilot
+    paths:
+      - 'app/src/main/assets/index.html'
+      - '.github/workflows/validate-home-25d.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  home-smoke-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install browser test tools
+        run: |
+          npm init -y
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Check HTML and inline JavaScript syntax
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const html = fs.readFileSync('app/src/main/assets/index.html', 'utf8');
+          if (!html.trim()) throw new Error('HTML file is empty');
+          const scripts = [...html.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/gi)]
+            .map(m => m[1]).filter(s => s.trim());
+          scripts.forEach((script, i) => {
+            new Function(script);
+            console.log('Inline script', i + 1, 'syntax OK');
+          });
+          console.log('HTML length:', html.length, '| inline scripts:', scripts.length);
+          NODE
+      - name: Browser smoke test and screenshot
+        run: |
+          node <<'NODE'
+          const { chromium } = require('playwright');
+          const path = require('path');
+          (async () => {
+            const browser = await chromium.launch({headless: true});
+            const page = await browser.newPage({viewport: {width: 393, height: 851}, deviceScaleFactor: 1});
+            const errors = [];
+            page.on('pageerror', e => errors.push(e.message));
+            await page.goto('file://' + path.resolve('app/src/main/assets/index.html'), {waitUntil: 'load', timeout: 60000});
+            await page.waitForTimeout(1500);
+            const metrics = await page.evaluate(() => ({
+              title: document.title,
+              viewportWidth: document.documentElement.clientWidth,
+              documentWidth: document.documentElement.scrollWidth,
+              viewportHeight: document.documentElement.clientHeight,
+              documentHeight: document.documentElement.scrollHeight,
+              bodyPresent: !!document.body,
+              homeElements: document.querySelectorAll('.fc-home').length,
+              buildings: document.querySelectorAll('.fc-home-building').length
+            }));
+            await page.screenshot({path: 'home-25d-393x851.png', fullPage: true});
+            console.log(JSON.stringify(metrics, null, 2));
+            console.log('Runtime errors:', errors);
+            if (!metrics.bodyPresent) throw new Error('Body not rendered');
+            if (metrics.documentWidth > metrics.viewportWidth + 2) throw new Error('Horizontal overflow detected');
+            if (errors.length) throw new Error('Browser runtime errors detected');
+            await browser.close();
+          })().catch(e => { console.error(e); process.exit(1); });
+          NODE
+      - name: Upload screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: home-25d-mobile-screenshot
+          path: home-25d-393x851.png
+          if-no-files-found: warn
+          retention-days: 7
