@@ -335,6 +335,24 @@ main{padding:30px 0 60px}.hero{display:grid;grid-template-columns:1.15fr .85fr;g
 .fc-home-building{backdrop-filter:drop-shadow(0 12px 10px #10251f88);}
 .fc-home-sign{text-shadow:0 2px 5px #172b20;}
 </style>
+
+<style id="fantasy-home-polish-batch">
+/* Batch polish: responsive scene composition, clearer fantasy layers, safer mobile hit targets */
+.fc-home-land{background-size:cover!important;background-position:center 55%!important;}
+.fc-home-land:before{pointer-events:none;mix-blend-mode:soft-light;}
+.fc-home-land:after{pointer-events:none;background:linear-gradient(180deg,#34583a28,#0b251e72)!important;}
+.fc-home-road{pointer-events:none;opacity:.88;}
+.fc-home-building{min-height:84px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
+.fc-home-building:focus-visible{outline:3px solid #ffe8a2;outline-offset:4px;}
+.fc-home-building .building-roof{color:#ffe7a3;text-shadow:0 2px 8px #172b35;}
+.fc-home-building .building-body{backdrop-filter:blur(2px);}
+.fc-home-stats{position:relative;z-index:1;}
+.fc-home-stat{min-width:0;}
+.fc-home-sectionhead{gap:8px;flex-wrap:wrap;}
+.fc-home-cards .module-card{min-width:0;}
+@media(max-width:360px){.fc-home-title{letter-spacing:1px;font-size:24px}.fc-home-welcome{padding:8px 10px;font-size:11px}.fc-home-stats{gap:6px}.fc-home-stat span{font-size:8px;letter-spacing:.5px}.fc-home-stat b{font-size:21px}.fc-home-building .building-body b{font-size:9px}.fc-home-sign{letter-spacing:1.5px;font-size:9px}}
+@media(prefers-reduced-motion:reduce){.fc-home-bee,.fc-home-building{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
 <header class="topbar"><div class="shell topbar-inner">
