@@ -26,6 +26,7 @@
 2. **Package suffix mismatch:** the smoke workflow previously attempted to launch `onlinetest13`, while the current debug build uses `onlinetest15`. The workflow now installs/launches the matching package.
 3. **Smoke coverage was not automatic:** added a branch/path trigger for the integrated-overhaul branch so the embedded-world startup test can run on changes.
 4. **Godot validation branch coverage:** the Godot validation workflow now includes the integrated-overhaul branch and relevant WebView/native source paths.
+5. **Chat voice-stop handler:** removed a duplicate function definition that overrode timer cleanup; manual stop now clears the 15-second auto-stop timer consistently.
 
 ## Guardrails
 
