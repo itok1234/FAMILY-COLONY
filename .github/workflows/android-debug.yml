@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - feature/guest-premium-access
+      - feature/family-colony-integrated-overhaul
     paths:
       - 'app/**'
       - 'godot_world/**'
