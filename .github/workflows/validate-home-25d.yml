@@ -61,34 +61,36 @@ jobs:
           console.log('Overview content/navigation and local database hooks verified');
           console.log('HTML length:', html.length, '| inline scripts:', scripts.length);
           NODE
-      - name: Browser login-screen smoke test and screenshot
+      - name: Browser multi-viewport login smoke test and screenshot
         run: |
           node <<'NODE'
           const { chromium } = require('playwright');
           const path = require('path');
           (async () => {
             const browser = await chromium.launch({headless: true});
-            const page = await browser.newPage({viewport: {width: 393, height: 851}, deviceScaleFactor: 1});
+            const widths = [320, 360, 393, 560, 768];
             const errors = [];
-            page.on('pageerror', e => errors.push(e.message));
-            await page.goto('file://' + path.resolve('app/src/main/assets/index.html'), {waitUntil: 'load', timeout: 60000});
-            await page.waitForTimeout(1500);
-            const metrics = await page.evaluate(() => ({
-              title: document.title,
-              viewportWidth: document.documentElement.clientWidth,
-              documentWidth: document.documentElement.scrollWidth,
-              viewportHeight: document.documentElement.clientHeight,
-              documentHeight: document.documentElement.scrollHeight,
-              bodyPresent: !!document.body
-            }));
-            await page.screenshot({path: 'family-colony-login-393x851.png', fullPage: true});
-            console.log(JSON.stringify(metrics, null, 2));
+            for (const width of widths) {
+              const page = await browser.newPage({viewport: {width, height: 851}, deviceScaleFactor: 1});
+              page.on('pageerror', e => errors.push(width + 'px: ' + e.message));
+              await page.goto('file://' + path.resolve('app/src/main/assets/index.html'), {waitUntil: 'load', timeout: 60000});
+              await page.waitForTimeout(700);
+              const metrics = await page.evaluate(() => ({
+                title: document.title,
+                viewportWidth: document.documentElement.clientWidth,
+                documentWidth: document.documentElement.scrollWidth,
+                bodyPresent: !!document.body
+              }));
+              console.log(width + 'px viewport:', JSON.stringify(metrics));
+              if (!metrics.bodyPresent) throw new Error('Body not rendered at ' + width);
+              if (!metrics.title.includes('FAMILY COLONY')) throw new Error('Unexpected app title at ' + width);
+              if (metrics.documentWidth > metrics.viewportWidth + 2) throw new Error('Horizontal overflow at ' + width + 'px');
+              if (width === 393) await page.screenshot({path: 'family-colony-login-393x851.png', fullPage: true});
+              await page.close();
+            }
             console.log('Runtime errors:', errors);
-            if (!metrics.bodyPresent) throw new Error('Body not rendered');
-            if (!metrics.title.includes('FAMILY COLONY')) throw new Error('Unexpected app title');
-            if (metrics.documentWidth > metrics.viewportWidth + 2) throw new Error('Horizontal overflow detected');
-            if (errors.length) throw new Error('Browser runtime errors detected');
             await browser.close();
+            if (errors.length) throw new Error('Browser runtime errors detected');
           })().catch(e => { console.error(e); process.exit(1); });
           NODE
       - name: Upload screenshot
