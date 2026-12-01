@@ -21,7 +21,7 @@ const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,preserveDrawi
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;host.appendChild(renderer.domElement);
-const scene=new THREE.Scene();scene.background=new THREE.Color('#c2dfe3');scene.fog=new THREE.Fog('#c2dfe3',18,38);
+const scene=new THREE.Scene();scene.background=new THREE.Color('#b8d8df');scene.fog=new THREE.Fog('#b8d8df',20,42);
 const camera=new THREE.PerspectiveCamera(36,innerWidth/innerHeight,.1,100);camera.position.set(9,11,13);
 const target=new THREE.Vector3(0,1.1,0);camera.lookAt(target);
 scene.add(new THREE.HemisphereLight('#fff5dd','#496b58',2.4));
@@ -70,7 +70,41 @@ for(let i=0;i<7;i++){const z=3.25-i*.88;for(let side of [-1,1]){const slab=mesh(
 // Tiny fence segments along a rear garden edge, deliberately sparse to retain openness.
 const fenceMat=mat('#9a7957');for(let side of [-1,1]){for(let i=0;i<3;i++){const x=side*(2.65+i*.48),z=-3.65;mesh(new THREE.BoxGeometry(.09,.58,.09),fenceMat,x,1.18,z);if(i<2)mesh(new THREE.BoxGeometry(.5,.09,.09),fenceMat,x+side*.24,1.35,z)}}
 // clouds, soft background accents
-const cloudMat=new THREE.MeshBasicMaterial({color:'#edf6f2'});for(let i=0;i<6;i++){const c=new THREE.Group();c.position.set((i%3-1)*8,5.8+(i%2)*1.2,-7-(i%3)*2);scene.add(c);for(let j=0;j<4;j++){const q=new THREE.Mesh(new THREE.SphereGeometry(.65+Math.random()*.25,12,8),cloudMat);q.position.set(j*.65,Math.sin(j)*.25,0);c.add(q)}}
+const cloudMat=new THREE.MeshBasicMaterial({color:'#edf6f2'});for(let i=0;i<6;i++){const c=new THREE.Group();c.position.set((i%3-1)*8,5.8+(i%2)*1.2,-7-(i%3)*2);c.userData.cloud=true;c.userData.baseX=c.position.x;scene.add(c);for(let j=0;j<4;j++){const q=new THREE.Mesh(new THREE.SphereGeometry(.65+Math.random()*.25,12,8),cloudMat);q.position.set(j*.65,Math.sin(j)*.25,0);c.add(q)}}
+
+// Refinement 08 — richer island silhouette, garden detail, facade depth, and sky motion.
+function organicTerrain(radiusTop,radiusBottom,height,segments=48){
+ const g=new THREE.CylinderGeometry(radiusTop,radiusBottom,height,segments,5);
+ const p=g.attributes.position;
+ for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i);const a=Math.atan2(z,x),r=Math.hypot(x,z);
+  const wav=(Math.sin(a*3+.7)+Math.cos(a*5-1.1)*.32+Math.sin(a*7+2)*.18)*.11;
+  p.setXYZ(i,x+(r>0?x/r*wav:0),y,z+(r>0?z/r*wav:0));
+ }
+ g.computeVertexNormals();return g;
+}
+// Replace visible terrain surfaces with softened, irregular contours.
+island.children[0].geometry.dispose();island.children[0].geometry=organicTerrain(5.8,4.85,1.55,48);
+island.children[1].geometry.dispose();island.children[1].geometry=new THREE.CylinderGeometry(5.02,4.58,.34,48);
+island.children[2].geometry.dispose();island.children[2].geometry=new THREE.CylinderGeometry(4.85,4.45,.4,48);
+island.children[3].geometry.dispose();island.children[3].geometry=organicTerrain(5.5,5.12,.18,48);
+// house trim and a chimney, roof ridge and facade trim
+const trimMat=mat('#b99468'),roofAccent=mat('#355e70'),glass=mat('#86bdc4');
+hmesh(new THREE.BoxGeometry(.14,1.05,.14),trimMat,-1.18,.55,1.04);
+hmesh(new THREE.BoxGeometry(.14,1.05,.14),trimMat,1.18,.55,1.04);
+hmesh(new THREE.BoxGeometry(.48,.38,.38),wood,.88,2.15,-.52);
+hmesh(new THREE.BoxGeometry(.55,.08,2.48),roofAccent,0,1.6,0);
+for(const x of [-.78,.78]){hmesh(new THREE.BoxGeometry(.42,.48,.08),glass,x,.65,-1.04);hmesh(new THREE.BoxGeometry(.06,.52,.11),trimMat,x,.65,-1.09);hmesh(new THREE.BoxGeometry(.46,.06,.11),trimMat,x,.65,-1.09)}
+// scattered tufted grass and small blooms across the outer garden
+const tuftMat=mat('#397858'),petalMat=mat('#f5d9bd');
+for(let i=0;i<36;i++){const a=i*2.399,r=2.1+(i%9)*.28,x=Math.cos(a)*r,z=Math.sin(a)*r;
+ if(Math.abs(x)<1.15&&z<1.8&&z>-2.6)continue;
+ const tuft=new THREE.Group();tuft.position.set(x,.92,z);island.add(tuft);
+ for(let j=0;j<3;j++){const blade=mesh(new THREE.ConeGeometry(.065,.36,4),tuftMat,(j-1)*.09,.18,0,tuft);blade.rotation.z=(j-1)*.28}
+ if(i%5===0){const bloom=mesh(new THREE.SphereGeometry(.095,8,6),petalMat,0,.33,.02,tuft);bloom.scale.set(1,.6,1)}
+}
+// Animated drifting clouds with gentle parallax-like motion.
+const cloudGroups=scene.children.filter(o=>o.userData.cloud);cloudGroups.forEach((c,i)=>c.userData.phase=i*.7);
+
 // Decorative low-cost animated firefly points.
 const fireflies=new THREE.Group();island.add(fireflies);const fireflyMat=new THREE.MeshBasicMaterial({color:'#f5e8a5'});for(let i=0;i<9;i++){const f=new THREE.Mesh(new THREE.SphereGeometry(.045,6,5),fireflyMat);f.position.set(Math.sin(i*2.4)*3.6,1.25+(i%4)*.22,Math.cos(i*2.4)*3.6);fireflies.add(f);}
 const clickable=[house,...trees,bee];const ray=new THREE.Raycaster(),pointer=new THREE.Vector2(),activePointers=new Map();let dragging=false,moved=false,prevX=0,prevY=0,rot=0,tilt=0,orbitRadius=15.8,currentRot=0,currentTilt=0,currentRadius=15.8,pinchDistance=0;
@@ -81,5 +115,5 @@ function pointerEnd(e){activePointers.delete(e.pointerId);if(activePointers.size
 renderer.domElement.addEventListener('wheel',e=>{orbitRadius=clampZoom(orbitRadius+e.deltaY*.012);e.preventDefault()},{passive:false});
 document.getElementById('zoomIn').addEventListener('click',()=>{orbitRadius=clampZoom(orbitRadius-1.4);hint.textContent='Zoom diperbesar'});document.getElementById('zoomOut').addEventListener('click',()=>{orbitRadius=clampZoom(orbitRadius+1.4);hint.textContent='Zoom diperkecil'});document.getElementById('reset').addEventListener('click',()=>{rot=0;tilt=0;orbitRadius=15.8;hint.textContent='Kamera direset • geser, pinch, tombol zoom'});
 function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}addEventListener('resize',resize);
-const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();lanternLights.forEach((l,i)=>{l.intensity=.48+Math.sin(t*1.7+i*.9)*.08});island.rotation.y=Math.sin(t*.35)*.018;bee.position.y=1.7+Math.sin(t*1.8)*.09;bee.rotation.z=Math.sin(t*1.6)*.08;fireflies.children.forEach((f,i)=>{f.position.y=1.25+(i%4)*.22+Math.sin(t*1.5+i)*.1;f.visible=Math.sin(t*2+i*1.7)>-.2});currentRot+=(rot-currentRot)*.12;currentTilt+=(tilt-currentTilt)*.12;currentRadius+=(orbitRadius-currentRadius)*.12;const yaw=currentRot+Math.sin(t*.35)*.018;camera.position.set(Math.sin(yaw)*currentRadius,10.4+currentTilt,Math.cos(yaw)*currentRadius);camera.lookAt(target);renderer.render(scene,camera)}animate();
+const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();cloudGroups.forEach((c,i)=>{c.position.x=c.userData.baseX+Math.sin(t*.12+i)*.22});lanternLights.forEach((l,i)=>{l.intensity=.48+Math.sin(t*1.7+i*.9)*.08});island.rotation.y=Math.sin(t*.35)*.018;bee.position.y=1.7+Math.sin(t*1.8)*.09;bee.rotation.z=Math.sin(t*1.6)*.08;fireflies.children.forEach((f,i)=>{f.position.y=1.25+(i%4)*.22+Math.sin(t*1.5+i)*.1;f.visible=Math.sin(t*2+i*1.7)>-.2});currentRot+=(rot-currentRot)*.12;currentTilt+=(tilt-currentTilt)*.12;currentRadius+=(orbitRadius-currentRadius)*.12;const yaw=currentRot+Math.sin(t*.35)*.018;camera.position.set(Math.sin(yaw)*currentRadius,10.4+currentTilt,Math.cos(yaw)*currentRadius);camera.lookAt(target);renderer.render(scene,camera)}animate();
 </script></body></html>
