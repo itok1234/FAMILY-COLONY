@@ -1,0 +1,57 @@
+name: WebGL 2.5D Isolated Proof
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - prototype/webgl-25d-proof
+    paths:
+      - 'webgl_25d_proof/**'
+      - '.github/workflows/webgl-25d-proof.yml'
+permissions:
+  contents: read
+jobs:
+  chromium-webgl-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install Playwright and Chromium
+        run: |
+          npm init -y
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Serve isolated scene and smoke test
+        run: |
+          npx --yes http-server webgl_25d_proof -p 4173 &
+          node <<'NODE'
+          const { chromium } = require('playwright');
+          (async () => {
+            const browser = await chromium.launch({headless:true,args:['--enable-webgl']});
+            const page = await browser.newPage({viewport:{width:393,height:851}});
+            const errors=[];
+            page.on('pageerror',e=>errors.push(e.message));
+            page.on('console',m=>{if(m.type()==='error')errors.push('console: '+m.text())});
+            await page.goto('http://127.0.0.1:4173',{waitUntil:'networkidle',timeout:60000});
+            await page.waitForTimeout(2000);
+            const state=await page.evaluate(()=>{
+              const c=document.querySelector('canvas');
+              const gl=c&&(c.getContext('webgl2')||c.getContext('webgl'));
+              return {title:document.title,canvas:!!c,width:c?.width,height:c?.height,webgl:!!gl,renderer:c?.getBoundingClientRect().toJSON()};
+            });
+            console.log('Scene smoke state:',JSON.stringify(state));
+            if(!state.canvas||!state.webgl)throw new Error('Canvas/WebGL did not initialize');
+            if(errors.length)throw new Error(errors.join('\n'));
+            await page.screenshot({path:'webgl-25d-proof.png'});
+            await browser.close();
+          })().catch(e=>{console.error(e);process.exit(1)});
+          NODE
+      - name: Upload proof screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: webgl-25d-proof-screenshot
+          path: webgl-25d-proof.png
+          retention-days: 7
