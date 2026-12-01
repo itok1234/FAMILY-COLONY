@@ -1,60 +1,63 @@
 <!doctype html>
-<html lang="en">
+<html lang="id">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>FC WEBGL LAB — EXPERIMENTAL</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#13243b;color:#f3ead7;font-family:system-ui,sans-serif}
-#scene{position:fixed;inset:0}canvas{display:block;width:100%;height:100%}
-.panel{position:absolute;left:14px;right:14px;top:14px;padding:12px 16px;border:1px solid #ffffff35;border-radius:16px;background:#142a42d9;backdrop-filter:blur(8px);pointer-events:none}
-.panel h1{font-size:18px;margin:0;letter-spacing:2px}.panel p{font-size:12px;margin:5px 0 0;color:#c9d6df}
-#hint{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);padding:10px 15px;border-radius:14px;background:#142a42dd;border:1px solid #ffffff35;font-size:13px;white-space:nowrap;pointer-events:none}
-@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#b9d7d7;color:#f3ead7;font-family:system-ui,-apple-system,sans-serif}#scene{position:fixed;inset:0}canvas{display:block;width:100%;height:100%;touch-action:none}
+.panel{position:absolute;left:14px;right:14px;top:14px;padding:13px 16px;border:1px solid #ffffff40;border-radius:18px;background:#142a42d9;backdrop-filter:blur(9px);pointer-events:none;box-shadow:0 12px 36px #10243740}.panel h1{font-size:17px;margin:0;letter-spacing:1.8px}.panel p{font-size:12px;margin:5px 0 0;color:#c9d6df}
+#hint{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);padding:10px 15px;border-radius:14px;background:#142a42e8;border:1px solid #ffffff40;font-size:13px;white-space:nowrap;pointer-events:none;max-width:calc(100vw - 28px);overflow:hidden;text-overflow:ellipsis}
+#reset{position:absolute;right:16px;top:105px;border:1px solid #ffffff50;border-radius:14px;padding:10px 13px;background:#142a42dd;color:#fff;font-weight:650;font-size:13px}
+@media(max-width:420px){.panel h1{font-size:15px}#reset{top:100px}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
 <body><div id="scene"></div>
-<div class="panel"><h1>FC WEBGL LAB — EXPERIMENTAL</h1><p>Standalone sandbox • NOT the Family Colony APK/home • Three.js feasibility test</p></div>
-<div id="hint">LAB TEST • tap objects or drag to rotate</div>
+<div class="panel"><h1>FC WEBGL LAB — EXPERIMENTAL</h1><p>Eksperimen terpisah • bukan beranda/APK FAMILY COLONY • WebGL 3D</p></div>
+<button id="reset" type="button">Reset kamera</button><div id="hint">LAB TEST • sentuh objek atau geser untuk memutar</div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js';
-const host=document.getElementById('scene');
-const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);
+const host=document.getElementById('scene'),hint=document.getElementById('hint');
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'low-power'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;
-host.appendChild(renderer.domElement);
-const scene=new THREE.Scene();scene.background=new THREE.Color('#b9d7d7');scene.fog=new THREE.Fog('#b9d7d7',16,36);
-const camera=new THREE.PerspectiveCamera(38,innerWidth/innerHeight,.1,100);camera.position.set(8,10,12);
-const target=new THREE.Vector3(0,1,0);camera.lookAt(target);
-scene.add(new THREE.HemisphereLight('#f4f2dc','#436b59',2.1));
-const sun=new THREE.DirectionalLight('#fff2d5',3.3);sun.position.set(-5,10,7);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
-const mat=(c,r=.8)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
-const grass=mat('#57966e'),sand=mat('#c6b58a'),wood=mat('#855c43'),wall=mat('#f0d9aa'),roof=mat('#547c89'),leaf=mat('#579b67'),leaf2=mat('#85b66d');
+renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;host.appendChild(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color('#c2dfe3');scene.fog=new THREE.Fog('#c2dfe3',18,38);
+const camera=new THREE.PerspectiveCamera(36,innerWidth/innerHeight,.1,100);camera.position.set(9,11,13);
+const target=new THREE.Vector3(0,1.1,0);camera.lookAt(target);
+scene.add(new THREE.HemisphereLight('#fff5dd','#496b58',2.4));
+const sun=new THREE.DirectionalLight('#fff1d6',3);sun.position.set(-6,12,8);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-10;sun.shadow.camera.right=10;sun.shadow.camera.top=10;sun.shadow.camera.bottom=-10;scene.add(sun);
+const mat=(c,r=.78)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
+const grass=mat('#57966e'),sand=mat('#c9b58d'),wood=mat('#855c43'),wall=mat('#f0d9aa'),roof=mat('#547c89'),leaf=mat('#579b67'),leaf2=mat('#85b66d'),stone=mat('#879c9a');
 const island=new THREE.Group();scene.add(island);
-function mesh(geo,m,x,y,z){const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;island.add(o);return o}
-mesh(new THREE.CylinderGeometry(5.8,4.9,1.5,12,1),grass,0,0,0);
-mesh(new THREE.CylinderGeometry(4.8,4.3,.45,12),sand,0,-.88,0);
-const ground=mesh(new THREE.CylinderGeometry(5.5,5.1,.16,12),grass,0,.77,0);
-const path=mesh(new THREE.BoxGeometry(1.5,.08,7.4),sand,0,.87,1.4);path.rotation.y=-.18;
-const house=new THREE.Group();house.position.set(0,1.02,-1.2);island.add(house);
-function hmesh(g,m,x,y,z){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;house.add(o);return o}
+function mesh(geo,m,x,y,z,parent=island){const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+mesh(new THREE.CylinderGeometry(5.8,4.85,1.55,14,2),grass,0,0,0);
+mesh(new THREE.CylinderGeometry(4.85,4.45,.4,14),sand,0,-.88,0);
+mesh(new THREE.CylinderGeometry(5.5,5.12,.18,14),grass,0,.79,0);
+const path=mesh(new THREE.BoxGeometry(1.5,.09,7.1),sand,0,.88,1.35);path.rotation.y=-.19;
+// stepping-stone accents
+for(let i=0;i<9;i++){const z=3.5-i*.78;const p=mesh(new THREE.CylinderGeometry(.33,.38,.08,8),stone,-.15+Math.sin(i*.7)*.15,.96,z);p.rotation.y=i*.2}
+const house=new THREE.Group();house.position.set(0,1.02,-1.25);island.add(house);
+function hmesh(g,m,x,y,z){return mesh(g,m,x,y,z,house)}
 hmesh(new THREE.BoxGeometry(2.4,1.5,2),wall,0,.75,0);
 const roofmesh=hmesh(new THREE.ConeGeometry(1.85,1.45,4),roof,0,2,0);roofmesh.rotation.y=Math.PI/4;
 hmesh(new THREE.BoxGeometry(.55,1,.08),wood,0,.5,1.04);
-hmesh(new THREE.BoxGeometry(.36,.36,.1),mat('#7bb9c2'),-.68,.92,1.04);
-hmesh(new THREE.BoxGeometry(.36,.36,.1),mat('#7bb9c2'),.68,.92,1.04);
-const houseTag=house;houseTag.userData.label='Colony House';
-function tree(x,z,s=1){const g=new THREE.Group();g.position.set(x,.9,z);g.scale.setScalar(s);island.add(g);
-const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.24,1.1,7),wood);trunk.position.y=.55;trunk.castShadow=true;g.add(trunk);
-for(let i=0;i<3;i++){const c=new THREE.Mesh(new THREE.ConeGeometry(1.05-i*.12,1.5,8),i===1?leaf2:leaf);c.position.y=1.15+i*.48;c.castShadow=true;g.add(c)}
-g.userData.label='Tree';return g}
-const trees=[tree(-3,-2.7,1.1),tree(3.2,-2.3,.95),tree(-3.4,2.2,.8),tree(3.2,2.6,1.05)];
-const flowerMat=mat('#e9dfc7');for(let i=0;i<8;i++){const a=i*Math.PI/4;const f=mesh(new THREE.SphereGeometry(.12,8,6),flowerMat,Math.cos(a)*3.4,.96,Math.sin(a)*3.4);f.scale.set(1,.45,1)}
-const sky=new THREE.Mesh(new THREE.SphereGeometry(30,24,16),new THREE.MeshBasicMaterial({color:'#b9d7d7',side:THREE.BackSide}));scene.add(sky);
-const clickable=[houseTag,...trees];const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();let dragging=false,prevX=0,prevY=0,rot=0,tilt=0;
-renderer.domElement.addEventListener('pointerdown',e=>{dragging=true;prevX=e.clientX;prevY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)});
-renderer.domElement.addEventListener('pointerup',e=>{dragging=false;pointer.x=e.clientX/innerWidth*2-1;pointer.y=-(e.clientY/innerHeight)*2+1;ray.setFromCamera(pointer,camera);const hit=ray.intersectObjects(clickable,true);if(hit.length){let o=hit[0].object;while(o.parent&&!o.userData.label)o=o.parent;document.getElementById('hint').textContent=(o.userData.label||'Object')+' selected — interaction works';}});
-renderer.domElement.addEventListener('pointermove',e=>{if(!dragging)return;rot+=(e.clientX-prevX)*.005;tilt=Math.max(-.18,Math.min(.18,tilt+(e.clientY-prevY)*.003));prevX=e.clientX;prevY=e.clientY});
+for(const x of [-.68,.68]){hmesh(new THREE.BoxGeometry(.36,.36,.1),mat('#7bb9c2'),x,.92,1.04);hmesh(new BoxGeometry(.04,.4,.11),wood,x,.92,1.095);hmesh(new BoxGeometry(.4,.04,.11),wood,x,.92,1.095)}
+hmesh(new BoxGeometry(.7,.13,2.4),wood,0,1.57,0);
+house.userData.label='Colony House';
+function tree(x,z,s=1){const g=new THREE.Group();g.position.set(x,.9,z);g.scale.setScalar(s);island.add(g);mesh(new THREE.CylinderGeometry(.18,.24,1.1,7),wood,0,.55,0,g);for(let i=0;i<3;i++)mesh(new THREE.ConeGeometry(1.05-i*.12,1.5,8),i===1?leaf2:leaf,0,1.15+i*.48,0,g);g.userData.label='Pohon';return g}
+const trees=[tree(-3,-2.8,1.08),tree(3.2,-2.4,.95),tree(-3.4,2.1,.82),tree(3.2,2.6,1.04)];
+// small rock clusters and flowers
+for(let i=0;i<10;i++){const a=i*Math.PI/5;mesh(new SphereGeometry(.2,7,5),stone,Math.cos(a)*4.3,.95,Math.sin(a)*4.3).scale.set(.8,.5,1.1)}
+const flowerMat=mat('#f4e4bd');for(let i=0;i<12;i++){const a=i*Math.PI/6;const f=mesh(new SphereGeometry(.13,8,6),flowerMat,Math.cos(a)*3.7,.97,Math.sin(a)*3.7);f.scale.set(1,.45,1)}
+// tiny bee-like decorative character
+const bee=new THREE.Group();bee.position.set(2,1.7,.2);island.add(bee);mesh(new SphereGeometry(.22,12,8),mat('#e9c45c'),0,0,0,bee);mesh(new SphereGeometry(.16,10,8),mat('#253b48'),.19,-.04,.03,bee);mesh(new SphereGeometry(.12,8,6),mat('#f6f1e1'),-.08,.18,.18,bee).scale.set(1,.6,.25);mesh(new SphereGeometry(.12,8,6),mat('#f6f1e1'),.12,.18,.18,bee).scale.set(1,.6,.25);bee.userData.label='Bee mascot';
+// clouds, soft background accents
+const cloudMat=new THREE.MeshBasicMaterial({color:'#edf6f2'});for(let i=0;i<6;i++){const c=new THREE.Group();c.position.set((i%3-1)*8,5.8+(i%2)*1.2,-7-(i%3)*2);scene.add(c);for(let j=0;j<4;j++){const q=new THREE.Mesh(new SphereGeometry(.65+Math.random()*.25,12,8),cloudMat);q.position.set(j*.65,Math.sin(j)*.25,0);c.add(q)}}
+const clickable=[house,...trees,bee];const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();let dragging=false,moved=false,prevX=0,prevY=0,rot=0,tilt=0;
+renderer.domElement.addEventListener('pointerdown',e=>{dragging=true;moved=false;prevX=e.clientX;prevY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)});
+renderer.domElement.addEventListener('pointermove',e=>{if(!dragging)return;const dx=e.clientX-prevX,dy=e.clientY-prevY;if(Math.abs(dx)+Math.abs(dy)>3)moved=true;rot+=dx*.005;tilt=Math.max(-.22,Math.min(.22,tilt+dy*.003));prevX=e.clientX;prevY=e.clientY});
+renderer.domElement.addEventListener('pointerup',e=>{dragging=false;if(moved)return;pointer.x=e.clientX/innerWidth*2-1;pointer.y=-(e.clientY/innerHeight)*2+1;ray.setFromCamera(pointer,camera);const hit=ray.intersectObjects(clickable,true);if(hit.length){let o=hit[0].object;while(o.parent&&!o.userData.label)o=o.parent;hint.textContent=(o.userData.label||'Objek')+' dipilih • interaksi berhasil'}});
+document.getElementById('reset').addEventListener('click',()=>{rot=0;tilt=0;hint.textContent='Kamera direset • geser untuk memutar'});
 function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}addEventListener('resize',resize);
-function animate(){requestAnimationFrame(animate);island.rotation.y=rot+Math.sin(Date.now()*.0005)*.025;camera.position.y=10+tilt;camera.lookAt(target);renderer.render(scene,camera)}animate();
+const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();island.rotation.y=rot+Math.sin(t*.5)*.025;bee.position.y=1.7+Math.sin(t*1.8)*.09;bee.rotation.z=Math.sin(t*1.6)*.08;camera.position.y=11+tilt;camera.lookAt(target);renderer.render(scene,camera)}animate();
 </script></body></html>
