@@ -69,6 +69,24 @@ const pathStone=mat('#b8a98a');
 for(let i=0;i<7;i++){const z=3.25-i*.88;for(let side of [-1,1]){const slab=mesh(new THREE.BoxGeometry(.36,.08,.52),pathStone,side*.48,.98,z);slab.rotation.y=-.19;slab.rotation.z=(i%2?-.04:.04)}}
 // Tiny fence segments along a rear garden edge, deliberately sparse to retain openness.
 const fenceMat=mat('#9a7957');for(let side of [-1,1]){for(let i=0;i<3;i++){const x=side*(2.65+i*.48),z=-3.65;mesh(new THREE.BoxGeometry(.09,.58,.09),fenceMat,x,1.18,z);if(i<2)mesh(new THREE.BoxGeometry(.5,.09,.09),fenceMat,x+side*.24,1.35,z)}}
+// Refinement 10 — cohesive garden layout, entrance arch, and curved border planting.
+const archGroup=new THREE.Group();archGroup.position.set(0,.92,4.02);island.add(archGroup);
+const archWood=mat('#72553e');
+for(const sx of [-.78,.78]){
+ mesh(new THREE.CylinderGeometry(.12,.15,1.65,9),archWood,sx,.82,0,archGroup);
+ mesh(new THREE.SphereGeometry(.2,10,7),trimMat,sx,1.72,0,archGroup);
+}
+mesh(new THREE.BoxGeometry(1.85,.18,.2),archWood,0,1.72,0,archGroup);
+mesh(new THREE.BoxGeometry(1.55,.12,.24),trimMat,0,1.88,0,archGroup);
+for(let i=0;i<5;i++){const vine=mesh(new THREE.SphereGeometry(.18,8,6),leaf2,-.7+i*.35,1.98,0,archGroup);vine.scale.set(1.3,.65,.8)}
+// Raised garden beds: soft polygonal borders and coordinated low plant clusters.
+const bedMat=mat('#a78a65'),flowerBlue=mat('#c5e1df'),flowerGold=mat('#f2d58a');
+for(const side of [-1,1]){
+ const bed=new THREE.Group();bed.position.set(side*2.35,.9,.35);bed.rotation.y=side*.22;island.add(bed);
+ mesh(new THREE.CylinderGeometry(.92,.88,.12,10),bedMat,0,.05,0,bed);
+ for(let k=0;k<7;k++){const a=k*Math.PI*2/7;const plant=mesh(new THREE.SphereGeometry(.27,8,6),k%2?leaf:leaf2,Math.cos(a)*.58,.22,Math.sin(a)*.58,bed);plant.scale.set(.9,.8,1)}
+ for(let k=0;k<4;k++){const a=k*Math.PI/2+.3;mesh(new THREE.SphereGeometry(.11,7,5),k%2?flowerBlue:flowerGold,Math.cos(a)*.42,.42,Math.sin(a)*.42,bed)}
+}
 // clouds, soft background accents
 const cloudMat=new THREE.MeshBasicMaterial({color:'#edf6f2'});for(let i=0;i<6;i++){const c=new THREE.Group();c.position.set((i%3-1)*8,5.8+(i%2)*1.2,-7-(i%3)*2);c.userData.cloud=true;c.userData.baseX=c.position.x;scene.add(c);for(let j=0;j<4;j++){const q=new THREE.Mesh(new THREE.SphereGeometry(.65+Math.random()*.25,12,8),cloudMat);q.position.set(j*.65,Math.sin(j)*.25,0);c.add(q)}}
 
