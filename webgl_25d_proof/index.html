@@ -41,18 +41,18 @@ function hmesh(g,m,x,y,z){return mesh(g,m,x,y,z,house)}
 hmesh(new THREE.BoxGeometry(2.4,1.5,2),wall,0,.75,0);
 const roofmesh=hmesh(new THREE.ConeGeometry(1.85,1.45,4),roof,0,2,0);roofmesh.rotation.y=Math.PI/4;
 hmesh(new THREE.BoxGeometry(.55,1,.08),wood,0,.5,1.04);
-for(const x of [-.68,.68]){hmesh(new THREE.BoxGeometry(.36,.36,.1),mat('#7bb9c2'),x,.92,1.04);hmesh(new BoxGeometry(.04,.4,.11),wood,x,.92,1.095);hmesh(new BoxGeometry(.4,.04,.11),wood,x,.92,1.095)}
-hmesh(new BoxGeometry(.7,.13,2.4),wood,0,1.57,0);
+for(const x of [-.68,.68]){hmesh(new THREE.BoxGeometry(.36,.36,.1),mat('#7bb9c2'),x,.92,1.04);hmesh(new THREE.BoxGeometry(.04,.4,.11),wood,x,.92,1.095);hmesh(new THREE.BoxGeometry(.4,.04,.11),wood,x,.92,1.095)}
+hmesh(new THREE.BoxGeometry(.7,.13,2.4),wood,0,1.57,0);
 house.userData.label='Colony House';
 function tree(x,z,s=1){const g=new THREE.Group();g.position.set(x,.9,z);g.scale.setScalar(s);island.add(g);mesh(new THREE.CylinderGeometry(.18,.24,1.1,7),wood,0,.55,0,g);for(let i=0;i<3;i++)mesh(new THREE.ConeGeometry(1.05-i*.12,1.5,8),i===1?leaf2:leaf,0,1.15+i*.48,0,g);g.userData.label='Pohon';return g}
 const trees=[tree(-3,-2.8,1.08),tree(3.2,-2.4,.95),tree(-3.4,2.1,.82),tree(3.2,2.6,1.04)];
 // small rock clusters and flowers
-for(let i=0;i<10;i++){const a=i*Math.PI/5;mesh(new SphereGeometry(.2,7,5),stone,Math.cos(a)*4.3,.95,Math.sin(a)*4.3).scale.set(.8,.5,1.1)}
-const flowerMat=mat('#f4e4bd');for(let i=0;i<12;i++){const a=i*Math.PI/6;const f=mesh(new SphereGeometry(.13,8,6),flowerMat,Math.cos(a)*3.7,.97,Math.sin(a)*3.7);f.scale.set(1,.45,1)}
+for(let i=0;i<10;i++){const a=i*Math.PI/5;mesh(new THREE.SphereGeometry(.2,7,5),stone,Math.cos(a)*4.3,.95,Math.sin(a)*4.3).scale.set(.8,.5,1.1)}
+const flowerMat=mat('#f4e4bd');for(let i=0;i<12;i++){const a=i*Math.PI/6;const f=mesh(new THREE.SphereGeometry(.13,8,6),flowerMat,Math.cos(a)*3.7,.97,Math.sin(a)*3.7);f.scale.set(1,.45,1)}
 // tiny bee-like decorative character
-const bee=new THREE.Group();bee.position.set(2,1.7,.2);island.add(bee);mesh(new SphereGeometry(.22,12,8),mat('#e9c45c'),0,0,0,bee);mesh(new SphereGeometry(.16,10,8),mat('#253b48'),.19,-.04,.03,bee);mesh(new SphereGeometry(.12,8,6),mat('#f6f1e1'),-.08,.18,.18,bee).scale.set(1,.6,.25);mesh(new SphereGeometry(.12,8,6),mat('#f6f1e1'),.12,.18,.18,bee).scale.set(1,.6,.25);bee.userData.label='Bee mascot';
+const bee=new THREE.Group();bee.position.set(2,1.7,.2);island.add(bee);mesh(new THREE.SphereGeometry(.22,12,8),mat('#e9c45c'),0,0,0,bee);mesh(new THREE.SphereGeometry(.16,10,8),mat('#253b48'),.19,-.04,.03,bee);mesh(new THREE.SphereGeometry(.12,8,6),mat('#f6f1e1'),-.08,.18,.18,bee).scale.set(1,.6,.25);mesh(new THREE.SphereGeometry(.12,8,6),mat('#f6f1e1'),.12,.18,.18,bee).scale.set(1,.6,.25);bee.userData.label='Bee mascot';
 // clouds, soft background accents
-const cloudMat=new THREE.MeshBasicMaterial({color:'#edf6f2'});for(let i=0;i<6;i++){const c=new THREE.Group();c.position.set((i%3-1)*8,5.8+(i%2)*1.2,-7-(i%3)*2);scene.add(c);for(let j=0;j<4;j++){const q=new THREE.Mesh(new SphereGeometry(.65+Math.random()*.25,12,8),cloudMat);q.position.set(j*.65,Math.sin(j)*.25,0);c.add(q)}}
+const cloudMat=new THREE.MeshBasicMaterial({color:'#edf6f2'});for(let i=0;i<6;i++){const c=new THREE.Group();c.position.set((i%3-1)*8,5.8+(i%2)*1.2,-7-(i%3)*2);scene.add(c);for(let j=0;j<4;j++){const q=new THREE.Mesh(new THREE.SphereGeometry(.65+Math.random()*.25,12,8),cloudMat);q.position.set(j*.65,Math.sin(j)*.25,0);c.add(q)}}
 const clickable=[house,...trees,bee];const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();let dragging=false,moved=false,prevX=0,prevY=0,rot=0,tilt=0;
 renderer.domElement.addEventListener('pointerdown',e=>{dragging=true;moved=false;prevX=e.clientX;prevY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)});
 renderer.domElement.addEventListener('pointermove',e=>{if(!dragging)return;const dx=e.clientX-prevX,dy=e.clientY-prevY;if(Math.abs(dx)+Math.abs(dy)>3)moved=true;rot+=dx*.005;tilt=Math.max(-.22,Math.min(.22,tilt+dy*.003));prevX=e.clientX;prevY=e.clientY});
