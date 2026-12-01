@@ -70,6 +70,7 @@ for(let i=0;i<7;i++){const z=3.25-i*.88;for(let side of [-1,1]){const slab=mesh(
 // Tiny fence segments along a rear garden edge, deliberately sparse to retain openness.
 const fenceMat=mat('#9a7957');for(let side of [-1,1]){for(let i=0;i<3;i++){const x=side*(2.65+i*.48),z=-3.65;mesh(new THREE.BoxGeometry(.09,.58,.09),fenceMat,x,1.18,z);if(i<2)mesh(new THREE.BoxGeometry(.5,.09,.09),fenceMat,x+side*.24,1.35,z)}}
 // Refinement 10 — cohesive garden layout, entrance arch, and curved border planting.
+const trimMat=mat('#b99468'),roofAccent=mat('#355e70'),glass=mat('#86bdc4');
 const archGroup=new THREE.Group();archGroup.position.set(0,.92,4.02);island.add(archGroup);
 const archWood=mat('#72553e');
 for(const sx of [-.78,.78]){
@@ -106,7 +107,6 @@ island.children[1].geometry.dispose();island.children[1].geometry=new THREE.Cyli
 island.children[2].geometry.dispose();island.children[2].geometry=new THREE.CylinderGeometry(4.85,4.45,.4,48);
 island.children[3].geometry.dispose();island.children[3].geometry=organicTerrain(5.5,5.12,.18,48);
 // house trim and a chimney, roof ridge and facade trim
-const trimMat=mat('#b99468'),roofAccent=mat('#355e70'),glass=mat('#86bdc4');
 hmesh(new THREE.BoxGeometry(.14,1.05,.14),trimMat,-1.18,.55,1.04);
 hmesh(new THREE.BoxGeometry(.14,1.05,.14),trimMat,1.18,.55,1.04);
 hmesh(new THREE.BoxGeometry(.48,.38,.38),wood,.88,2.15,-.52);
