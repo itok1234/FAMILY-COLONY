@@ -59,6 +59,19 @@ jobs:
           }
           if (!html.includes('function loadDB') || !html.includes('function saveDB')) throw new Error('Local database load/save functions missing');
           console.log('Overview content/navigation and local database hooks verified');
+          const homeCssChecks = [
+            '.fc-home-building:active',
+            '.fc-home-cards .module-card:focus-visible',
+            '.fc-home-stat{min-width:0',
+            '@media(max-width:560px)',
+            '@media(max-width:320px)',
+            'prefers-reduced-motion',
+            'touch-action:manipulation'
+          ];
+          for (const check of homeCssChecks) {
+            if (!html.includes(check)) throw new Error('Missing home accessibility/responsive CSS check: '+check);
+          }
+          console.log('2.5D touch, accessibility and narrow-screen CSS checks passed');
           console.log('HTML length:', html.length, '| inline scripts:', scripts.length);
           NODE
       - name: Browser multi-viewport login smoke test and screenshot
