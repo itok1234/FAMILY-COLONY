@@ -1,6 +1,6 @@
-# Isolated Three.js 2.5D feasibility prototype
+# FC WEBGL LAB — EXPERIMENTAL
 
-This experiment is **not integrated into the Family Colony app** and does not replace or modify the current home/login.
+**This is a separate experiment only. It is NOT the Family Colony APK, app home, or production code.** It does not replace or modify current home/login.
 
 ## Goal
 Test whether a standalone Three.js/WebGL scene can provide tangible depth, simple touch interaction and mobile viewport behavior before committing to a home-screen rebuild.
