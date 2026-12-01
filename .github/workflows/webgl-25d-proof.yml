@@ -41,6 +41,13 @@ jobs:
             const controlLayout=await page.evaluate(()=>{const ids=['reset','zoomIn','zoomOut'];return ids.map(id=>{const r=document.getElementById(id).getBoundingClientRect();return {id,x:r.x,y:r.y,right:r.right,bottom:r.bottom,width:r.width,height:r.height}})});
             console.log('Mobile control layout:',JSON.stringify(controlLayout));
             if(controlLayout.some(r=>r.x<0||r.y<0||r.right>393||r.bottom>851||r.width<40||r.height<40))throw new Error('Mobile camera controls are clipped or too small');
+            await page.setViewportSize({width:851,height:393});
+            await page.waitForTimeout(300);
+            const landscapeLayout=await page.evaluate(()=>{const ids=['reset','zoomIn','zoomOut'];return ids.map(id=>{const r=document.getElementById(id).getBoundingClientRect();return {id,x:r.x,y:r.y,right:r.right,bottom:r.bottom,width:r.width,height:r.height}})});
+            console.log('Landscape control layout:',JSON.stringify(landscapeLayout));
+            if(landscapeLayout.some(r=>r.x<0||r.y<0||r.right>851||r.bottom>393||r.width<40||r.height<40))throw new Error('Landscape camera controls are clipped or undersized');
+            await page.setViewportSize({width:393,height:851});
+            await page.waitForTimeout(300);
             const state=await page.evaluate(()=>{
               const c=document.querySelector('canvas');
               const gl=c&&(c.getContext('webgl2')||c.getContext('webgl'));
