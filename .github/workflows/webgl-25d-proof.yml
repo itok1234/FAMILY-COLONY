@@ -45,7 +45,16 @@ jobs:
             });
             console.log('Scene smoke state:',JSON.stringify(state));
             if(!state.canvas||!state.webgl)throw new Error('Canvas/WebGL did not initialize');
-            if(errors.length)throw new Error(errors.join('\n'));
+            if(state.width<1||state.height<1)throw new Error('Canvas dimensions invalid');
+            if(errors.length)throw new Error(errors.join('\\n'));
+            const pixels=await page.evaluate(()=>{const c=document.querySelector('canvas');const gl=c.getContext('webgl2')||c.getContext('webgl');const p=new Uint8Array(4);gl.readPixels(Math.floor(c.width/2),Math.floor(c.height/2),1,1,gl.RGBA,gl.UNSIGNED_BYTE,p);return Array.from(p)});
+            console.log('Center render pixel:',JSON.stringify(pixels));
+            if(pixels[3]===0)throw new Error('Rendered pixel is transparent');
+            await page.mouse.click(245,380);
+            await page.waitForTimeout(300);
+            const hintText=await page.locator('#hint').textContent();
+            console.log('Interaction hint:',hintText);
+            await page.locator('#reset').click();
             await page.screenshot({path:'webgl-25d-proof.png'});
             await browser.close();
           })().catch(e=>{console.error(e);process.exit(1)});
