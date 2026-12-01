@@ -64,6 +64,11 @@ for(let i=0;i<8;i++){const a=i*Math.PI/4;const x=Math.cos(a)*3.15,z=Math.sin(a)*
 const lanternLights=[];
 // tiny bee-like decorative character
 const bee=new THREE.Group();bee.position.set(2,1.7,.2);island.add(bee);mesh(new THREE.SphereGeometry(.22,12,8),mat('#e9c45c'),0,0,0,bee);mesh(new THREE.SphereGeometry(.16,10,8),mat('#253b48'),.19,-.04,.03,bee);mesh(new THREE.SphereGeometry(.12,8,6),mat('#f6f1e1'),-.08,.18,.18,bee).scale.set(1,.6,.25);mesh(new THREE.SphereGeometry(.12,8,6),mat('#f6f1e1'),.12,.18,.18,bee).scale.set(1,.6,.25);bee.userData.label='Bee mascot';
+// Refinement 07: stepping-stone path surface details and ambient garden props.
+const pathStone=mat('#b8a98a');
+for(let i=0;i<7;i++){const z=3.25-i*.88;for(let side of [-1,1]){const slab=mesh(new THREE.BoxGeometry(.36,.08,.52),pathStone,side*.48,.98,z);slab.rotation.y=-.19;slab.rotation.z=(i%2?-.04:.04)}}
+// Tiny fence segments along a rear garden edge, deliberately sparse to retain openness.
+const fenceMat=mat('#9a7957');for(let side of [-1,1]){for(let i=0;i<3;i++){const x=side*(2.65+i*.48),z=-3.65;mesh(new THREE.BoxGeometry(.09,.58,.09),fenceMat,x,1.18,z);if(i<2)mesh(new THREE.BoxGeometry(.5,.09,.09),fenceMat,x+side*.24,1.35,z)}}
 // clouds, soft background accents
 const cloudMat=new THREE.MeshBasicMaterial({color:'#edf6f2'});for(let i=0;i<6;i++){const c=new THREE.Group();c.position.set((i%3-1)*8,5.8+(i%2)*1.2,-7-(i%3)*2);scene.add(c);for(let j=0;j<4;j++){const q=new THREE.Mesh(new THREE.SphereGeometry(.65+Math.random()*.25,12,8),cloudMat);q.position.set(j*.65,Math.sin(j)*.25,0);c.add(q)}}
 // Decorative low-cost animated firefly points.
