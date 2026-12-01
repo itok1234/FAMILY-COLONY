@@ -81,11 +81,21 @@ jobs:
           const path = require('path');
           (async () => {
             const browser = await chromium.launch({headless: true});
-            const widths = [320, 360, 393, 560, 768];
+            const viewports = [
+              {label:'portrait-320',width:320,height:851},
+              {label:'portrait-360',width:360,height:800},
+              {label:'portrait-393',width:393,height:851},
+              {label:'portrait-560',width:560,height:900},
+              {label:'portrait-768',width:768,height:1024},
+              {label:'landscape-851',width:851,height:393},
+              {label:'landscape-915',width:915,height:412},
+              {label:'landscape-1024',width:1024,height:600}
+            ];
             const errors = [];
-            for (const width of widths) {
-              const page = await browser.newPage({viewport: {width, height: 851}, deviceScaleFactor: 1});
-              page.on('pageerror', e => errors.push(width + 'px: ' + e.message));
+            for (const viewport of viewports) {
+              const {width,height,label} = viewport;
+              const page = await browser.newPage({viewport: {width,height}, deviceScaleFactor: 1});
+              page.on('pageerror', e => errors.push(label + ': ' + e.message));
               await page.goto('file://' + path.resolve('app/src/main/assets/index.html'), {waitUntil: 'load', timeout: 60000});
               await page.waitForTimeout(700);
               const metrics = await page.evaluate(() => ({
@@ -94,10 +104,10 @@ jobs:
                 documentWidth: document.documentElement.scrollWidth,
                 bodyPresent: !!document.body
               }));
-              console.log(width + 'px viewport:', JSON.stringify(metrics));
-              if (!metrics.bodyPresent) throw new Error('Body not rendered at ' + width);
-              if (!metrics.title.includes('FAMILY COLONY')) throw new Error('Unexpected app title at ' + width);
-              if (metrics.documentWidth > metrics.viewportWidth + 2) throw new Error('Horizontal overflow at ' + width + 'px');
+              console.log(label + ' viewport:', JSON.stringify(metrics));
+              if (!metrics.bodyPresent) throw new Error('Body not rendered at ' + label);
+              if (!metrics.title.includes('FAMILY COLONY')) throw new Error('Unexpected app title at ' + label);
+              if (metrics.documentWidth > metrics.viewportWidth + 2) throw new Error('Horizontal overflow at ' + label);
               if (width === 393) await page.screenshot({path: 'family-colony-login-393x851.png', fullPage: true});
               await page.close();
             }
