@@ -54,6 +54,14 @@ jobs:
             await page.waitForTimeout(300);
             const hintText=await page.locator('#hint').textContent();
             console.log('Interaction hint:',hintText);
+            // Verify a drag actually changes the rendered view, not merely pointer event wiring.
+            const viewSignature=()=>page.evaluate(()=>{const c=document.querySelector('canvas');const gl=c.getContext('webgl2')||c.getContext('webgl');const out=[];for(let y=0;y<24;y+=3)for(let x=0;x<24;x+=3){const p=new Uint8Array(4);gl.readPixels(Math.floor(c.width*x/24),Math.floor(c.height*y/24),1,1,gl.RGBA,gl.UNSIGNED_BYTE,p);out.push(...p)}return out});
+            const beforeDrag=await viewSignature();
+            await page.mouse.move(180,500);await page.mouse.down();await page.mouse.move(290,500,{steps:8});await page.mouse.up();await page.waitForTimeout(900);
+            const afterDrag=await viewSignature();
+            const changed=beforeDrag.reduce((n,v,i)=>n+(v!==afterDrag[i]?1:0),0);
+            console.log('Orbit pixel samples changed:',changed);
+            if(changed<8)throw new Error('Orbit drag did not visibly alter sampled scene');
             await page.locator('#zoomIn').click();
             const zoomInHint=await page.locator('#hint').textContent();
             if(!zoomInHint.includes('Zoom diperbesar'))throw new Error('Zoom-in control did not respond');
