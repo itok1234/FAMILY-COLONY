@@ -1,18 +1,25 @@
 # FC WEBGL LAB — EXPERIMENTAL
 
-**This is a separate experiment only. It is NOT the Family Colony APK, app home, or production code.** It does not replace or modify current home/login.
+**Isolated experiment. Not production, APK, login, or main-app code.** Main Family Colony branches remain untouched.
 
-## Goal
-Test whether a standalone Three.js/WebGL scene can provide tangible depth, simple touch interaction and mobile viewport behavior before committing to a home-screen rebuild.
+## Locked proof baseline
+- Standalone procedural island scene in Three.js/WebGL.
+- WebGL initialization and canvas rendering validated in headless Chromium.
+- Pixel read validation, tap interaction hint, camera reset, screenshot capture.
+- CI run #9 succeeded; this is browser automation proof only, not Android-device proof.
+
+## Next evaluation phase: visual refinement
+1. Improve composition, layered environmental details, coherent materials, and soft lighting; maintain mobile readability.
+2. Refine camera behavior and touch interaction; ensure reset and interaction feedback remain predictable.
+3. Reduce costly effects and geometry; monitor pixel ratio, shadows, and scene complexity for mobile.
+4. Validate scene rendering and interaction in CI; record limitations clearly.
+5. Only after visual review, evaluate a separately isolated Android WebView test. No main APK integration or replacement without explicit approval.
+
+## Integration gate
+The lab must not be considered production-ready until visual review, Android WebView/device validation, performance checks, and integration-impact review are complete.
 
 ## Open
-Serve this folder with any static HTTP server and open `index.html`. The page imports Three.js 0.164.1 from jsDelivr, so an internet connection is required.
+Serve this folder with a static HTTP server and open `index.html`. It imports Three.js 0.164.1 from jsDelivr and requires internet connectivity.
 
-## Included
-- Procedural floating island, path, house and trees (no downloaded artwork)
-- Perspective camera, hemisphere and directional lighting, shadows
-- Pointer drag rotation and object tap selection
-- Adaptive viewport resizing and capped pixel ratio
-
-## Limitations / gate
-A browser CI screenshot is only a preliminary desktop Chromium proof. It is **not** proof of Android WebView compatibility, Redmi performance, visual quality, or application integration. Those require separate tests. The prototype is isolated on branch `prototype/webgl-25d-proof`.
+## Existing features
+Procedural island, house, trees, path, decorative bee, clouds; perspective camera, lights, shadowing; pointer drag rotation, tap selection; viewport resizing and capped pixel ratio.
