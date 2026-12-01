@@ -27,13 +27,19 @@ const target=new THREE.Vector3(0,1.1,0);camera.lookAt(target);
 scene.add(new THREE.HemisphereLight('#fff5dd','#496b58',2.4));
 const sun=new THREE.DirectionalLight('#fff1d6',3);sun.position.set(-6,12,8);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-10;sun.shadow.camera.right=10;sun.shadow.camera.top=10;sun.shadow.camera.bottom=-10;scene.add(sun);
 const mat=(c,r=.78)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
-const grass=mat('#57966e'),sand=mat('#c9b58d'),wood=mat('#855c43'),wall=mat('#f0d9aa'),roof=mat('#547c89'),leaf=mat('#579b67'),leaf2=mat('#85b66d'),stone=mat('#879c9a');\n// Layered coastline and water pedestal: depth cues without expensive post-processing.\nconst waterMat=new THREE.MeshStandardMaterial({color:'#4f9ca9',roughness:.38,metalness:.05});\nconst sea=mesh(new THREE.CylinderGeometry(7.35,7.35,.18,40),waterMat,0,-1.12,0,scene);sea.receiveShadow=true;\nconst rimMat=mat('#d6c59d');
+const grass=mat('#57966e'),sand=mat('#c9b58d'),wood=mat('#855c43'),wall=mat('#f0d9aa'),roof=mat('#547c89'),leaf=mat('#579b67'),leaf2=mat('#85b66d'),stone=mat('#879c9a');
+// Layered coastline and water pedestal: depth cues without expensive post-processing.
+const waterMat=new THREE.MeshStandardMaterial({color:'#4f9ca9',roughness:.38,metalness:.05});
+const sea=mesh(new THREE.CylinderGeometry(7.35,7.35,.18,40),waterMat,0,-1.12,0,scene);sea.receiveShadow=true;
+const rimMat=mat('#d6c59d');
 const island=new THREE.Group();scene.add(island);
 function mesh(geo,m,x,y,z,parent=island){const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
-mesh(new THREE.CylinderGeometry(5.8,4.85,1.55,24,3),grass,0,0,0);\nmesh(new THREE.CylinderGeometry(5.02,4.58,.34,24),rimMat,0,-.82,0);
+mesh(new THREE.CylinderGeometry(5.8,4.85,1.55,24,3),grass,0,0,0);
+mesh(new THREE.CylinderGeometry(5.02,4.58,.34,24),rimMat,0,-.82,0);
 mesh(new THREE.CylinderGeometry(4.85,4.45,.4,24),sand,0,-.88,0);
 mesh(new THREE.CylinderGeometry(5.5,5.12,.18,24),grass,0,.79,0);
-const path=mesh(new THREE.BoxGeometry(1.55,.12,7.1),sand,0,.88,1.35);path.rotation.y=-.19;\nconst pathEdge=mesh(new THREE.BoxGeometry(1.72,.06,7.18),wood,0,.84,1.35);pathEdge.rotation.y=-.19;
+const path=mesh(new THREE.BoxGeometry(1.55,.12,7.1),sand,0,.88,1.35);path.rotation.y=-.19;
+const pathEdge=mesh(new THREE.BoxGeometry(1.72,.06,7.18),wood,0,.84,1.35);pathEdge.rotation.y=-.19;
 // stepping-stone accents
 for(let i=0;i<9;i++){const z=3.5-i*.78;const p=mesh(new THREE.CylinderGeometry(.33,.38,.08,8),stone,-.15+Math.sin(i*.7)*.15,.96,z);p.rotation.y=i*.2}
 const house=new THREE.Group();house.position.set(0,1.02,-1.25);island.add(house);
@@ -53,7 +59,9 @@ const flowerMat=mat('#f4e4bd');for(let i=0;i<12;i++){const a=i*Math.PI/6;const f
 const bee=new THREE.Group();bee.position.set(2,1.7,.2);island.add(bee);mesh(new THREE.SphereGeometry(.22,12,8),mat('#e9c45c'),0,0,0,bee);mesh(new THREE.SphereGeometry(.16,10,8),mat('#253b48'),.19,-.04,.03,bee);mesh(new THREE.SphereGeometry(.12,8,6),mat('#f6f1e1'),-.08,.18,.18,bee).scale.set(1,.6,.25);mesh(new THREE.SphereGeometry(.12,8,6),mat('#f6f1e1'),.12,.18,.18,bee).scale.set(1,.6,.25);bee.userData.label='Bee mascot';
 // clouds, soft background accents
 const cloudMat=new THREE.MeshBasicMaterial({color:'#edf6f2'});for(let i=0;i<6;i++){const c=new THREE.Group();c.position.set((i%3-1)*8,5.8+(i%2)*1.2,-7-(i%3)*2);scene.add(c);for(let j=0;j<4;j++){const q=new THREE.Mesh(new THREE.SphereGeometry(.65+Math.random()*.25,12,8),cloudMat);q.position.set(j*.65,Math.sin(j)*.25,0);c.add(q)}}
-// Decorative low-cost animated firefly points.\nconst fireflies=new THREE.Group();island.add(fireflies);const fireflyMat=new THREE.MeshBasicMaterial({color:'#f5e8a5'});for(let i=0;i<9;i++){const f=new THREE.Mesh(new THREE.SphereGeometry(.045,6,5),fireflyMat);f.position.set(Math.sin(i*2.4)*3.6,1.25+(i%4)*.22,Math.cos(i*2.4)*3.6);fireflies.add(f);}\nconst clickable=[house,...trees,bee];const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();let dragging=false,moved=false,prevX=0,prevY=0,rot=0,tilt=0;
+// Decorative low-cost animated firefly points.
+const fireflies=new THREE.Group();island.add(fireflies);const fireflyMat=new THREE.MeshBasicMaterial({color:'#f5e8a5'});for(let i=0;i<9;i++){const f=new THREE.Mesh(new THREE.SphereGeometry(.045,6,5),fireflyMat);f.position.set(Math.sin(i*2.4)*3.6,1.25+(i%4)*.22,Math.cos(i*2.4)*3.6);fireflies.add(f);}
+const clickable=[house,...trees,bee];const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();let dragging=false,moved=false,prevX=0,prevY=0,rot=0,tilt=0;
 renderer.domElement.addEventListener('pointerdown',e=>{dragging=true;moved=false;prevX=e.clientX;prevY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)});
 renderer.domElement.addEventListener('pointermove',e=>{if(!dragging)return;const dx=e.clientX-prevX,dy=e.clientY-prevY;if(Math.abs(dx)+Math.abs(dy)>3)moved=true;rot+=dx*.005;tilt=Math.max(-.22,Math.min(.22,tilt+dy*.003));prevX=e.clientX;prevY=e.clientY});
 renderer.domElement.addEventListener('pointerup',e=>{dragging=false;if(moved)return;pointer.x=e.clientX/innerWidth*2-1;pointer.y=-(e.clientY/innerHeight)*2+1;ray.setFromCamera(pointer,camera);const hit=ray.intersectObjects(clickable,true);if(hit.length){let o=hit[0].object;while(o.parent&&!o.userData.label)o=o.parent;hint.textContent=(o.userData.label||'Objek')+' dipilih • interaksi berhasil'}});
