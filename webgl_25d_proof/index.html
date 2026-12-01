@@ -91,6 +91,21 @@ for(const side of [-1,1]){
 // clouds, soft background accents
 const cloudMat=new THREE.MeshBasicMaterial({color:'#edf6f2'});for(let i=0;i<6;i++){const c=new THREE.Group();c.position.set((i%3-1)*8,5.8+(i%2)*1.2,-7-(i%3)*2);c.userData.cloud=true;c.userData.baseX=c.position.x;scene.add(c);for(let j=0;j<4;j++){const q=new THREE.Mesh(new THREE.SphereGeometry(.65+Math.random()*.25,12,8),cloudMat);q.position.set(j*.65,Math.sin(j)*.25,0);c.add(q)}}
 
+
+// Refinement 11 — distant coastal backdrop and layered depth framing.
+const backdropMat=new THREE.MeshStandardMaterial({color:'#89b9bd',roughness:1});
+const ridgeMat=new THREE.MeshStandardMaterial({color:'#a6c9c9',roughness:1});
+for(let i=0;i<9;i++){
+ const ridge=new THREE.Mesh(new THREE.ConeGeometry(3.2+(i%3)*.45,4.2+(i%4)*.5,7),i%2?backdropMat:ridgeMat);
+ ridge.position.set((i-4)*5.4,-1.7,-17-(i%3)*1.5);ridge.rotation.y=i*.31;scene.add(ridge);
+}
+const birdMat=new THREE.MeshBasicMaterial({color:'#557f87'});
+const birds=[];
+for(let i=0;i<3;i++){const bird=new THREE.Group();bird.position.set(-5+i*2,5.4+i*.35,-6);scene.add(bird);
+ for(const side of [-1,1]){const wing=new THREE.Mesh(new THREE.BoxGeometry(.32,.045,.16),birdMat);wing.position.x=side*.17;wing.rotation.z=side*.18;bird.add(wing)}
+ bird.userData.phase=i*2;birds.push(bird);
+}
+
 // Refinement 08 — richer island silhouette, garden detail, facade depth, and sky motion.
 function organicTerrain(radiusTop,radiusBottom,height,segments=48){
  const g=new THREE.CylinderGeometry(radiusTop,radiusBottom,height,segments,5);
@@ -143,5 +158,5 @@ function pointerEnd(e){activePointers.delete(e.pointerId);if(activePointers.size
 renderer.domElement.addEventListener('wheel',e=>{orbitRadius=clampZoom(orbitRadius+e.deltaY*.012);e.preventDefault()},{passive:false});
 document.getElementById('zoomIn').addEventListener('click',()=>{orbitRadius=clampZoom(orbitRadius-1.4);hint.textContent='Zoom diperbesar'});document.getElementById('zoomOut').addEventListener('click',()=>{orbitRadius=clampZoom(orbitRadius+1.4);hint.textContent='Zoom diperkecil'});document.getElementById('reset').addEventListener('click',()=>{rot=0;tilt=0;orbitRadius=15.8;hint.textContent='Kamera direset • geser, pinch, tombol zoom'});
 function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}addEventListener('resize',resize);
-const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();cloudGroups.forEach((c,i)=>{c.position.x=c.userData.baseX+Math.sin(t*.12+i)*.22});lanternLights.forEach((l,i)=>{l.intensity=.48+Math.sin(t*1.7+i*.9)*.08});island.rotation.y=Math.sin(t*.35)*.018;bee.position.y=1.7+Math.sin(t*1.8)*.09;bee.rotation.z=Math.sin(t*1.6)*.08;fireflies.children.forEach((f,i)=>{f.position.y=1.25+(i%4)*.22+Math.sin(t*1.5+i)*.1;f.visible=Math.sin(t*2+i*1.7)>-.2});foamMat.opacity=.9;petals.children.forEach((p,i)=>{p.position.x+=Math.sin(t*.7+i)*.0008;p.position.y=1.45+(i%5)*.2+Math.sin(t*1.2+i)*.06;p.rotation.z=Math.sin(t+i)*.35});currentRot+=(rot-currentRot)*.12;currentTilt+=(tilt-currentTilt)*.12;currentRadius+=(orbitRadius-currentRadius)*.12;const yaw=currentRot+Math.sin(t*.35)*.018;camera.position.set(Math.sin(yaw)*currentRadius,10.4+currentTilt,Math.cos(yaw)*currentRadius);camera.lookAt(target);renderer.render(scene,camera)}animate();
+const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();cloudGroups.forEach((c,i)=>{c.position.x=c.userData.baseX+Math.sin(t*.12+i)*.22});birds.forEach((b,i)=>{b.position.x=-5+i*2+Math.sin(t*.22+b.userData.phase)*.55;b.position.y=5.4+i*.35+Math.sin(t*.8+b.userData.phase)*.12});lanternLights.forEach((l,i)=>{l.intensity=.48+Math.sin(t*1.7+i*.9)*.08});island.rotation.y=Math.sin(t*.35)*.018;bee.position.y=1.7+Math.sin(t*1.8)*.09;bee.rotation.z=Math.sin(t*1.6)*.08;fireflies.children.forEach((f,i)=>{f.position.y=1.25+(i%4)*.22+Math.sin(t*1.5+i)*.1;f.visible=Math.sin(t*2+i*1.7)>-.2});foamMat.opacity=.9;petals.children.forEach((p,i)=>{p.position.x+=Math.sin(t*.7+i)*.0008;p.position.y=1.45+(i%5)*.2+Math.sin(t*1.2+i)*.06;p.rotation.z=Math.sin(t+i)*.35});currentRot+=(rot-currentRot)*.12;currentTilt+=(tilt-currentTilt)*.12;currentRadius+=(orbitRadius-currentRadius)*.12;const yaw=currentRot+Math.sin(t*.35)*.018;camera.position.set(Math.sin(yaw)*currentRadius,10.4+currentTilt,Math.cos(yaw)*currentRadius);camera.lookAt(target);renderer.render(scene,camera)}animate();
 </script></body></html>
