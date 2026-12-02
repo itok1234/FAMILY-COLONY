@@ -47,7 +47,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="fc-3d-lab-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}"
-          gh release create "$TAG" android-lab/app/build/outputs/apk/debug/app-debug.apk \\
-            --repo "$GITHUB_REPOSITORY" \\
-            --title "FC 3D Open World Lab APK $TAG" \\
+          gh release create "$TAG" android-lab/app/build/outputs/apk/debug/app-debug.apk \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "FC 3D Open World Lab APK $TAG" \
             --notes "Isolated Android lab APK. This is not the production FAMILY COLONY app."
