@@ -1,0 +1,40 @@
+name: Publish FC WEBGL LAB preview
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - prototype/webgl-25d-proof
+    paths:
+      - "webgl_25d_proof/**"
+      - ".github/workflows/publish-webgl-lab-pages.yml"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: webgl-lab-pages
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout isolated experiment branch
+        uses: actions/checkout@v4
+        with:
+          ref: prototype/webgl-25d-proof
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Upload experiment site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: webgl_25d_proof
+      - name: Deploy preview
+        id: deployment
+        uses: actions/deploy-pages@v4
