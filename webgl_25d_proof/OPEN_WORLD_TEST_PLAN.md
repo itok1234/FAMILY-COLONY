@@ -6,7 +6,8 @@ This is an isolated gameplay experiment on branch `prototype/webgl-25d-proof`. I
 - Three.js real-time 3D scene with a controllable third-person avatar.
 - Keyboard and touch joystick movement; run toggle; camera orbit by dragging.
 - Open exploration bounds without level/ticket gates; buildings and areas are reachable.
-- Proximity-based ACTION interactions, simple job start/completion, and room/activity interaction feedback.
+- A 3D community-house interior can be entered with ACTION and exited back to the island with ACTION.
+- Proximity-based ACTION interactions, a walkable interior/exit transition, simple job start/completion, and room/activity interaction feedback.
 - Mobile-friendly capped pixel ratio and responsive portrait/landscape canvas.
 
 ## Automated checks
@@ -17,5 +18,5 @@ GitHub Actions launches Chromium and checks WebGL/avatar initialization, touch-c
 - Jobs are interaction-flow simulations, not a real economy or server-backed employment system.
 - Multiplayer, persistent accounts, chat, cloud saves, and the five production mini-games are not implemented in this lab.
 - No APK build or main-app integration is implied.
-- Before integration: test on Redmi Note 8 Pro, profile frame time/RAM/thermal behavior, refine avatar/animation/assets, add actual interiors/streamed zones, and separately validate server-backed systems.
+- Before integration: test on Redmi Note 8 Pro, profile frame time/RAM/thermal behavior, refine avatar/animation/assets, expand the interior system into distinct streamed zones, and separately validate server-backed systems.
 - Keep FAMILY COLONY production branch, existing login, and APK untouched until explicit integration approval.
