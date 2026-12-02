@@ -38,7 +38,7 @@ jobs:
             await page.waitForTimeout(700);
             const initial=await page.evaluate(()=>window.__FC_LAB.state());
             console.log('Initial playable scene:',JSON.stringify(initial));
-            if(!initial.webgl||initial.avatarParts<5)throw new Error('3D avatar/WebGL scene failed to initialize');
+            if(!initial.webgl||initial.avatarParts<12)throw new Error('3D colony avatar details/WebGL scene failed to initialize');
             if(initial.worldBound!==46||initial.islandRadius!==52)throw new Error('Expanded exploration bounds were not loaded: '+JSON.stringify(initial));
             const canvas=await page.locator('canvas').count();if(!canvas)throw new Error('No WebGL canvas');
             const joy=await page.locator('#joy').boundingBox(),act=await page.locator('#action').boundingBox();
@@ -73,6 +73,23 @@ jobs:
             await page.locator('#start').click();
             const afterJob=await page.evaluate(()=>window.__FC_LAB.state());
             if(afterJob.jobCount!==1)throw new Error('Job completion did not update activity count');
+            // Verify all five distinct activity challenges can be started and completed.
+            const miniGames=[['Bee Dash',-34,-31,3],['Flower Match',-24,-34,4],['Honey Harvest',-14,-31,5],['Bridge Builder',-34,-14,3],['Colony Quiz',-14,-14,4]];
+            for(const [name,x,z,target] of miniGames){
+              await page.evaluate(([x,z])=>window.__FC_LAB.move(x,z),[x,z]);
+              await page.locator('#action').click();
+              await page.waitForSelector('#minigame',{state:'visible'});
+              const shown=await page.locator('#minigame-name').textContent();
+              if(shown!==name)throw new Error('Wrong mini-game opened: '+shown+' expected '+name);
+              await page.locator('#minigame-action').click(); // start
+              for(let i=0;i<target;i++)await page.locator('#minigame-action').click();
+              await page.waitForSelector('#minigame',{state:'hidden'});
+              const progress=await page.evaluate(()=>window.__FC_LAB.state());
+              if(progress.miniGameCount!==miniGames.indexOf(miniGames.find(g=>g[0]===name))+1)throw new Error(name+' did not complete: '+JSON.stringify(progress));
+            }
+            const allMiniGames=await page.evaluate(()=>window.__FC_LAB.state());
+            if(allMiniGames.miniGameCount!==5||allMiniGames.completedMiniGames.length!==5)throw new Error('Five mini-games are not all complete: '+JSON.stringify(allMiniGames));
+            console.log('All five playable mini-games:',JSON.stringify(allMiniGames.completedMiniGames));
             await page.evaluate(()=>window.__FC_LAB.move(0,0));
             await page.keyboard.down('w');await page.waitForTimeout(650);await page.keyboard.up('w');
             const afterMove=await page.evaluate(()=>window.__FC_LAB.state());
