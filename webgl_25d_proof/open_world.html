@@ -120,9 +120,9 @@ function seat(g,x,z,matColor='#79583f'){
  interiorRooms['Pusat Aktivitas']=g;
 }
 for(const room of Object.values(interiorRooms))room.visible=false;
-const interiorExit={kind:'exit',pos:new THREE.Vector3(0,0,4.2)};let inInterior=false;let currentInteriorName='';let outdoorVisibility=[];
-function enterInterior(name){currentInteriorName=interiorRooms[name]?name:'Rumah Komunitas';inInterior=true;outdoorVisibility=scene.children.filter(o=>o!==avatar&&o!==interior&&!o.isLight).map(o=>[o,o.visible]);for(const [o] of outdoorVisibility)o.visible=false;for(const room of Object.values(interiorRooms))room.visible=room.userData.roomName===currentInteriorName;interior.visible=true;avatar.position.set(0,0,2.4);toast('Masuk ke '+currentInteriorName+' • ACTION untuk keluar');}
-function leaveInterior(){inInterior=false;interior.visible=false;for(const [o,v] of outdoorVisibility)o.visible=v;outdoorVisibility=[];avatar.position.set(-23,0,11);toast('Keluar dari '+currentInteriorName+' • Kembali ke Pulau Terbuka');currentInteriorName='';}
+const interiorExit={kind:'exit',pos:new THREE.Vector3(0,0,4.2)};let inInterior=false;let currentInteriorName='';let outdoorVisibility=[];let exteriorReturnPosition=new THREE.Vector3(0,0,0);
+function enterInterior(name){currentInteriorName=interiorRooms[name]?name:'Rumah Komunitas';exteriorReturnPosition.copy(avatar.position);inInterior=true;outdoorVisibility=scene.children.filter(o=>o!==avatar&&o!==interior&&!o.isLight).map(o=>[o,o.visible]);for(const [o] of outdoorVisibility)o.visible=false;for(const room of Object.values(interiorRooms))room.visible=room.userData.roomName===currentInteriorName;interior.visible=true;avatar.position.set(0,0,2.4);toast('Masuk ke '+currentInteriorName+' • ACTION untuk keluar');}
+function leaveInterior(){inInterior=false;interior.visible=false;for(const [o,v] of outdoorVisibility)o.visible=v;outdoorVisibility=[];avatar.position.copy(exteriorReturnPosition);toast('Keluar dari '+currentInteriorName+' • Kembali ke lokasi pintu masuk');currentInteriorName='';}
 const jobs=[{name:'Berkebun',desc:'Sirami tanaman dan rawat kebun.',x:9,z:-19},{name:'Membuat Kerajinan',desc:'Kumpulkan bahan dan buat kerajinan.',x:31,z:5},{name:'Melayani Kafe',desc:'Layani pesanan pengunjung.',x:8,z:29}];
 for(const j of jobs){mesh(scene,new THREE.CylinderGeometry(.85,.85,.18,16),gold,j.x,.1,j.z);mesh(scene,new THREE.SphereGeometry(.5,12,8),gold,j.x,1.35,j.z)}
 const avatar=new THREE.Group();scene.add(avatar);avatar.position.set(0,0,7);const skin=M('#c98e69'),shirt=M('#315e70'),pants=M('#293b50');
@@ -138,7 +138,10 @@ for(const x of [-.19,.19]){
  wing.scale.set(.72,.25,.12);wing.rotation.z=x<0?-.28:.28;
 }
 for(const y of [1.25,1.58]){const band=mesh(avatar,new THREE.TorusGeometry(.49,.075,6,18),gold,0,y,0);band.rotation.x=Math.PI/2;}
-const legs=[],arms=[];for(const s of [-1,1]){const l=new THREE.Group();l.position.set(s*.23,.9,0);avatar.add(l);mesh(l,new THREE.CapsuleGeometry(.17,.68,4,8),pants,0,-.37,0);mesh(l,new THREE.BoxGeometry(.32,.18,.52),wood,0,-.78,.12);legs.push(l);const a=new THREE.Group();a.position.set(s*.58,1.85,0);avatar.add(a);mesh(a,new THREE.CapsuleGeometry(.14,.65,4,8),shirt,0,-.28,0);arms.push(a)}
+const legs=[],arms=[];for(const s of [-1,1]){const l=new THREE.Group();l.position.set(s*.23,.9,0);avatar.add(l);mesh(l,new THREE.CapsuleGeometry(.17,.68,4,8),pants,0,-.37,0);mesh(l,new THREE.BoxGeometry(.32,.18,.52),wood,0,-.78,.12);legs.push(l);const a=new THREE.Group();a.position.set(s*.58,1.85,0);avatar.add(a);mesh(a,new THREE.CapsuleGeometry(.14,.65,4,8),shirt,0,-.28,0);mesh(a,new THREE.SphereGeometry(.19,10,8),skin,0,-.68,.015);for(let f=0;f<5;f++){const finger=mesh(a,new THREE.CapsuleGeometry(.035,.13,3,6),skin,(f-2)*.065,-.82,.025);finger.rotation.z=(f-2)*-.12;}arms.push(a)}
+// Face landmarks make the placeholder character easier to read from the follow camera.
+for(const s of [-1,1]){mesh(avatar,new THREE.SphereGeometry(.075,10,8),M('#f4eadb'),s*.16,2.48,.365);mesh(avatar,new THREE.SphereGeometry(.034,8,6),M('#27313a'),s*.16,2.48,.425)}
+const smile=mesh(avatar,new THREE.TorusGeometry(.105,.018,5,12,Math.PI),M('#754d45'),0,2.29,.385);smile.rotation.z=Math.PI;
 const miniGames=[
 {name:'Bee Dash',desc:'Latih kecepatan lebah: kumpulkan 3 token energi.',x:-34,z:-31,target:3},
 {name:'Flower Match',desc:'Temukan pasangan bunga: cocokkan 4 simbol.',x:-24,z:-34,target:4},
