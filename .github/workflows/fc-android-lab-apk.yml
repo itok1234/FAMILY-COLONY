@@ -41,8 +41,15 @@ jobs:
         run: gradle --no-daemon assembleDebug
       - name: Verify APK output
         run: |
-          test -s android-lab/app/build/outputs/apk/debug/app-debug.apk
-          ls -lh android-lab/app/build/outputs/apk/debug/app-debug.apk
+          APK="android-lab/app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          ls -lh "$APK"
+          file "$APK"
+          unzip -t "$APK"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$APK"
+          "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c -v 4 "$APK"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | head -n 8
+          sha256sum "$APK"
       - name: Publish direct APK download
         env:
           GH_TOKEN: ${{ github.token }}
