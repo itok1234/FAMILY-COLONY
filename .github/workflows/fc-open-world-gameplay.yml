@@ -75,19 +75,31 @@ jobs:
             await page.locator('#start').click();
             const afterJob=await page.evaluate(()=>window.__FC_LAB.state());
             if(afterJob.jobCount!==1)throw new Error('Job completion did not update activity count');
-            // Verify all five distinct activity challenges can be started and completed.
-            const miniGames=[['Bee Dash',-34,-31,3],['Flower Match',-24,-34,4],['Honey Harvest',-14,-31,5],['Bridge Builder',-34,-14,3],['Colony Quiz',-14,-14,4]];
-            for(const [name,x,z,target] of miniGames){
-              await page.evaluate(([x,z])=>window.__FC_LAB.move(x,z),[x,z]);
+            // Verify each mini-game uses its own rule, rejects a wrong choice, and accepts the correct sequence.
+            const miniGames=[
+              {name:'Bee Dash',x:-34,z:-31,seq:['←','↑','→','↑'],wrong:'→'},
+              {name:'Flower Match',x:-24,z:-34,seq:['🌼','🌷','🌻','🌸'],wrong:'🌷'},
+              {name:'Honey Harvest',x:-14,z:-31,seq:['🍯','🍯','🍯','🍯','🍯'],wrong:'💧'},
+              {name:'Bridge Builder',x:-34,z:-14,seq:['BATU','KAYU','TALI'],wrong:'KAYU'},
+              {name:'Colony Quiz',x:-14,z:-14,seq:['MADU','SARANG','AIR','BERTELUR'],wrong:'BATU'}
+            ];
+            for(const [index,g] of miniGames.entries()){
+              await page.evaluate(([x,z])=>window.__FC_LAB.move(x,z),[g.x,g.z]);
               await page.locator('#action').click();
               await page.waitForSelector('#minigame',{state:'visible'});
               const shown=await page.locator('#minigame-name').textContent();
-              if(shown!==name)throw new Error('Wrong mini-game opened: '+shown+' expected '+name);
-              await page.locator('#minigame-action').click(); // start
-              for(let i=0;i<target;i++)await page.locator('#minigame-action').click();
+              if(shown!==g.name)throw new Error('Wrong mini-game opened: '+shown+' expected '+g.name);
+              await page.locator('#minigame-action').click();
+              const wrong=await page.locator('#minigame-options button').filter({hasText:g.wrong}).first();
+              await wrong.click();
+              const rejected=await page.locator('#minigame-progress').textContent();
+              if(!rejected.startsWith('0 /'))throw new Error(g.name+' accepted an incorrect choice');
+              for(const answer of g.seq){
+                await page.locator('#minigame-options button').filter({hasText:answer}).first().click();
+              }
               await page.waitForSelector('#minigame',{state:'hidden'});
               const progress=await page.evaluate(()=>window.__FC_LAB.state());
-              if(progress.miniGameCount!==miniGames.indexOf(miniGames.find(g=>g[0]===name))+1)throw new Error(name+' did not complete: '+JSON.stringify(progress));
+              if(progress.miniGameCount!==index+1)throw new Error(g.name+' did not complete: '+JSON.stringify(progress));
             }
             const allMiniGames=await page.evaluate(()=>window.__FC_LAB.state());
             if(allMiniGames.miniGameCount!==5||allMiniGames.completedMiniGames.length!==5)throw new Error('Five mini-games are not all complete: '+JSON.stringify(allMiniGames));
