@@ -81,6 +81,16 @@ jobs:
             await page.locator('#reset').click();
             const resetHint=await page.locator('#hint').textContent();
             if(!resetHint.includes('Kamera direset'))throw new Error('Camera reset did not respond');
+            // Simulate a two-finger pinch gesture on the mobile canvas.
+            const canvas=page.locator('canvas');
+            const box=await canvas.boundingBox();
+            const pinchStart=[{x:box.x+box.width*.42,y:box.y+box.height*.52},{x:box.x+box.width*.58,y:box.y+box.height*.52}];
+            await page.evaluate(points=>{points.forEach((p,i)=>{const e=new PointerEvent('pointerdown',{pointerId:i+11,pointerType:'touch',isPrimary:i===0,bubbles:true,clientX:p.x,clientY:p.y});document.querySelector('canvas').dispatchEvent(e)})},pinchStart);
+            const pinchEnd=pinchStart.map((p,i)=>({x:p.x+(i===0?-35:35),y:p.y}));
+            await page.evaluate(points=>points.forEach((p,i)=>document.querySelector('canvas').dispatchEvent(new PointerEvent('pointermove',{pointerId:i+11,pointerType:'touch',bubbles:true,clientX:p.x,clientY:p.y}))),pinchEnd);
+            await page.evaluate(points=>points.forEach((p,i)=>document.querySelector('canvas').dispatchEvent(new PointerEvent('pointerup',{pointerId:i+11,pointerType:'touch',bubbles:true,clientX:p.x,clientY:p.y}))),pinchEnd);
+            await page.waitForTimeout(500);
+            await page.locator('#reset').click();
             // Resize/rotation regression: renderer canvas must track viewport dimensions.
             await page.setViewportSize({width:720,height:480});
             await page.waitForTimeout(350);
