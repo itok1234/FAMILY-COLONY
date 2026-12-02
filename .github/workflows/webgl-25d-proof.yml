@@ -109,6 +109,10 @@ jobs:
             await page.waitForTimeout(350);
             const mobileAgain=await page.evaluate(()=>({w:document.querySelector('canvas').width,h:document.querySelector('canvas').height}));
             if(mobileAgain.w<393||mobileAgain.h<851)throw new Error('Canvas failed to restore mobile viewport');
+            // Lightweight browser animation responsiveness check (not a physical-device benchmark).
+            const frameProbe=await page.evaluate(()=>new Promise(resolve=>{let n=0;const start=performance.now();function tick(){n++;if(performance.now()-start>=1500)resolve({frames:n,durationMs:Math.round(performance.now()-start)});else requestAnimationFrame(tick)}requestAnimationFrame(tick)}));
+            console.log('Animation responsiveness probe:',JSON.stringify(frameProbe));
+            if(frameProbe.frames<30)throw new Error('Animation loop appears stalled during responsiveness probe');
             await page.screenshot({path:'webgl-25d-proof.png'});
             await browser.close();
           })().catch(e=>{console.error(e);process.exit(1)});
