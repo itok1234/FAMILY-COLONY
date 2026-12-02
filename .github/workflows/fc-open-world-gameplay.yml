@@ -94,10 +94,10 @@ jobs:
                 const answer=g.seq[i];
                 const wrongChoice=await page.locator('#minigame-options button').evaluateAll((buttons,correct)=>buttons.find(b=>b.dataset.choice!==correct)?.dataset.choice,answer);
                 if(!wrongChoice)throw new Error(g.name+' did not offer a distinct incorrect choice');
-                await page.locator('#minigame-options button').locator('[data-choice="'+wrongChoice+'"]').click();
+                await page.locator('#minigame-options button[data-choice="'+wrongChoice+'"]').click();
                 const rejected=await page.locator('#minigame-progress').textContent();
                 if(!rejected.startsWith(i+' /'))throw new Error(g.name+' accepted an incorrect choice at step '+i);
-                await page.locator('#minigame-options button').locator('[data-choice="'+answer+'"]').click();
+                await page.locator('#minigame-options button[data-choice="'+answer+'"]').click();
               }
               await page.waitForSelector('#minigame',{state:'hidden'});
               const progress=await page.evaluate(()=>window.__FC_LAB.state());
