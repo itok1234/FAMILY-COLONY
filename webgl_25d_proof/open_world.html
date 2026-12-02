@@ -128,6 +128,16 @@ for(const j of jobs){mesh(scene,new THREE.CylinderGeometry(.85,.85,.18,16),gold,
 const avatar=new THREE.Group();scene.add(avatar);avatar.position.set(0,0,7);const skin=M('#c98e69'),shirt=M('#315e70'),pants=M('#293b50');
 mesh(avatar,new THREE.CylinderGeometry(.48,.55,1.25,12),shirt,0,1.45,0);mesh(avatar,new THREE.SphereGeometry(.43,16,12),skin,0,2.42,0);mesh(avatar,new THREE.SphereGeometry(.45,12,8),M('#26313b'),0,2.7,-.06).scale.set(1,.55,1);
 for(const x of [-.16,.16])mesh(avatar,new THREE.SphereGeometry(.045,8,6),M('#26313b'),x,2.45,.37);
+// Bee-colony silhouette details: antennae, translucent wings and body bands.
+const antennaMat=M('#4b3940');
+for(const x of [-.19,.19]){
+ const stem=mesh(avatar,new THREE.CylinderGeometry(.035,.05,.42,8),antennaMat,x,2.98,-.02);
+ stem.rotation.z=x<0?-.28:.28;
+ mesh(avatar,new THREE.SphereGeometry(.105,10,8),gold,x*1.45,3.22,-.02);
+ const wing=mesh(avatar,new THREE.SphereGeometry(1,14,10),new THREE.MeshStandardMaterial({color:'#b9e5e4',transparent:true,opacity:.68,roughness:.35,side:THREE.DoubleSide}),x*2.25,2.05,-.22);
+ wing.scale.set(.72,.25,.12);wing.rotation.z=x<0?-.28:.28;
+}
+for(const y of [1.25,1.58]){const band=mesh(avatar,new THREE.TorusGeometry(.49,.075,6,18),gold,0,y,0);band.rotation.x=Math.PI/2;}
 const legs=[],arms=[];for(const s of [-1,1]){const l=new THREE.Group();l.position.set(s*.23,.9,0);avatar.add(l);mesh(l,new THREE.CapsuleGeometry(.17,.68,4,8),pants,0,-.37,0);mesh(l,new THREE.BoxGeometry(.32,.18,.52),wood,0,-.78,.12);legs.push(l);const a=new THREE.Group();a.position.set(s*.58,1.85,0);avatar.add(a);mesh(a,new THREE.CapsuleGeometry(.14,.65,4,8),shirt,0,-.28,0);arms.push(a)}
 const miniGames=[
 {name:'Bee Dash',desc:'Latih kecepatan lebah: kumpulkan 3 token energi.',x:-34,z:-31,target:3},
