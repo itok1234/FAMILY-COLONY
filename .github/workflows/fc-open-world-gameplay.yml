@@ -39,6 +39,7 @@ jobs:
             const initial=await page.evaluate(()=>window.__FC_LAB.state());
             console.log('Initial playable scene:',JSON.stringify(initial));
             if(!initial.webgl||initial.avatarParts<5)throw new Error('3D avatar/WebGL scene failed to initialize');
+            if(initial.worldBound!==46||initial.islandRadius!==52)throw new Error('Expanded exploration bounds were not loaded: '+JSON.stringify(initial));
             const canvas=await page.locator('canvas').count();if(!canvas)throw new Error('No WebGL canvas');
             const joy=await page.locator('#joy').boundingBox(),act=await page.locator('#action').boundingBox();
             if(!joy||!act||joy.width<100||act.width<65)throw new Error('Touch controls missing or too small');
@@ -77,6 +78,11 @@ jobs:
             const afterMove=await page.evaluate(()=>window.__FC_LAB.state());
             console.log('Movement check:',JSON.stringify({before:initial,after:afterMove}));
             if(Math.hypot(afterMove.x,afterMove.z)<1)throw new Error('Keyboard movement did not move avatar');
+            await page.evaluate(()=>window.__FC_LAB.move(45.5,0));
+            await page.keyboard.down('d');await page.waitForTimeout(650);await page.keyboard.up('d');
+            const edge=await page.evaluate(()=>window.__FC_LAB.state());
+            if(edge.x>46.01)throw new Error('Player escaped expanded island boundary: '+JSON.stringify(edge));
+            console.log('Expanded island boundary check:',JSON.stringify(edge));
             await page.setViewportSize({width:851,height:393});await page.waitForTimeout(300);
             const layout=await page.evaluate(()=>({w:innerWidth,h:innerHeight,canvasW:document.querySelector('canvas').width,canvasH:document.querySelector('canvas').height}));
             console.log('Landscape resize:',JSON.stringify(layout));
