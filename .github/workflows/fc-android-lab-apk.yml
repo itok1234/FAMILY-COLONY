@@ -36,9 +36,19 @@ jobs:
           curl -fsSL https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js -o android-lab/app/src/main/assets/three.module.js
           sed -i 's#https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js#./three.module.js#' android-lab/app/src/main/assets/open_world.html
           test -s android-lab/app/src/main/assets/three.module.js
+      - name: Restore persistent lab debug signing key
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: fc-3d-lab-debug-keystore-v1
       - name: Build debug APK
         working-directory: android-lab
         run: gradle --no-daemon assembleDebug
+      - name: Save persistent lab debug signing key
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: fc-3d-lab-debug-keystore-v1
       - name: Verify APK output
         run: |
           APK="android-lab/app/build/outputs/apk/debug/app-debug.apk"
