@@ -57,6 +57,7 @@ jobs:
             await page.locator('#action').click();
             const entered=await page.evaluate(()=>window.__FC_LAB.state());
             if(!entered.inInterior||entered.interiorName!==name)throw new Error(name+' interior did not open: '+JSON.stringify(entered));
+            if(entered.interiorObjectCount<10)throw new Error(name+' interior lacks its dedicated furniture/layout: '+JSON.stringify(entered));
             await page.evaluate(()=>window.__FC_LAB.move(0,4.2));
             await page.locator('#action').click();
             const exited=await page.evaluate(()=>window.__FC_LAB.state());
