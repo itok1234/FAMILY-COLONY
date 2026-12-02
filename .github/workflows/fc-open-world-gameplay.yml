@@ -90,12 +90,14 @@ jobs:
               const shown=await page.locator('#minigame-name').textContent();
               if(shown!==g.name)throw new Error('Wrong mini-game opened: '+shown+' expected '+g.name);
               await page.locator('#minigame-action').click();
-              const wrong=await page.locator('#minigame-options button').filter({hasText:g.wrong}).first();
-              await wrong.click();
-              const rejected=await page.locator('#minigame-progress').textContent();
-              if(!rejected.startsWith('0 /'))throw new Error(g.name+' accepted an incorrect choice');
-              for(const answer of g.seq){
-                await page.locator('#minigame-options button').filter({hasText:answer}).first().click();
+              for(let i=0;i<g.seq.length;i++){
+                const answer=g.seq[i];
+                const wrongChoice=await page.locator('#minigame-options button').evaluateAll((buttons,correct)=>buttons.find(b=>b.dataset.choice!==correct)?.dataset.choice,answer);
+                if(!wrongChoice)throw new Error(g.name+' did not offer a distinct incorrect choice');
+                await page.locator('#minigame-options button').locator('[data-choice="'+wrongChoice+'"]').click();
+                const rejected=await page.locator('#minigame-progress').textContent();
+                if(!rejected.startsWith(i+' /'))throw new Error(g.name+' accepted an incorrect choice at step '+i);
+                await page.locator('#minigame-options button').locator('[data-choice="'+answer+'"]').click();
               }
               await page.waitForSelector('#minigame',{state:'hidden'});
               const progress=await page.evaluate(()=>window.__FC_LAB.state());
