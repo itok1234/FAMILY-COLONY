@@ -42,6 +42,15 @@ jobs:
             const canvas=await page.locator('canvas').count();if(!canvas)throw new Error('No WebGL canvas');
             const joy=await page.locator('#joy').boundingBox(),act=await page.locator('#action').boundingBox();
             if(!joy||!act||joy.width<100||act.width<65)throw new Error('Touch controls missing or too small');
+            await page.evaluate(()=>window.__FC_LAB.move(-23,5));
+            await page.locator('#action').click();
+            const entered=await page.evaluate(()=>window.__FC_LAB.state());
+            if(!entered.inInterior)throw new Error('Building interior did not open');
+            await page.evaluate(()=>window.__FC_LAB.move(0,4.2));
+            await page.locator('#action').click();
+            const exited=await page.evaluate(()=>window.__FC_LAB.state());
+            if(exited.inInterior)throw new Error('Interior exit did not return to open world');
+            console.log('Interior transition:',JSON.stringify({entered,exited}));
             await page.evaluate(()=>window.__FC_LAB.move(9,-19));
             await page.locator('#action').click();
             await page.waitForSelector('#job',{state:'visible'});
