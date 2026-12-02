@@ -55,6 +55,7 @@ jobs:
             const buildingChecks=[['Balai Koloni',0,-13.8],['Rumah Komunitas',-23,5.2],['Workshop',23,5.2],['Kafe Pantai',0,28.2],['Pusat Aktivitas',-24,-17.8]];
           for(const [name,x,z] of buildingChecks){
             await page.evaluate(([x,z])=>window.__FC_LAB.move(x,z),[x,z]);
+            const exteriorBefore=await page.evaluate(()=>{const s=window.__FC_LAB.state();return {x:s.x,z:s.z}});
             await page.locator('#action').click();
             const entered=await page.evaluate(()=>window.__FC_LAB.state());
             if(!entered.inInterior||entered.interiorName!==name)throw new Error(name+' interior did not open: '+JSON.stringify(entered));
@@ -63,6 +64,7 @@ jobs:
             await page.locator('#action').click();
             const exited=await page.evaluate(()=>window.__FC_LAB.state());
             if(exited.inInterior)throw new Error(name+' exit did not return to open world');
+            if(Math.hypot(exited.x-exteriorBefore.x,exited.z-exteriorBefore.z)>.1)throw new Error(name+' exit did not return to its own entrance: '+JSON.stringify({before:exteriorBefore,after:{x:exited.x,z:exited.z}}));
           }
           console.log('All five building interiors entered and exited successfully.');
           await page.evaluate(()=>window.__FC_LAB.move(9,-19));
