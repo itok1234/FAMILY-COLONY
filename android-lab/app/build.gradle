@@ -3,11 +3,11 @@ android {
     namespace 'com.cdl.fclab'
     compileSdk 35
     defaultConfig {
-        applicationId 'com.cdl.fclab'
+        applicationId 'com.cdl.fclab.installtest'
         minSdk 23
         targetSdk 35
-        versionCode 3
-        versionName '0.1.2-lab'
+        versionCode 4
+        versionName '0.1.3-lab'
     }
 }
 dependencies {
