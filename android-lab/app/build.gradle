@@ -4,7 +4,7 @@ android {
     compileSdk 35
     signingConfigs {
         lab {
-            storeFile file('lab-debug.keystore')
+            storeFile file('../lab-debug.keystore')
             storePassword 'fc-lab-only-test-key'
             keyAlias 'fc-lab-test'
             keyPassword 'fc-lab-only-test-key'
