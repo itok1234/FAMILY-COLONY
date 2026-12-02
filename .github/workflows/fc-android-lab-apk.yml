@@ -1,5 +1,5 @@
 name: FC 3D Open World Lab Android APK
-# Trigger isolated Android APK build (target SDK 35 rebuild)
+# Trigger isolated Android APK build (WebViewAssetLoader ES module fix)
 on:
   workflow_dispatch:
   push:
