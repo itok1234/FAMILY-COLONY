@@ -85,6 +85,7 @@ jobs:
             const canvas=page.locator('canvas');
             const box=await canvas.boundingBox();
             const pinchStart=[{x:box.x+box.width*.42,y:box.y+box.height*.52},{x:box.x+box.width*.58,y:box.y+box.height*.52}];
+            await page.evaluate(()=>{document.querySelector('canvas').setPointerCapture=()=>{};document.querySelector('canvas').releasePointerCapture=()=>{}});
             await page.evaluate(points=>{points.forEach((p,i)=>{const e=new PointerEvent('pointerdown',{pointerId:i+11,pointerType:'touch',isPrimary:i===0,bubbles:true,clientX:p.x,clientY:p.y});document.querySelector('canvas').dispatchEvent(e)})},pinchStart);
             const pinchEnd=pinchStart.map((p,i)=>({x:p.x+(i===0?-35:35),y:p.y}));
             await page.evaluate(points=>points.forEach((p,i)=>document.querySelector('canvas').dispatchEvent(new PointerEvent('pointermove',{pointerId:i+11,pointerType:'touch',bubbles:true,clientX:p.x,clientY:p.y}))),pinchEnd);
