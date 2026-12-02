@@ -78,6 +78,15 @@ jobs:
             const afterMove=await page.evaluate(()=>window.__FC_LAB.state());
             console.log('Movement check:',JSON.stringify({before:initial,after:afterMove}));
             if(Math.hypot(afterMove.x,afterMove.z)<1)throw new Error('Keyboard movement did not move avatar');
+            // Exercise the same pointer path used by touch joysticks on phones.
+            await page.evaluate(()=>window.__FC_LAB.move(0,0));
+            const joyBox=await page.locator('#joy').boundingBox();
+            const sx=joyBox.x+joyBox.width/2,sy=joyBox.y+joyBox.height/2;
+            await page.mouse.move(sx,sy);await page.mouse.down();
+            await page.mouse.move(sx,sy-34,{steps:5});await page.waitForTimeout(700);await page.mouse.up();
+            const afterJoystick=await page.evaluate(()=>window.__FC_LAB.state());
+            console.log('Joystick pointer/touch movement:',JSON.stringify(afterJoystick));
+            if(Math.hypot(afterJoystick.x,afterJoystick.z)<0.6)throw new Error('Joystick pointer movement did not move avatar');
             await page.evaluate(()=>window.__FC_LAB.move(45.5,0));
             await page.keyboard.down('d');await page.waitForTimeout(650);await page.keyboard.up('d');
             const edge=await page.evaluate(()=>window.__FC_LAB.state());
