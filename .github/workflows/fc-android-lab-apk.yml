@@ -44,13 +44,7 @@ jobs:
       - name: Create isolated lab signing key when absent
         run: |
           if [ ! -s android-lab/lab-debug.keystore ]; then
-            keytool -genkeypair -v \\
-              -keystore android-lab/lab-debug.keystore \\
-              -storepass fc-lab-only-test-key \\
-              -keypass fc-lab-only-test-key \\
-              -alias fc-lab-test \\
-              -keyalg RSA -keysize 2048 -validity 10000 \\
-              -dname "CN=FC 3D Open World Lab, OU=Testing, O=CDL, L=Indonesia, ST=Jawa Timur, C=ID"
+            keytool -genkeypair -v -keystore android-lab/lab-debug.keystore -storepass fc-lab-only-test-key -keypass fc-lab-only-test-key -alias fc-lab-test -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=FC 3D Open World Lab, OU=Testing, O=CDL, L=Indonesia, ST=Jawa Timur, C=ID"
           fi
       - name: Build debug APK
         working-directory: android-lab
