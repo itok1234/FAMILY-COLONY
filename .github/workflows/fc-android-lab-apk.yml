@@ -65,6 +65,18 @@ jobs:
           "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c -v 4 "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | head -n 8
           sha256sum "$APK"
+      - name: Android emulator install smoke test
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: default
+          arch: x86_64
+          profile: pixel_2
+          script: |
+            adb install android-lab/app/build/outputs/apk/debug/app-debug.apk
+            adb shell am start -n com.cdl.fclab/.MainActivity
+            sleep 15
+            adb shell dumpsys activity activities | grep -F com.cdl.fclab.installtest
       - name: Publish direct APK download
         env:
           GH_TOKEN: ${{ github.token }}
