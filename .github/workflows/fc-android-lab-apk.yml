@@ -14,8 +14,9 @@ permissions:
   contents: write
 jobs:
   build-apk:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # Pin a known-supported runner image for Android emulator/KVM compatibility.
+    runs-on: ubuntu-22.04
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
