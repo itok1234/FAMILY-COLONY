@@ -48,7 +48,7 @@ destinationSign('WORKSHOP',18,5.4,-Math.PI/2);
 destinationSign('KAFE PANTAI',0,19.2,Math.PI);
 destinationSign('PUSAT AKTIVITAS',-19,-17.8,Math.PI/2);
 
-function tree(x,z,s=1){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);mesh(g,new THREE.CylinderGeometry(.22,.3,2.2,7),wood,0,1.1,0);for(let i=0;i<3;i++)mesh(g,new THREE.ConeGeometry(1.5-i*.18,2.2,8),i===1?leaf2:leaf,0,2.1+i*.75,0);g.scale.setScalar(s)}
+function tree(x,z,s=1){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);mesh(g,new THREE.CylinderGeometry(.22,.3,2.2,7),wood,0,1.1,0);for(let i=0;i<3;i++)mesh(g,new THREE.ConeGeometry(1.5-i*.18,2.2,8),i===1?leaf2:leaf,0,2.1+i*.75,0);g.scale.setScalar(s);return g}
 const windTrees=[];for(let i=0;i<46;i++){const a=i*2.399,r=16+(i%9)*3;const t=tree(Math.cos(a)*r,Math.sin(a)*r,.7+(i%4)*.13);windTrees.push(t)}
 function building(name,x,z,color,kind){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);mesh(g,new THREE.BoxGeometry(8,5,7),M(color),0,2.5,0);const r=mesh(g,new THREE.ConeGeometry(6.2,3.5,4),roof,0,6.7,0);r.rotation.y=Math.PI/4;mesh(g,new THREE.BoxGeometry(1.5,2.7,.16),wood,0,1.35,3.58);mesh(g,new THREE.BoxGeometry(1.25,1.1,.12),glass,-2.5,3,3.58);mesh(g,new THREE.BoxGeometry(1.25,1.1,.12),glass,2.5,3,3.58);g.userData={name,kind:'building',category:kind,point:new THREE.Vector3(x,0,z+5.2)};return g}
 const buildings=[building('Balai Koloni',0,-19,'#e7d3ae','job'),building('Rumah Komunitas',-23,0,'#d7c2a0','room'),building('Workshop',23,0,'#e2c9a3','job'),building('Kafe Pantai',0,23,'#f0d9b0','job'),building('Pusat Aktivitas',-24,-23,'#d6dfcf','activity')];
