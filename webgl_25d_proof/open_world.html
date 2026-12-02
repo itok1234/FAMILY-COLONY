@@ -52,6 +52,65 @@ function tree(x,z,s=1){const g=new THREE.Group();g.position.set(x,0,z);scene.add
 const windTrees=[];for(let i=0;i<46;i++){const a=i*2.399,r=16+(i%9)*3;const t=tree(Math.cos(a)*r,Math.sin(a)*r,.7+(i%4)*.13);windTrees.push(t)}
 function building(name,x,z,color,kind){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);mesh(g,new THREE.BoxGeometry(8,5,7),M(color),0,2.5,0);const r=mesh(g,new THREE.ConeGeometry(6.2,3.5,4),roof,0,6.7,0);r.rotation.y=Math.PI/4;mesh(g,new THREE.BoxGeometry(1.5,2.7,.16),wood,0,1.35,3.58);mesh(g,new THREE.BoxGeometry(1.25,1.1,.12),glass,-2.5,3,3.58);mesh(g,new THREE.BoxGeometry(1.25,1.1,.12),glass,2.5,3,3.58);g.userData={name,kind:'building',category:kind,point:new THREE.Vector3(x,0,z+5.2)};return g}
 const buildings=[building('Balai Koloni',0,-19,'#e7d3ae','job'),building('Rumah Komunitas',-23,0,'#d7c2a0','room'),building('Workshop',23,0,'#e2c9a3','job'),building('Kafe Pantai',0,23,'#f0d9b0','job'),building('Pusat Aktivitas',-24,-23,'#d6dfcf','activity')];
+
+// VISUAL PASS 01 — architectural depth, readable facades, landscaping and shoreline.
+// Kept deliberately lightweight for mobile WebGL; gameplay and controls remain unchanged.
+{
+ const stone=M('#b8aa91'),edge=M('#f0e4cf'),timber=M('#6d5542'),metal=M('#58777b'),flowerMats=['#d8a6b2','#e8c879','#a8c8b4','#c2b2d8'].map(M);
+ // Raised plaza paving with radial joints and low planters.
+ for(let i=0;i<16;i++){const a=i*Math.PI/8;const p=mesh(scene,new THREE.BoxGeometry(3.1,.055,.075),stone,Math.cos(a)*5.1,.045,Math.sin(a)*5.1);p.rotation.y=-a;}
+ for(const [x,z] of [[-8,-8],[8,-8],[-8,8],[8,8]]){
+  mesh(scene,new THREE.BoxGeometry(2.6,.42,2.6),stone,x,.18,z);
+  mesh(scene,new THREE.BoxGeometry(2.35,.16,2.35),M('#527d62'),x,.47,z);
+  for(let i=0;i<5;i++){const a=i*2.4;mesh(scene,new THREE.SphereGeometry(.22,8,6),flowerMats[i%4],x+Math.cos(a)*.72,.82,z+Math.sin(a)*.72);}
+ }
+ // Architectural trim: corner columns, lintels, sills, roof eaves and entry steps.
+ for(const b of buildings){
+  const g=b,front=3.59;
+  for(const x of [-3.65,3.65]){
+   mesh(g,new THREE.BoxGeometry(.34,4.7,.38),edge,x,2.45,front+.08);
+   mesh(g,new THREE.BoxGeometry(.48,.22,.48),timber,x,.25,front+.08);
+   mesh(g,new THREE.BoxGeometry(.48,.22,.48),timber,x,4.72,front+.08);
+  }
+  mesh(g,new THREE.BoxGeometry(8.35,.22,.42),edge,0,5.03,0);
+  mesh(g,new THREE.BoxGeometry(8.35,.16,.32),timber,0,5.18,0);
+  // Window surrounds and deep inset glass create visible facade depth.
+  for(const x of [-2.5,2.5]){
+   mesh(g,new THREE.BoxGeometry(1.55,1.38,.18),edge,x,3,front+.12);
+   mesh(g,new THREE.BoxGeometry(1.22,1.04,.12),glass,x,3,front+.23);
+   mesh(g,new THREE.BoxGeometry(.09,1.05,.08),edge,x,3,front+.31);
+   mesh(g,new THREE.BoxGeometry(1.24,.09,.08),edge,x,3,front+.31);
+   mesh(g,new THREE.BoxGeometry(1.65,.14,.32),timber,x,2.23,front+.22);
+  }
+  // Broad entry landing and two shallow steps.
+  mesh(g,new THREE.BoxGeometry(2.7,.22,1.05),stone,0,.12,4.12);
+  mesh(g,new THREE.BoxGeometry(2.25,.16,.58),edge,0,.27,4.62);
+  // Side wall pilasters and roof fascia.
+  for(const z of [-2.8,2.8])for(const x of [-4.02,4.02])
+   mesh(g,new THREE.BoxGeometry(.18,4.6,.2),edge,x,2.45,z);
+ }
+ // Shoreline rocks and pale sand coves around the island edge.
+ for(let i=0;i<84;i++){
+  const a=i*Math.PI*2/84,r=49+(i%3)*.55;
+  const rock=mesh(scene,new THREE.DodecahedronGeometry(.55+(i%4)*.12,0),i%3===0?stone:M('#8caa9f'),Math.cos(a)*r,-.72,Math.sin(a)*r);
+  rock.scale.y=.55+(i%3)*.12;rock.rotation.set(a*.3,a,a*.2);
+ }
+ // Flower beds and low shrubs along paths; avoid the central plaza and building doors.
+ for(let i=0;i<54;i++){
+  const a=i*2.399,r=13+(i%5)*2.1,x=Math.cos(a)*r,z=Math.sin(a)*r;
+  if(buildings.some(b=>Math.abs(x-b.position.x)<6&&Math.abs(z-b.position.z)<6))continue;
+  const bush=mesh(scene,new THREE.IcosahedronGeometry(.48+(i%3)*.12,1),i%4===0?leaf2:leaf,x,.42,z);
+  bush.scale.y=.72;
+  for(let j=0;j<3;j++){const q=j*2.1;mesh(scene,new THREE.SphereGeometry(.12,7,6),flowerMats[(i+j)%4],x+Math.cos(q)*.35,.78,z+Math.sin(q)*.35);}
+ }
+ // Warm lantern posts give the plaza and paths scale cues.
+ for(const [x,z] of [[-6,-13],[6,-13],[-13,6],[13,6],[-6,22],[6,22]]){
+  mesh(scene,new THREE.CylinderGeometry(.09,.14,2.4,8),timber,x,1.2,z);
+  mesh(scene,new THREE.BoxGeometry(.52,.48,.52),gold,x,2.48,z);
+  mesh(scene,new THREE.BoxGeometry(.7,.12,.7),timber,x,2.78,z);
+ }
+}
+
 const interior=new THREE.Group();interior.visible=false;scene.add(interior);
 const interiorRooms={};
 function roomBase(name,floorColor,wallColor,accent){
