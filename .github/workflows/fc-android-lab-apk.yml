@@ -39,16 +39,27 @@ jobs:
       - name: Restore persistent lab debug signing key
         uses: actions/cache/restore@v4
         with:
-          path: ~/.android/debug.keystore
-          key: fc-3d-lab-debug-keystore-v1
+          path: android-lab/lab-debug.keystore
+          key: fc-3d-lab-debug-keystore-v2
+      - name: Create isolated lab signing key when absent
+        run: |
+          if [ ! -s android-lab/lab-debug.keystore ]; then
+            keytool -genkeypair -v \\
+              -keystore android-lab/lab-debug.keystore \\
+              -storepass fc-lab-only-test-key \\
+              -keypass fc-lab-only-test-key \\
+              -alias fc-lab-test \\
+              -keyalg RSA -keysize 2048 -validity 10000 \\
+              -dname "CN=FC 3D Open World Lab, OU=Testing, O=CDL, L=Indonesia, ST=Jawa Timur, C=ID"
+          fi
       - name: Build debug APK
         working-directory: android-lab
         run: gradle --no-daemon assembleDebug
       - name: Save persistent lab debug signing key
         uses: actions/cache/save@v4
         with:
-          path: ~/.android/debug.keystore
-          key: fc-3d-lab-debug-keystore-v1
+          path: android-lab/lab-debug.keystore
+          key: fc-3d-lab-debug-keystore-v2
       - name: Verify APK output
         run: |
           APK="android-lab/app/build/outputs/apk/debug/app-debug.apk"
