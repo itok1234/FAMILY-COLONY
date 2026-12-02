@@ -1,5 +1,6 @@
 name: FC 3D Open World Lab Android APK
 # Trigger isolated Android APK build (WebViewAssetLoader ES module fix)
+# Direct APK release publishing; no ZIP artifact.
 on:
   workflow_dispatch:
   push:
