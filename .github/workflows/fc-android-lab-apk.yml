@@ -1,5 +1,5 @@
 name: FC 3D Open World Lab Android APK
-# Trigger isolated Android APK build (SDK setup retry)
+# Trigger isolated Android APK build (target SDK 35 rebuild)
 on:
   workflow_dispatch:
   push:
