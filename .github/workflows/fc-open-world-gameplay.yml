@@ -51,7 +51,16 @@ jobs:
             const exited=await page.evaluate(()=>window.__FC_LAB.state());
             if(exited.inInterior)throw new Error('Interior exit did not return to open world');
             console.log('Interior transition:',JSON.stringify({entered,exited}));
-            await page.evaluate(()=>window.__FC_LAB.move(9,-19));
+            await page.evaluate(()=>window.__FC_LAB.move(-23,5));
+          await page.locator('#action').click();
+          const entered=await page.evaluate(()=>window.__FC_LAB.state());
+          if(!entered.inInterior)throw new Error('Community-house interior did not open');
+          await page.evaluate(()=>window.__FC_LAB.move(0,4.2));
+          await page.locator('#action').click();
+          const exited=await page.evaluate(()=>window.__FC_LAB.state());
+          if(exited.inInterior)throw new Error('Interior exit did not return to open world');
+          console.log('Interior transition:',JSON.stringify({entered,exited}));
+          await page.evaluate(()=>window.__FC_LAB.move(9,-19));
             await page.locator('#action').click();
             await page.waitForSelector('#job',{state:'visible'});
             const jobName=await page.locator('#jobname').textContent();
