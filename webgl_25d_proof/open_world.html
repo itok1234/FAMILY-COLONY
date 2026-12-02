@@ -144,7 +144,7 @@ for(const s of [-1,1]){mesh(avatar,new THREE.SphereGeometry(.075,10,8),M('#f4ead
 const smile=mesh(avatar,new THREE.TorusGeometry(.105,.018,5,12,Math.PI),M('#754d45'),0,2.29,.385);smile.rotation.z=Math.PI;
 const miniGames=[
 {name:'Bee Dash',desc:'Ikuti arah panah berurutan untuk melewati rintangan.',x:-34,z:-31,target:4,mechanic:'sequence',sequence:['←','↑','→','↑'],choices:['←','↑','→']},
-{name:'Flower Match',desc:'Pilih bunga yang sama dengan bunga contoh.',x:-24,z:-34,target:4,mechanic:'match',sequence:['🌼','🌷','🌻','🌸'],choices:['🌷','🌼','🌻']},
+{name:'Flower Match',desc:'Pilih bunga yang sama dengan bunga contoh.',x:-24,z:-34,target:4,mechanic:'match',sequence:['🌼','🌷','🌻','🌸'],choices:['🌷','🌼','🌻','🌸']},
 {name:'Honey Harvest',desc:'Panen hanya madu. Hindari air dan daun.',x:-14,z:-31,target:5,mechanic:'harvest',sequence:['🍯','🍯','🍯','🍯','🍯'],choices:['💧','🍯','🍃']},
 {name:'Bridge Builder',desc:'Susun bahan jembatan sesuai urutan konstruksi.',x:-34,z:-14,target:3,mechanic:'build',sequence:['BATU','KAYU','TALI'],choices:['KAYU','BATU','TALI']},
 {name:'Colony Quiz',desc:'Jawab pertanyaan singkat tentang kehidupan koloni.',x:-14,z:-14,target:4,mechanic:'quiz',questions:[{q:'Apa yang dikumpulkan lebah?',a:'MADU',c:['MADU','PASIR','BATU']},{q:'Tempat lebah hidup bersama?',a:'SARANG',c:['LAUT','SARANG','GUA']},{q:'Apa yang membantu bunga tumbuh?',a:'AIR',c:['ASAP','AIR','BESI']},{q:'Apa tugas ratu lebah?',a:'BERTELUR',c:['BERTELUR','MEMBANGUN JALAN','MENJAGA PANTAI']}]}
