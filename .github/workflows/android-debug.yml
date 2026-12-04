@@ -67,7 +67,9 @@ jobs:
               path.write_text(script, encoding="utf-8")
               subprocess.run(["node", "--check", str(path)], check=True)
               checked += 1
-          if checked == 0:\n              raise SystemExit("No inline JavaScript blocks found.")\n          print("Validated " + str(checked) + " inline JavaScript blocks.")
+          if checked == 0:
+              raise SystemExit("No inline JavaScript blocks found.")
+          print("Validated " + str(checked) + " inline JavaScript blocks.")
           PY
 
       - name: Build Debug APK
