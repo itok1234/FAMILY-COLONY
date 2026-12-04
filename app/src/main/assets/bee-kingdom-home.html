@@ -33,7 +33,7 @@ button:focus-visible{outline:3px solid #fff0a8;outline-offset:2px}
 .stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;text-align:center}
 .stat-row b{display:block;font-size:clamp(16px,4.5vw,23px);color:#ffdf79;line-height:1}
 .stat-row small{display:block;font-size:clamp(7px,1.8vw,10px);color:#dceaff;margin-top:3px}
-.building-tag{position:absolute;z-index:3;padding:4px 7px;border:1px solid #ffe39a;border-radius:8px;background:linear-gradient(145deg,#071b46ed,#174d8ded);box-shadow:0 3px 9px #0009;color:#fff1c4;font-weight:1000;text-align:center;font-size:clamp(8px,2vw,11px);line-height:1.05;text-shadow:0 1px 2px #000;pointer-events:none}
+.building-tag{position:absolute;z-index:3;padding:4px 7px;border:1px solid #ffe39a;border-radius:8px;background:linear-gradient(145deg,#071b46ed,#174d8ded);box-shadow:0 3px 9px #0009;color:#fff1c4;font-weight:1000;text-align:center;font-size:clamp(8px,2vw,11px);line-height:1.05;text-shadow:0 1px 2px #000;pointer-events:auto;cursor:pointer;transition:transform .18s,filter .18s}.building-tag:active{filter:brightness(1.18)}
 .tag-chat{left:4%;top:49%}.tag-hall{left:50%;top:53%;transform:translateX(-50%)}.tag-arcade{right:4%;top:49%}.tag-music{left:7%;top:73%}
 .enter{position:absolute;z-index:4;left:50%;bottom:7%;transform:translateX(-50%);padding:9px 20px;border:2px solid #fff0a8;border-radius:999px;background:linear-gradient(145deg,#fff1a4,#edb83e 62%,#b96e16);color:#18284a;font-weight:1000;font-size:clamp(11px,2.8vw,14px);letter-spacing:.06em;box-shadow:0 0 0 3px #b77b2433,0 6px 17px #0009,inset 0 2px 5px #fff8;white-space:nowrap}
 .lower{position:absolute;z-index:4;left:0;right:0;bottom:clamp(66px,9.3dvh,84px);padding:0 12px 7px;background:linear-gradient(180deg,#06163800,#061638e8 24%,#061638f8)}
@@ -201,7 +201,7 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden}
  <circle cx="260" cy="230" r="58" fill="url(#glow)"/><circle cx="750" cy="280" r="48" fill="url(#glow)"/>
  </svg>
 
- <div class="building-tag tag-chat">💬 COMMUNITY<br>CHAT HOUSE</div><div class="building-tag tag-hall">👑 COLONY HALL</div><div class="building-tag tag-arcade">🎮 ARCADE<br>MINI GAME</div><div class="building-tag tag-music">♫ MUSIC HOUSE</div>
+ <button type="button" class="building-tag tag-chat" data-open="Community Chat House" aria-label="Buka Community Chat House">💬 COMMUNITY<br>CHAT HOUSE</button><button type="button" class="building-tag tag-hall" data-open="Colony Hall" aria-label="Buka Colony Hall">👑 COLONY HALL</button><button type="button" class="building-tag tag-arcade" data-open="Arcade Mini Game" aria-label="Buka Arcade Mini Game">🎮 ARCADE<br>MINI GAME</button><button type="button" class="building-tag tag-music" data-open="Music House" aria-label="Buka Music House">♫ MUSIC HOUSE</button>
  <button class="enter" id="enterColony">✦ MASUK KOLONI ✦</button>
 </section>
 <section class="lower">
