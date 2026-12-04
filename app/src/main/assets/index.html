@@ -362,7 +362,7 @@ async function developerPinSetup(){
  if(!setupSecret)return;
  const pin=prompt("Masukkan PIN Developer baru tepat 6 angka:");
  if(!pin)return;
- if(!/^\\d{6}$/.test(pin)){await developerPinFeedback("PIN harus tepat 6 angka.");return}
+ if(!/^\d{6}$/.test(pin)){await developerPinFeedback("PIN harus tepat 6 angka.");return}
  try{
   const response=await fetch(window.FC_SUPABASE_URL+"/functions/v1/fc-member-auth",{method:"POST",headers:{"Content-Type":"application/json","x-fc-bootstrap-secret":setupSecret},body:JSON.stringify({action:"developer_pin_setup",pin})});
   const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.error||"developer_pin_setup_unavailable");
@@ -371,7 +371,7 @@ async function developerPinSetup(){
 }
 async function developerPinLogin(){
  const pin=$("developerPinInput")?.value||"";
- if(!/^\\d{6}$/.test(pin)){await developerPinFeedback("Masukkan PIN Developer tepat 6 angka.");return}
+ if(!/^\d{6}$/.test(pin)){await developerPinFeedback("Masukkan PIN Developer tepat 6 angka.");return}
  const button=document.querySelector("#developerGate button.btn.primary");
  if(button){button.disabled=true;button.textContent="MEMVERIFIKASI PIN..."}
  try{
