@@ -49,6 +49,8 @@ public class MainActivity extends Activity {
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                // Keep trusted remote 3D-world frames inside the app; only top-level links leave the WebView.
+                if (!request.isForMainFrame()) return false;
                 Uri uri = request.getUrl();
                 String scheme = uri.getScheme() == null ? "" : uri.getScheme();
                 if ("file".equalsIgnoreCase(scheme) || "about".equalsIgnoreCase(scheme)) {
