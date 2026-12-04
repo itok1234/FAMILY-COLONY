@@ -55,16 +55,6 @@ button:focus-visible{outline:3px solid #fff0a8;outline-offset:2px}
 .dialog .dialog-actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
 .dialog button{border:1px solid #ffebac;border-radius:999px;padding:9px 16px;background:linear-gradient(145deg,#fff0a4,#e9ad36);color:#14264a;font-weight:1000}
 .dialog button.secondary{background:#0b2b5c;color:#fff0c4}
-.explore-panel{position:absolute;z-index:10;inset:0;background:#061638;display:none}.explore-frame{position:absolute;inset:0;width:100%;height:100%;border:0;background:#071b3c}
-.app.exploring .explore-panel{display:block}
-.explore-panel .explore-art{position:absolute;inset:0;width:100%;height:100%}
-.explore-top{position:absolute;z-index:2;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
-.explore-top strong{padding:9px 12px;border:1px solid #f4d27a;border-radius:12px;background:#061b48e8;color:#ffe59c;font-size:13px}
-.explore-top button{border:1px solid #ffe39b;border-radius:999px;padding:8px 12px;background:#0b2e64;color:#fff1c4;font-weight:900}
-.explore-hint{position:absolute;z-index:2;left:12px;right:12px;top:64px;text-align:center;font-size:11px;color:#fff1c4;text-shadow:0 2px 4px #000}
-.explore-hotspots{position:absolute;z-index:3;inset:18% 4% 14%;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:12px}
-.explore-hotspots button{align-self:center;justify-self:center;max-width:150px;width:100%;padding:10px 5px;border:1.5px solid #ffe29b;border-radius:14px;background:linear-gradient(145deg,#123f7aeb,#061638f2);box-shadow:0 5px 15px #0008;color:#fff1c4;font-weight:950;font-size:11px}
-.explore-hotspots button span{display:block;font-size:27px}
 @media(max-height:700px){.topbar{height:62px}.profile{min-height:60px;margin-top:6px}.world{top:132px;bottom:172px}.lower{bottom:60px}.bottomnav{height:60px}.shortcut{min-height:45px}.announcement{height:43px}.stat-card{top:5%}}
 @media(min-width:600px){.app{border-left:1px solid #e7c86c55;border-right:1px solid #e7c86c55}.world{bottom:225px}}
 @media(prefers-reduced-motion:no-preference){.bee-fly{animation:beeFloat 4s ease-in-out infinite}.spark{animation:spark 2.2s ease-in-out infinite alternate}.water-shimmer{animation:water 3s ease-in-out infinite alternate}.enter{animation:softGlow 3s ease-in-out infinite alternate}}
@@ -80,7 +70,7 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden}
  <div class="head-actions"><button data-open="Notifikasi" aria-label="Notifikasi">🔔</button><button data-open="Pengaturan" aria-label="Pengaturan">⚙️</button><button data-open="Logout" aria-label="Keluar">⏻</button></div>
 </header>
 <section class="profile">
- <div class="avatar">👑</div>
+ <div class="avatar" id="memberAvatar">👑</div>
  <div class="welcome">Welcome Back,<b id="memberName">Tamu Koloni</b><small id="memberRole">TAMU · AKSES UMUM</small></div>
  <div class="total">👥 TOTAL ANGGOTA<strong id="memberTotal">—</strong><div class="total-stats"><span id="memberActive">—<small>Aktif</small></span><span id="memberRate">—<small>Aktivitas</small></span><span>👑<small>Koloni</small></span></div></div>
 </section>
@@ -215,7 +205,7 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden}
  <button class="enter" id="enterColony">✦ MASUK KOLONI ✦</button>
 </section>
 <section class="lower">
- <div class="announcement"><span class="announce-icon">📣</span><div class="announce-copy"><b>Pengumuman Terbaru</b><small>Selamat datang di Family Colony, mari tumbuh bersama!</small></div><button data-open="Pengumuman">Lihat Detail ›</button></div>
+ <div class="announcement"><span class="announce-icon">📣</span><div class="announce-copy"><b>Pengumuman Terbaru</b><small id="latestAnnouncement">Selamat datang di Family Colony, mari tumbuh bersama!</small></div><button data-open="Pengumuman">Lihat Detail ›</button></div>
  <div class="shortcuts">
   <button class="shortcut" data-open="Masuk Koloni"><span>🏡</span>Masuk Koloni</button>
   <button class="shortcut" data-open="Mini Game Center"><span>🏆</span>Mini Game Center</button>
@@ -227,14 +217,11 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden}
 <nav class="bottomnav" aria-label="Navigasi utama">
  <button class="active" data-open="Beranda"><span>🏠</span>Beranda</button><button data-open="Komunitas"><span>👥</span>Komunitas</button><button data-open="Prestasi"><span>🏆</span>Prestasi</button><button data-open="Ranking"><span>👑</span>Ranking</button><button data-open="Reward"><span>🎁</span>Reward</button><button data-open="Lainnya"><span>▦</span>Lainnya</button>
 </nav>
-<section class="explore-panel" id="explorePanel" aria-label="Peta Koloni 2.5D"><div class="explore-top"><strong>🐝 BEE KINGDOM</strong><button id="exitColony">← Kembali ke Beranda</button></div>
- <iframe class="explore-frame" src="world.html" title="Dunia 3D Family Colony" loading="eager"></iframe>
-</section>
 <div id="overlay" role="dialog" aria-modal="true" aria-labelledby="dialogTitle"><div class="dialog"><h2 id="dialogTitle">FAMILY COLONY</h2><p id="dialogText"></p><div class="dialog-actions"><button class="secondary" id="closeDialog">Kembali</button></div></div></div>
 </main><script>
 (()=>{
  const app=document.getElementById('app');
- let taps=0,tapTimer=null,hasEntered=false;
+ let taps=0,tapTimer=null;
  const send=(type,extra={})=>{try{parent.postMessage({source:'family-colony-bee-home',type,...extra},'*')}catch(e){}};
  const routes={
   'Beranda':'world','Komunitas':'groupChat','Prestasi':'achievementCenter',
@@ -251,11 +238,15 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden}
   const total=document.getElementById('memberTotal');
   const active=document.getElementById('memberActive');
   const rate=document.getElementById('memberRate');
+  const avatar=document.getElementById('memberAvatar');
+  const announcement=document.getElementById('latestAnnouncement');
   if(name)name.textContent=data.name||'Tamu Koloni';
   if(role)role.textContent=(data.role||'Tamu').toUpperCase()+' · '+(data.isGuest?'AKSES UMUM':'AKUN TERVERIFIKASI');
+  if(avatar)avatar.textContent=data.avatar||'👑';
   if(total)total.textContent=Number.isFinite(data.totalMembers)?String(data.totalMembers):'—';
   if(active)active.innerHTML=(Number.isFinite(data.activeMembers)?String(data.activeMembers):'—')+'<small>Aktif</small>';
-  if(rate)rate.innerHTML='—<small>Aktivitas</small>';
+  if(rate)rate.innerHTML=(Number.isFinite(data.activityCount)?String(data.activityCount):'0')+'<small>Aktivitas</small>';
+  if(announcement&&data.latestAnnouncement)announcement.textContent=data.latestAnnouncement;
  };
  window.addEventListener('message',e=>{
   if(e.data&&e.data.source==='family-colony-parent'&&e.data.type==='session')sync(e.data);
@@ -266,18 +257,12 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden}
  });
  document.querySelectorAll('[data-open]').forEach(button=>button.addEventListener('click',()=>{
   const label=button.dataset.open;
-  if(label==='Masuk Koloni'&&!hasEntered){hasEntered=true;send('guest-enter')}
   const route=routes[label];
   if(route==='logout'){send('logout');return}
   if(route){send('navigate',{page:route});return}
   send('navigate',{page:'information'});
  }));
- document.getElementById('enterColony').addEventListener('click',()=>{
-  hasEntered=true;
-  send('navigate',{page:'kingdom'});
- });
- document.getElementById('exitColony').addEventListener('click',()=>app.classList.remove('exploring'));
- document.addEventListener('keydown',e=>{if(e.key==='Escape')app.classList.remove('exploring')});
+ document.getElementById('enterColony').addEventListener('click',()=>send('navigate',{page:'kingdom'}));
  sync();
  send('home-ready');
 })();</script></body></html>
