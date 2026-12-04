@@ -115,5 +115,25 @@ jobs:
           fi
           echo "Member authentication Edge Function deployed."
 
+      - name: Smoke test deployed auth function and app-control table
+        env:
+          SUPABASE_PROJECT_REF: irwtnqekrwhgompulach
+        shell: bash
+        run: |
+          set -euo pipefail
+          code=$(curl -sS -w "%{http_code}" -o /tmp/fc-status.json -X POST \
+            -H "Content-Type: application/json" \
+            --data '{"action":"get_app_status"}' \
+            "https://$SUPABASE_PROJECT_REF.supabase.co/functions/v1/fc-member-auth")
+          echo "App status HTTP status: $code"
+          test "$code" = "200"
+          python3 - <<'PY'
+          import json, pathlib
+          result = json.loads(pathlib.Path("/tmp/fc-status.json").read_text())
+          if result.get("ok") is not True or not isinstance(result.get("status"), dict):
+              raise SystemExit("Auth function status smoke test failed.")
+          print("Auth function and app-control table responded successfully.")
+          PY
+
       - name: Deployment summary
         run: echo "Member activation backend deployed. No member passwords or service-role keys were exposed."
