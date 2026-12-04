@@ -64,11 +64,11 @@ jobs:
           checked = 0
           for html_path in html_files:
               html = html_path.read_text(encoding="utf-8")
-              for index, match in enumerate(re.finditer(r"(<script\\b[^>]*>)(.*?)</script>", html, flags=re.I | re.S)):
+              for index, match in enumerate(re.finditer(r"(<script\b[^>]*>)(.*?)</script>", html, flags=re.I | re.S)):
                   attrs, script = match.group(1), match.group(2)
-                  if not script.strip() or re.search(r'type=["\\'](?:importmap|application/json|application/ld\\+json)', attrs, flags=re.I):
+                  if not script.strip() or re.search(r"""type=["'](?:importmap|application/json|application/ld\+json)""", attrs, flags=re.I):
                       continue
-                  suffix = ".mjs" if re.search(r'type=["\\']module', attrs, flags=re.I) else ".js"
+                  suffix = ".mjs" if re.search(r"""type=["']module""", attrs, flags=re.I) else ".js"
                   path = pathlib.Path(tempfile.gettempdir()) / f"fc-{html_path.stem}-{index}{suffix}"
                   path.write_text(script, encoding="utf-8")
                   subprocess.run(["node", "--check", str(path)], check=True)
