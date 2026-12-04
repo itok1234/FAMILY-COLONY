@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><meta name="theme-color" content="#071b49"><title>FAMILY COLONY — Bee Kingdom</title><style>
+:root{--navy:#061638;--navy2:#0a2b63;--blue:#124b91;--gold:#f6ca62;--gold2:#ffe9a4;--cream:#fff5d8;--ink:#17274a;--glass:rgba(5,23,57,.88);--line:#ffdc83}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#061638;color:var(--cream);font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);background:radial-gradient(ellipse at 50% 40%,#1b5792 0,#0a2c65 52%,#04132f 100%)}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid #fff0a8;outline-offset:2px}
+.app{position:relative;width:100%;height:100%;height:100dvh;max-width:760px;margin:auto;overflow:hidden;isolation:isolate;background:linear-gradient(180deg,#063477 0%,#0b3979 32%,#0b2859 72%,#061638 100%);box-shadow:0 0 50px #0008}
+.topbar{height:clamp(66px,9.2dvh,92px);display:flex;align-items:center;gap:9px;padding:7px 13px;background:linear-gradient(105deg,#061a43f5,#0b3c7cf5 68%,#09275bf5);border-bottom:1px solid #f7d67a;box-shadow:0 5px 20px #0008;position:relative;z-index:5}
+.crest{width:clamp(50px,8dvh,70px);height:clamp(50px,8dvh,70px);flex:none;border-radius:17px;border:2px solid var(--gold);background:radial-gradient(circle at 40% 30%,#fff2bf,#d99936 54%,#663a16);box-shadow:0 0 0 3px #f8d36b25,0 5px 15px #0008;display:grid;place-items:center;font-size:clamp(28px,5dvh,42px)}
+.brand{flex:1;min-width:0;line-height:1;text-shadow:0 2px 2px #452b0e}
+.brand strong{display:block;font-size:clamp(18px,4.8vw,28px);font-weight:1000;letter-spacing:.035em;color:#fff0c4}
+.brand small{display:block;margin-top:5px;color:#ffe08b;font-weight:900;letter-spacing:.08em;font-size:clamp(8px,2vw,11px)}
+.head-actions{display:flex;gap:clamp(2px,1vw,9px)}
+.head-actions button{width:clamp(34px,6.8vw,46px);height:clamp(34px,6.8vw,46px);border:1px solid #f6d88a88;border-radius:50%;background:linear-gradient(145deg,#174b8d,#071d49);box-shadow:inset 0 1px 5px #ffffff40,0 3px 8px #0007;font-size:clamp(17px,4vw,23px)}
+.profile{position:relative;z-index:4;margin:clamp(7px,1.2dvh,12px) 12px 0;min-height:clamp(67px,10dvh,88px);padding:8px 11px;display:flex;align-items:center;gap:10px;border:1px solid #f5d47e;border-radius:17px;background:linear-gradient(105deg,#061b49f2,#124c91f2);box-shadow:0 5px 15px #0007,inset 0 1px #fff4}
+.avatar{width:clamp(48px,7.2dvh,62px);height:clamp(48px,7.2dvh,62px);flex:none;border-radius:50%;display:grid;place-items:center;font-size:clamp(25px,4.5dvh,35px);background:radial-gradient(circle at 35% 25%,#fff1a7,#e4ad40 62%,#865018);border:3px solid #ffe18a;box-shadow:0 0 0 2px #8a591e,0 3px 10px #0007}
+.welcome{flex:1;min-width:0;font-size:clamp(10px,2.7vw,13px);line-height:1.22;color:#e8f1ff}
+.welcome b{display:block;font-size:clamp(15px,3.9vw,21px);color:#ffe078;margin:2px 0;text-shadow:0 2px 2px #482e0d}
+.welcome small{display:block;font-size:clamp(9px,2.3vw,11px);color:#d8e7ff}
+.total{flex:none;width:34%;min-width:122px;padding:7px 7px;border:2px solid #ffdf82;border-radius:14px;text-align:center;color:#17284d;background:linear-gradient(145deg,#fff1a8,#efb93e 72%,#c98520);box-shadow:inset 0 2px 5px #fff8,0 4px 10px #0006;font-size:clamp(8px,2.1vw,11px);font-weight:1000}
+.total strong{display:block;font-size:clamp(21px,5.5vw,30px);line-height:1.05}
+.total-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;border-top:1px solid #8b5b2280;margin-top:5px;padding-top:5px}
+.total-stats span{display:block;font-size:clamp(12px,3vw,16px);line-height:1.05;font-weight:1000;color:#18366b}
+.total-stats small{display:block;font-size:clamp(7px,1.7vw,9px);font-weight:800;color:#31476c;margin-top:2px}
+.world{position:absolute;z-index:1;left:0;right:0;top:clamp(148px,21dvh,190px);bottom:clamp(190px,27dvh,242px);overflow:hidden;min-height:260px;background:linear-gradient(180deg,#0d5ba0 0%,#4da0c7 32%,#5caa72 74%,#194d3b 100%)}
+.world:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 18%,#fff8 0,transparent 42%),linear-gradient(180deg,#092c62aa,transparent 38%,#071a35aa 100%);z-index:1;pointer-events:none}
+.world-art{position:absolute;inset:0;width:100%;height:100%;display:block;filter:drop-shadow(0 8px 8px #071a2a55)}
+.world-label{position:absolute;z-index:2;left:50%;top:5%;transform:translateX(-50%);padding:5px 12px;border:1px solid #ffe39b;border-radius:999px;background:#061a43c9;box-shadow:0 3px 12px #0008;font-size:clamp(8px,2vw,11px);font-weight:900;letter-spacing:.12em;white-space:nowrap;color:#ffe9a7}
+.stat-card{position:absolute;z-index:3;right:12px;top:9%;width:min(56%,290px);padding:7px 9px 8px;border:2px solid var(--gold);border-radius:15px;background:linear-gradient(145deg,#061a43f5,#123d79f5);box-shadow:0 7px 18px #0008,inset 0 1px #fff5}
+.stat-title{text-align:center;font-size:clamp(8px,2vw,11px);letter-spacing:.05em;color:#fff2c7;margin-bottom:4px}
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;text-align:center}
+.stat-row b{display:block;font-size:clamp(16px,4.5vw,23px);color:#ffdf79;line-height:1}
+.stat-row small{display:block;font-size:clamp(7px,1.8vw,10px);color:#dceaff;margin-top:3px}
+.building-tag{position:absolute;z-index:3;padding:4px 7px;border:1px solid #ffe39a;border-radius:8px;background:linear-gradient(145deg,#071b46ed,#174d8ded);box-shadow:0 3px 9px #0009;color:#fff1c4;font-weight:1000;text-align:center;font-size:clamp(8px,2vw,11px);line-height:1.05;text-shadow:0 1px 2px #000;pointer-events:none}
+.tag-chat{left:4%;top:49%}.tag-hall{left:50%;top:53%;transform:translateX(-50%)}.tag-arcade{right:4%;top:49%}.tag-music{left:7%;top:73%}
+.enter{position:absolute;z-index:4;left:50%;bottom:7%;transform:translateX(-50%);padding:9px 20px;border:2px solid #fff0a8;border-radius:999px;background:linear-gradient(145deg,#fff1a4,#edb83e 62%,#b96e16);color:#18284a;font-weight:1000;font-size:clamp(11px,2.8vw,14px);letter-spacing:.06em;box-shadow:0 0 0 3px #b77b2433,0 6px 17px #0009,inset 0 2px 5px #fff8;white-space:nowrap}
+.lower{position:absolute;z-index:4;left:0;right:0;bottom:clamp(66px,9.3dvh,84px);padding:0 12px 7px;background:linear-gradient(180deg,#06163800,#061638e8 24%,#061638f8)}
+.announcement{height:clamp(47px,7.4dvh,62px);display:flex;align-items:center;gap:8px;padding:6px 9px;border:1px solid #f5d47e;border-radius:13px;background:linear-gradient(100deg,#061a43f4,#164a89f4);box-shadow:0 4px 12px #0007}
+.announce-icon{font-size:clamp(21px,4.5vw,29px);flex:none}
+.announce-copy{flex:1;min-width:0}.announce-copy b{display:block;color:#ffdf73;font-size:clamp(10px,2.7vw,14px)}.announce-copy small{display:block;color:#e4edff;font-size:clamp(8px,2.1vw,10px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.announcement button{border:1px solid #fff0a5;border-radius:999px;padding:7px 10px;background:linear-gradient(145deg,#fff0a0,#eab43b);color:#17274b;font-size:clamp(8px,2vw,10px);font-weight:1000;white-space:nowrap}
+.shortcuts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:7px}
+.shortcut{min-width:0;min-height:clamp(49px,8dvh,68px);padding:5px 2px;border:1.5px solid #f4d27a;border-radius:12px;background:linear-gradient(150deg,#174b8d,#071b49 78%);box-shadow:inset 0 1px 5px #fff3,0 4px 9px #0008;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;font-size:clamp(8px,2.1vw,10px);font-weight:900;line-height:1.1}
+.shortcut span{font-size:clamp(19px,4.4vw,27px);filter:drop-shadow(0 2px 2px #0008)}
+.bottomnav{position:absolute;z-index:6;left:0;right:0;bottom:0;height:clamp(66px,9.3dvh,84px);padding:5px 8px max(5px,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(6,1fr);gap:3px;border:2px solid #f2ce71;border-bottom:0;border-radius:18px 18px 0 0;background:linear-gradient(110deg,#06183ff5,#0c3d7df5);box-shadow:0 -5px 18px #0008}
+.bottomnav button{border:0;border-radius:12px;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#eaf1ff;font-size:clamp(8px,2vw,10px);font-weight:900}
+.bottomnav button span{font-size:clamp(19px,4.4vw,25px);line-height:1.1}
+.bottomnav button.active{background:linear-gradient(145deg,#fff0a5,#e9ad35 68%,#b8751d);color:#15264a;box-shadow:inset 0 2px 5px #fff9,0 0 13px #ffc64c99;border:1px solid #fff0a8}
+#overlay{position:absolute;z-index:20;inset:0;background:#020b1ddd;display:none;place-items:center;padding:18px}
+#overlay.open{display:grid}
+.dialog{width:min(100%,430px);border:2px solid #f4d27a;border-radius:20px;padding:18px;background:linear-gradient(145deg,#123e79,#061638);box-shadow:0 15px 45px #000b,inset 0 1px #fff4;text-align:center}
+.dialog h2{margin:0 0 8px;color:#ffdf80;font-size:20px}.dialog p{margin:0 0 16px;color:#e7efff;font-size:13px;line-height:1.5}
+.dialog .dialog-actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.dialog button{border:1px solid #ffebac;border-radius:999px;padding:9px 16px;background:linear-gradient(145deg,#fff0a4,#e9ad36);color:#14264a;font-weight:1000}
+.dialog button.secondary{background:#0b2b5c;color:#fff0c4}
+.explore-panel{position:absolute;z-index:10;inset:0;background:#061638;display:none}.explore-frame{position:absolute;inset:0;width:100%;height:100%;border:0;background:#071b3c}
+.app.exploring .explore-panel{display:block}
+.explore-panel .explore-art{position:absolute;inset:0;width:100%;height:100%}
+.explore-top{position:absolute;z-index:2;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.explore-top strong{padding:9px 12px;border:1px solid #f4d27a;border-radius:12px;background:#061b48e8;color:#ffe59c;font-size:13px}
+.explore-top button{border:1px solid #ffe39b;border-radius:999px;padding:8px 12px;background:#0b2e64;color:#fff1c4;font-weight:900}
+.explore-hint{position:absolute;z-index:2;left:12px;right:12px;top:64px;text-align:center;font-size:11px;color:#fff1c4;text-shadow:0 2px 4px #000}
+.explore-hotspots{position:absolute;z-index:3;inset:18% 4% 14%;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:12px}
+.explore-hotspots button{align-self:center;justify-self:center;max-width:150px;width:100%;padding:10px 5px;border:1.5px solid #ffe29b;border-radius:14px;background:linear-gradient(145deg,#123f7aeb,#061638f2);box-shadow:0 5px 15px #0008;color:#fff1c4;font-weight:950;font-size:11px}
+.explore-hotspots button span{display:block;font-size:27px}
+@media(max-height:700px){.topbar{height:62px}.profile{min-height:60px;margin-top:6px}.world{top:132px;bottom:172px}.lower{bottom:60px}.bottomnav{height:60px}.shortcut{min-height:45px}.announcement{height:43px}.stat-card{top:5%}}
+@media(min-width:600px){.app{border-left:1px solid #e7c86c55;border-right:1px solid #e7c86c55}.world{bottom:225px}}
+@media(prefers-reduced-motion:no-preference){.bee-fly{animation:beeFloat 4s ease-in-out infinite}.spark{animation:spark 2.2s ease-in-out infinite alternate}.water-shimmer{animation:water 3s ease-in-out infinite alternate}.enter{animation:softGlow 3s ease-in-out infinite alternate}}
+@keyframes beeFloat{0%,100%{transform:translate(0,0)}50%{transform:translate(8px,-7px)}}@keyframes spark{from{opacity:.35}to{opacity:1}}@keyframes water{from{opacity:.65}to{opacity:1}}@keyframes softGlow{from{box-shadow:0 0 0 3px #b77b2433,0 6px 17px #0009,inset 0 2px 5px #fff8}to{box-shadow:0 0 0 4px #ffe18a55,0 7px 24px #f5c65a55,inset 0 2px 5px #fff8}}
+
+html,body{width:100%;height:100%;margin:0;overflow:hidden}
+.crest{cursor:pointer;color:inherit;font:inherit;padding:0}
+.explore-panel .explore-top{top:max(12px,env(safe-area-inset-top))}
+</style></head><body><main class="app" id="app">
+<header class="topbar">
+ <button class="crest" id="beeDevGate" aria-label="Logo lebah FAMILY COLONY — ketuk 5 kali untuk Developer">🐝</button>
+ <div class="brand"><strong>FAMILY COLONY</strong><small>👑 BEE KINGDOM · TOGETHER STRONGER</small></div>
+ <div class="head-actions"><button data-open="Notifikasi" aria-label="Notifikasi">🔔</button><button data-open="Pengaturan" aria-label="Pengaturan">⚙️</button><button data-open="Logout" aria-label="Keluar">⏻</button></div>
+</header>
+<section class="profile">
+ <div class="avatar">👑</div>
+ <div class="welcome">Welcome Back,<b id="memberName">Tamu Koloni</b><small id="memberRole">TAMU · AKSES UMUM</small></div>
+ <div class="total">👥 TOTAL ANGGOTA<strong id="memberTotal">—</strong><div class="total-stats"><span id="memberActive">—<small>Aktif</small></span><span id="memberRate">—<small>Aktivitas</small></span><span>👑<small>Koloni</small></span></div></div>
+</section>
+<section class="world" aria-label="Pemandangan 2.5D kerajaan Family Colony">
+ <div class="world-label">✦ UNITY EMPIRE · BEE KINGDOM ✦</div>
+ <svg class="world-art" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Kerajaan 2.5D dengan kastil utama, bangunan komunitas, arcade, musik, taman, air terjun dan jalan batu">
+ <defs>
+  <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#0750a0"/><stop offset=".45" stop-color="#56b4df"/><stop offset="1" stop-color="#d2edec"/></linearGradient>
+  <linearGradient id="mount" x2="0" y2="1"><stop stop-color="#9ccbd8"/><stop offset="1" stop-color="#315d7d"/></linearGradient>
+  <linearGradient id="stone" x2="0" y2="1"><stop stop-color="#fff1b1"/><stop offset=".42" stop-color="#e7b95f"/><stop offset="1" stop-color="#98602a"/></linearGradient>
+  <linearGradient id="roof" x2="0" y2="1"><stop stop-color="#2c70b2"/><stop offset=".45" stop-color="#123e7d"/><stop offset="1" stop-color="#071c49"/></linearGradient>
+  <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff6bd"/><stop offset=".35" stop-color="#f9d66c"/><stop offset=".7" stop-color="#bd7822"/><stop offset="1" stop-color="#fff0a2"/></linearGradient>
+  <linearGradient id="water" x2="1" y2="0"><stop stop-color="#2e8bb7"/><stop offset=".45" stop-color="#d7ffff"/><stop offset=".7" stop-color="#55c3e0"/><stop offset="1" stop-color="#176b9b"/></linearGradient>
+  <linearGradient id="path" x2="0" y2="1"><stop stop-color="#f7dfaa"/><stop offset="1" stop-color="#98744d"/></linearGradient>
+  <radialGradient id="glow"><stop stop-color="#fff8bf" stop-opacity=".9"/><stop offset="1" stop-color="#ffbd38" stop-opacity="0"/></radialGradient>
+  <pattern id="brick" width="38" height="22" patternUnits="userSpaceOnUse"><path d="M0 21H38M19 0V10M0 10H38M7 10V21" fill="none" stroke="#9a642d" stroke-opacity=".22" stroke-width="1.5"/></pattern>
+  <filter id="shadow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="10"/></filter>
+  <filter id="shine"><feGaussianBlur stdDeviation="3"/></filter>
+ </defs>
+ <rect width="1000" height="1000" fill="url(#sky)"/>
+ <!-- glowing clouds -->
+ <g fill="#fff" opacity=".72"><ellipse cx="125" cy="160" rx="110" ry="34"/><ellipse cx="185" cy="145" rx="65" ry="28"/><ellipse cx="810" cy="150" rx="140" ry="38"/><ellipse cx="895" cy="128" rx="65" ry="28"/></g>
+ <!-- far mountains -->
+ <path d="M0 470L135 260 225 390 350 210 480 415 610 230 755 420 865 265 1000 455V650H0Z" fill="url(#mount)"/>
+ <path d="M85 335L135 260 178 330 148 317 133 298 119 324Z M300 295L350 210 405 300 370 278 350 246 330 280Z M560 315L610 230 672 326 635 302 611 268 590 300Z M815 340L865 265 918 344 885 324 864 295 842 326Z" fill="#e8f8f1" opacity=".9"/>
+ <path d="M0 500Q160 405 300 500T600 470T1000 480V710H0Z" fill="#326e67"/>
+ <path d="M0 540Q190 450 350 535T690 520T1000 530V730H0Z" fill="#42865a"/>
+ <!-- distant village -->
+ <g opacity=".95" stroke="#8b5b28" stroke-width="5">
+  <g transform="translate(80 500)"><path d="M0 70V10L55-30 110 10V70Z" fill="url(#stone)"/><path d="M-12 12L55-48 122 12Z" fill="url(#roof)" stroke="url(#gold)" stroke-width="6"/><rect x="44" y="34" width="22" height="36" fill="#153967"/></g>
+  <g transform="translate(805 475)"><path d="M0 88V18L60-28 120 18V88Z" fill="url(#stone)"/><path d="M-12 20L60-50 132 20Z" fill="url(#roof)" stroke="url(#gold)" stroke-width="6"/><rect x="49" y="42" width="22" height="46" fill="#153967"/></g>
+ </g>
+ <!-- waterfall cliff on right -->
+ <path d="M760 380L940 360 1000 520 1000 700 780 690Z" fill="#386d68"/>
+ <path d="M820 410L960 400 1000 530 1000 700 850 680Z" fill="url(#water)" class="water-shimmer"/>
+ <path d="M855 420Q875 510 850 650M890 415Q915 520 890 660M930 410Q947 520 930 650" fill="none" stroke="#e8ffff" stroke-width="10" opacity=".6"/>
+ <path d="M800 680Q890 650 1000 690V760H800Z" fill="#287c9b"/>
+ <!-- garden base and radial plaza -->
+ <path d="M0 610Q210 555 500 605Q790 555 1000 610V1000H0Z" fill="#24623f"/>
+ <path d="M0 700Q230 620 500 680Q770 620 1000 700V1000H0Z" fill="#347b49"/>
+ <ellipse cx="500" cy="810" rx="440" ry="175" fill="#153d36" opacity=".65"/>
+ <!-- garden beds -->
+ <g fill="#164b36" stroke="#b8d56d" stroke-width="7">
+  <ellipse cx="125" cy="710" rx="100" ry="40"/><ellipse cx="870" cy="710" rx="105" ry="42"/>
+  <ellipse cx="245" cy="870" rx="115" ry="38"/><ellipse cx="755" cy="870" rx="115" ry="38"/>
+ </g>
+ <!-- trees with layered crowns -->
+ <g>
+  <g transform="translate(55 580)"><path d="M38 160V92" stroke="#74451f" stroke-width="24"/><circle cx="38" cy="70" r="65" fill="#145538"/><circle cx="12" cy="55" r="42" fill="#398b4c"/><circle cx="65" cy="42" r="40" fill="#5eaa50"/></g>
+  <g transform="translate(860 565)"><path d="M38 160V92" stroke="#74451f" stroke-width="24"/><circle cx="38" cy="70" r="65" fill="#145538"/><circle cx="12" cy="55" r="42" fill="#398b4c"/><circle cx="65" cy="42" r="40" fill="#5eaa50"/></g>
+  <g transform="translate(165 755) scale(.8)"><path d="M38 160V92" stroke="#74451f" stroke-width="24"/><circle cx="38" cy="70" r="65" fill="#145538"/><circle cx="12" cy="55" r="42" fill="#398b4c"/><circle cx="65" cy="42" r="40" fill="#5eaa50"/></g>
+  <g transform="translate(765 745) scale(.85)"><path d="M38 160V92" stroke="#74451f" stroke-width="24"/><circle cx="38" cy="70" r="65" fill="#145538"/><circle cx="12" cy="55" r="42" fill="#398b4c"/><circle cx="65" cy="42" r="40" fill="#5eaa50"/></g>
+ </g>
+ <!-- winding central avenue -->
+ <path d="M410 1000L460 675Q500 630 540 675L590 1000Z" fill="#6f563c" opacity=".6"/>
+ <path d="M430 1000L472 675Q500 645 528 675L570 1000Z" fill="url(#path)" stroke="#ffedb3" stroke-width="7"/>
+ <path d="M500 680L500 1000" stroke="#fff1c9" stroke-width="4" opacity=".5"/>
+ <!-- central palace shadow -->
+ <ellipse cx="500" cy="640" rx="255" ry="95" fill="#07182d" opacity=".6" filter="url(#shadow)"/>
+ <!-- palace stairs and plinth -->
+ <path d="M350 650H650L680 710H320Z" fill="#927047" stroke="#f9d77c" stroke-width="7"/>
+ <path d="M370 630H630L650 670H350Z" fill="#d4a85b" stroke="#fff0ac" stroke-width="6"/>
+ <path d="M390 605H610L630 640H370Z" fill="#f9dfa0" stroke="#a16b2c" stroke-width="5"/>
+ <!-- palace main body -->
+ <g stroke="#7c4a20" stroke-width="7">
+  <path d="M350 580V350Q500 260 650 350V580Z" fill="url(#stone)"/>
+  <path d="M350 580V350Q500 260 650 350V580Z" fill="url(#brick)" stroke="none"/>
+  <path d="M385 560V365Q500 295 615 365V560Z" fill="none" stroke="#fff0ac" stroke-width="5" opacity=".8"/>
+  <path d="M420 580V430Q500 380 580 430V580Z" fill="#173d75" stroke="url(#gold)" stroke-width="9"/>
+  <path d="M440 580V465Q500 420 560 465V580Z" fill="#f8d36e" stroke="#7e4a20" stroke-width="7"/>
+  <path d="M463 580V490Q500 455 537 490V580Z" fill="#572b1b" stroke="#fff0ad" stroke-width="6"/>
+ </g>
+ <!-- central dome -->
+ <path d="M405 360Q405 250 500 205Q595 250 595 360Z" fill="url(#roof)" stroke="url(#gold)" stroke-width="10"/>
+ <path d="M430 350Q435 260 500 230Q565 260 570 350" fill="none" stroke="#7cb5db" stroke-width="7" opacity=".7"/>
+ <path d="M500 210V170" stroke="url(#gold)" stroke-width="9"/><path d="M480 178L500 135 520 178Z" fill="url(#gold)" stroke="#7b4a1c" stroke-width="4"/>
+ <circle cx="500" cy="132" r="9" fill="#fff0a4"/>
+ <!-- side towers -->
+ <g stroke="#78491e" stroke-width="7">
+  <g><rect x="285" y="350" width="74" height="245" rx="10" fill="url(#stone)"/><rect x="285" y="350" width="74" height="245" fill="url(#brick)" stroke="none"/><path d="M270 355L322 250 374 355Z" fill="url(#roof)" stroke="url(#gold)" stroke-width="8"/><path d="M322 250V222" stroke="url(#gold)" stroke-width="8"/><circle cx="322" cy="218" r="7" fill="#fff1b2"/></g>
+  <g><rect x="641" y="350" width="74" height="245" rx="10" fill="url(#stone)"/><rect x="641" y="350" width="74" height="245" fill="url(#brick)" stroke="none"/><path d="M626 355L678 250 730 355Z" fill="url(#roof)" stroke="url(#gold)" stroke-width="8"/><path d="M678 250V222" stroke="url(#gold)" stroke-width="8"/><circle cx="678" cy="218" r="7" fill="#fff1b2"/></g>
+  <g><rect x="215" y="420" width="58" height="175" rx="9" fill="url(#stone)"/><path d="M202 425L244 340 286 425Z" fill="url(#roof)" stroke="url(#gold)" stroke-width="7"/><rect x="727" y="420" width="58" height="175" rx="9" fill="url(#stone)"/><path d="M714 425L756 340 798 425Z" fill="url(#roof)" stroke="url(#gold)" stroke-width="7"/></g>
+ </g>
+ <!-- tower windows -->
+ <g fill="#092958" stroke="#ffe19a" stroke-width="5"><path d="M310 415Q322 395 334 415V460H310Z"/><path d="M666 415Q678 395 690 415V460H666Z"/><path d="M238 465Q244 450 250 465V500H238Z"/><path d="M750 465Q756 450 762 465V500H750Z"/></g>
+ <!-- gold balconies and ornaments -->
+ <g fill="none" stroke="url(#gold)" stroke-width="8"><path d="M370 390H630M385 405H615M295 485H355M645 485H705"/><path d="M390 380V405M420 380V405M450 380V405M480 380V405M510 380V405M540 380V405M570 380V405M600 380V405"/></g>
+ <!-- central warm windows -->
+ <g fill="#fff2a4" opacity=".95" class="spark"><rect x="390" y="445" width="16" height="43" rx="8"/><rect x="594" y="445" width="16" height="43" rx="8"/><rect x="475" y="365" width="14" height="35" rx="7"/><rect x="511" y="365" width="14" height="35" rx="7"/></g>
+ <!-- community building left -->
+ <g transform="translate(40 610)" stroke="#73451e" stroke-width="6">
+  <path d="M0 130V45L110-20 220 45V130Z" fill="url(#stone)"/><path d="M-18 48L110-45 238 48Z" fill="url(#roof)" stroke="url(#gold)" stroke-width="9"/><path d="M70 130V75Q110 38 150 75V130Z" fill="#10366c" stroke="#ffe19a" stroke-width="6"/><rect x="25" y="72" width="22" height="35" fill="#0b2859"/><rect x="173" y="72" width="22" height="35" fill="#0b2859"/><path d="M82 129V82Q110 57 138 82V129Z" fill="#5b301b"/>
+  <path d="M30 42H190" stroke="#fff0a5" stroke-width="6"/>
+ </g>
+ <!-- arcade building right -->
+ <g transform="translate(740 610)" stroke="#73451e" stroke-width="6">
+  <path d="M0 130V45L110-20 220 45V130Z" fill="url(#stone)"/><path d="M-18 48L110-45 238 48Z" fill="url(#roof)" stroke="url(#gold)" stroke-width="9"/><path d="M70 130V75Q110 38 150 75V130Z" fill="#5b301b" stroke="#ffe19a" stroke-width="6"/><rect x="25" y="72" width="22" height="35" fill="#0b2859"/><rect x="173" y="72" width="22" height="35" fill="#0b2859"/><path d="M30 42H190" stroke="#fff0a5" stroke-width="6"/>
+ </g>
+ <!-- music house foreground left -->
+ <g transform="translate(70 790) scale(.65)" stroke="#73451e" stroke-width="8">
+  <path d="M0 130V45L110-20 220 45V130Z" fill="url(#stone)"/><path d="M-18 48L110-45 238 48Z" fill="url(#roof)" stroke="url(#gold)" stroke-width="10"/><path d="M70 130V75Q110 38 150 75V130Z" fill="#552b1b" stroke="#ffe19a"/>
+ </g>
+ <!-- garden flowers and lanterns -->
+ <g class="spark">
+  <g fill="#ffe08a"><circle cx="130" cy="680" r="7"/><circle cx="150" cy="695" r="5"/><circle cx="850" cy="680" r="7"/><circle cx="825" cy="700" r="5"/><circle cx="285" cy="760" r="6"/><circle cx="715" cy="760" r="6"/><circle cx="360" cy="700" r="5"/><circle cx="640" cy="700" r="5"/></g>
+  <g fill="#ff9db0"><circle cx="115" cy="710" r="5"/><circle cx="875" cy="720" r="5"/><circle cx="260" cy="900" r="5"/><circle cx="740" cy="900" r="5"/></g>
+ </g>
+ <g stroke="#e9c36c" stroke-width="6"><path d="M180 700V650M820 700V650M280 860V810M720 860V810"/></g>
+ <g fill="url(#gold)" stroke="#72471f" stroke-width="3"><path d="M165 660Q180 630 195 660V680H165Z"/><path d="M805 660Q820 630 835 660V680H805Z"/><path d="M265 820Q280 790 295 820V840H265Z"/><path d="M705 820Q720 790 735 820V840H705Z"/></g>
+ <!-- royal bee fountain -->
+ <ellipse cx="500" cy="770" rx="105" ry="28" fill="#122e48" opacity=".6"/>
+ <ellipse cx="500" cy="755" rx="95" ry="25" fill="#d3a64f" stroke="#fff0a5" stroke-width="7"/>
+ <ellipse cx="500" cy="742" rx="76" ry="18" fill="#2d9ec0" stroke="#f8d77a" stroke-width="5"/>
+ <g transform="translate(500 690)" class="bee-fly">
+  <ellipse cx="-23" cy="-20" rx="25" ry="17" fill="#fff3d2" stroke="#9fc6da" stroke-width="4" transform="rotate(-25 -23 -20)"/>
+  <ellipse cx="23" cy="-20" rx="25" ry="17" fill="#fff3d2" stroke="#9fc6da" stroke-width="4" transform="rotate(25 23 -20)"/>
+  <ellipse cx="0" cy="10" rx="22" ry="29" fill="#ffc74b" stroke="#5b3418" stroke-width="5"/>
+  <path d="M-20 2H20M-19 18H19" stroke="#1b2638" stroke-width="9"/>
+  <circle cx="0" cy="-22" r="17" fill="#f7c34d" stroke="#5b3418" stroke-width="4"/>
+  <circle cx="-6" cy="-25" r="3" fill="#182642"/><circle cx="6" cy="-25" r="3" fill="#182642"/>
+  <path d="M-8 -36L-14 -49M8 -36L14 -49" stroke="#5b3418" stroke-width="3"/>
+  <path d="M-13 -48L-15 -56M13 -48L15 -56" stroke="#ffe9a1" stroke-width="4"/>
+  <path d="M-9 -42L-2 -51 4 -42 10 -51 17 -42" fill="none" stroke="url(#gold)" stroke-width="5"/>
+ </g>
+ <!-- flying bees -->
+ <g class="bee-fly" transform="translate(180 360) scale(.65)"><ellipse cx="-15" cy="-10" rx="17" ry="10" fill="#fff" opacity=".85"/><ellipse cx="15" cy="-10" rx="17" ry="10" fill="#fff" opacity=".85"/><ellipse rx="22" ry="15" fill="#f5bd35" stroke="#472b17" stroke-width="4"/><path d="M-15 -13V13M0 -15V15M15 -13V13" stroke="#1c2534" stroke-width="7"/></g>
+ <g class="bee-fly" transform="translate(820 310) scale(.5)"><ellipse cx="-15" cy="-10" rx="17" ry="10" fill="#fff" opacity=".85"/><ellipse cx="15" cy="-10" rx="17" ry="10" fill="#fff" opacity=".85"/><ellipse rx="22" ry="15" fill="#f5bd35" stroke="#472b17" stroke-width="4"/><path d="M-15 -13V13M0 -15V15M15 -13V13" stroke="#1c2534" stroke-width="7"/></g>
+ <circle cx="260" cy="230" r="58" fill="url(#glow)"/><circle cx="750" cy="280" r="48" fill="url(#glow)"/>
+ </svg>
+
+ <div class="building-tag tag-chat">💬 COMMUNITY<br>CHAT HOUSE</div><div class="building-tag tag-hall">👑 COLONY HALL</div><div class="building-tag tag-arcade">🎮 ARCADE<br>MINI GAME</div><div class="building-tag tag-music">♫ MUSIC HOUSE</div>
+ <button class="enter" id="enterColony">✦ MASUK KOLONI ✦</button>
+</section>
+<section class="lower">
+ <div class="announcement"><span class="announce-icon">📣</span><div class="announce-copy"><b>Pengumuman Terbaru</b><small>Selamat datang di Family Colony, mari tumbuh bersama!</small></div><button data-open="Pengumuman">Lihat Detail ›</button></div>
+ <div class="shortcuts">
+  <button class="shortcut" data-open="Masuk Koloni"><span>🏡</span>Masuk Koloni</button>
+  <button class="shortcut" data-open="Mini Game Center"><span>🏆</span>Mini Game Center</button>
+  <button class="shortcut" data-open="Store"><span>🛒</span>Store</button>
+  <button class="shortcut" data-open="Event Spesial"><span>🎁</span>Event Spesial</button>
+  <button class="shortcut" data-open="Member Area"><span>🌟</span>Member Area</button>
+ </div>
+</section>
+<nav class="bottomnav" aria-label="Navigasi utama">
+ <button class="active" data-open="Beranda"><span>🏠</span>Beranda</button><button data-open="Komunitas"><span>👥</span>Komunitas</button><button data-open="Prestasi"><span>🏆</span>Prestasi</button><button data-open="Ranking"><span>👑</span>Ranking</button><button data-open="Reward"><span>🎁</span>Reward</button><button data-open="Lainnya"><span>▦</span>Lainnya</button>
+</nav>
+<section class="explore-panel" id="explorePanel" aria-label="Peta Koloni 2.5D"><div class="explore-top"><strong>🐝 BEE KINGDOM</strong><button id="exitColony">← Kembali ke Beranda</button></div>
+ <iframe class="explore-frame" src="world.html" title="Dunia 3D Family Colony" loading="eager"></iframe>
+</section>
+<div id="overlay" role="dialog" aria-modal="true" aria-labelledby="dialogTitle"><div class="dialog"><h2 id="dialogTitle">FAMILY COLONY</h2><p id="dialogText"></p><div class="dialog-actions"><button class="secondary" id="closeDialog">Kembali</button></div></div></div>
+</main><script>
+(()=>{
+ const app=document.getElementById('app');
+ let taps=0,tapTimer=null,hasEntered=false;
+ const send=(type,extra={})=>{try{parent.postMessage({source:'family-colony-bee-home',type,...extra},'*')}catch(e){}};
+ const routes={
+  'Beranda':'world','Komunitas':'groupChat','Prestasi':'achievementCenter',
+  'Ranking':'economy','Reward':'dailyMission','Lainnya':'settings',
+  'Notifikasi':'notifications','Pengaturan':'settings','Logout':'logout',
+  'Pengumuman':'notifications','Masuk Koloni':'kingdom',
+  'Mini Game Center':'games','Store':'store','Event Spesial':'specialMission',
+  'Member Area':'profile','Community Chat House':'groupChat',
+  'Arcade Mini Game':'games','Music House':'music','Colony Hall':'kingdom'
+ };
+ const sync=(data={})=>{
+  const name=document.getElementById('memberName');
+  const role=document.getElementById('memberRole');
+  const total=document.getElementById('memberTotal');
+  const active=document.getElementById('memberActive');
+  const rate=document.getElementById('memberRate');
+  if(name)name.textContent=data.name||'Tamu Koloni';
+  if(role)role.textContent=(data.role||'Tamu').toUpperCase()+' · '+(data.isGuest?'AKSES UMUM':'AKUN TERVERIFIKASI');
+  if(total)total.textContent=Number.isFinite(data.totalMembers)?String(data.totalMembers):'—';
+  if(active)active.innerHTML=(Number.isFinite(data.activeMembers)?String(data.activeMembers):'—')+'<small>Aktif</small>';
+  if(rate)rate.innerHTML='—<small>Aktivitas</small>';
+ };
+ window.addEventListener('message',e=>{
+  if(e.data&&e.data.source==='family-colony-parent'&&e.data.type==='session')sync(e.data);
+ });
+ document.getElementById('beeDevGate').addEventListener('click',()=>{
+  taps++;clearTimeout(tapTimer);tapTimer=setTimeout(()=>taps=0,2200);
+  if(taps>=5){taps=0;send('developer-gate')}
+ });
+ document.querySelectorAll('[data-open]').forEach(button=>button.addEventListener('click',()=>{
+  const label=button.dataset.open;
+  if(label==='Masuk Koloni'&&!hasEntered){hasEntered=true;send('guest-enter')}
+  const route=routes[label];
+  if(route==='logout'){send('logout');return}
+  if(route){send('navigate',{page:route});return}
+  send('navigate',{page:'information'});
+ }));
+ document.getElementById('enterColony').addEventListener('click',()=>{
+  if(!hasEntered){hasEntered=true;send('guest-enter')}
+  app.classList.add('exploring');
+ });
+ document.getElementById('exitColony').addEventListener('click',()=>app.classList.remove('exploring'));
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')app.classList.remove('exploring')});
+ sync();
+ send('home-ready');
+})();</script></body></html>
