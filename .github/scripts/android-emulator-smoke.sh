@@ -30,7 +30,45 @@ if len(data) < 24 or data[:8] != b"\x89PNG\r\n\x1a\n":
 width, height = struct.unpack(">II", data[16:24])
 if width < 320 or height < 320:
     raise SystemExit(f"SCREENSHOT_INVALID_DIMENSIONS: {width}x{height}")
-print(f"SCREENSHOT_CAPTURED path={p} size={len(data)} dimensions={width}x{height}")
+# Decode the PNG with the standard library and reject the known blank-navy failure.
+import zlib
+pos=8; raw=b""; idat=b""; color_type=None; bit_depth=None
+while pos < len(data):
+    n=struct.unpack(">I",data[pos:pos+4])[0]; typ=data[pos+4:pos+8]; chunk=data[pos+8:pos+8+n]; pos+=12+n
+    if typ==b"IHDR":
+        bit_depth=chunk[8]; color_type=chunk[9]
+    elif typ==b"IDAT": idat+=chunk
+    elif typ==b"IEND": break
+if bit_depth!=8 or color_type not in (2,6):
+    raise SystemExit(f"SCREENSHOT_UNSUPPORTED_PNG: bit_depth={bit_depth} color_type={color_type}")
+channels=4 if color_type==6 else 3
+stride=width*channels
+decoded=zlib.decompress(idat)
+prev=bytearray(stride); off=0; colorful=0; bright=0
+for y in range(height):
+    filt=decoded[off]; off+=1
+    scan=bytearray(decoded[off:off+stride]); off+=stride
+    for x in range(stride):
+        a=scan[x-channels] if x>=channels else 0
+        b=prev[x]
+        c=prev[x-channels] if x>=channels else 0
+        if filt==1: scan[x]=(scan[x]+a)&255
+        elif filt==2: scan[x]=(scan[x]+b)&255
+        elif filt==3: scan[x]=(scan[x]+((a+b)//2))&255
+        elif filt==4:
+            q=a+b-c; pa=abs(q-a); pb=abs(q-b); pc=abs(q-c)
+            pr=a if pa<=pb and pa<=pc else (b if pb<=pc else c)
+            scan[x]=(scan[x]+pr)&255
+        elif filt!=0: raise SystemExit(f"PNG_FILTER_UNSUPPORTED: {filt}")
+    for x in range(0,stride,channels):
+        rr,gg,bb=scan[x:x+3]
+        if max(rr,gg,bb)-min(rr,gg,bb)>28 and max(rr,gg,bb)>75: colorful+=1
+        if max(rr,gg,bb)>135: bright+=1
+    prev=scan
+print(f"SCREENSHOT_CAPTURED path={p} size={len(data)} dimensions={width}x{height} colorful_pixels={colorful} bright_pixels={bright}")
+if colorful < 5000 or bright < 3000:
+    raise SystemExit(f"SCREENSHOT_VISUAL_FAIL: likely blank/incomplete render (colorful={colorful}, bright={bright})")
+
 PY
 adb logcat -d -s FCWebView:V '*:S' > "$ARTIFACTS/fc-webview.log" || true
 adb logcat -d > "$ARTIFACTS/android-full.log" || true
