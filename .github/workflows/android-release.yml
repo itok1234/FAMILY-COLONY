@@ -13,7 +13,7 @@ jobs:
       - name: Checkout source
         uses: actions/checkout@v4
         with:
-          ref: feature/guest-premium-access
+          ref: integration/bee-kingdom-functional-2026-12-05
 
       - name: Validate release signing secrets
         shell: bash
