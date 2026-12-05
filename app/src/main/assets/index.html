@@ -1359,7 +1359,7 @@ function fc12ExportBackup(){if(session?.role!=="Developer")return toast("Akses D
 // ================= END TAHAP 12 FOUNDATION =================
 
 // Initial safe setup and small runtime checks.
-$("memberName").addEventListener("keydown",e=>{if(e.key==="Enter")requestAccess()});
+if($("memberName"))$("memberName").addEventListener("keydown",e=>{if(e.key==="Enter")requestAccess()});
 $("developerPinInput").addEventListener("keydown",e=>{if(e.key==="Enter")developerLogin()});
 $("secretGate").addEventListener("click",secretGateTap);
 $("developerGate").addEventListener("click",e=>{if(e.target.id==="developerGate")closeDeveloperGate()});
