@@ -67,7 +67,7 @@ async function checkBuilding(browser, label, expectedText) {
       await page.locator("#workspace:not(.hidden)").waitFor();
       const guestModules = [
         ["kingdom", "Colony Kingdom"],
-        ["games", "Mini Games"],
+        ["games", "GUESS WHO?"],
         ["music", "Music Hall"],
         ["groupChat", "Group Chat"],
         ["roomChat", "Room Chat"],
