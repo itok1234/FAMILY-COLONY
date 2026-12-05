@@ -22,6 +22,7 @@ async function openApp(browser, seedStore = null) {
   }
   page.on("pageerror", error => errors.push(error.message));
   await page.goto(INDEX, { waitUntil: "domcontentloaded" });
+  assert.ok(await page.locator("body").evaluate(el => el.classList.contains("bee-home-shell")), "Cold launch must activate full-screen Bee Kingdom shell");
   const frame = page.frameLocator("iframe.bee-home-frame");
   await frame.locator(".world-art").waitFor({ state: "visible" });
   return { page, frame };
