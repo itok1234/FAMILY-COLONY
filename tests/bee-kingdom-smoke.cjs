@@ -19,7 +19,7 @@ async function checkBuilding(browser, label, expectedText) {
   await frame.locator(`button[data-open="${label}"]`).click();
   await page.locator("#workspace:not(.hidden)").waitFor();
   await page.locator("#pageContent").getByText(new RegExp(expectedText, "i")).first().waitFor();
-  assert.equal(await page.locator("#topUser").innerText(), "Tamu Koloni · TAMU");
+  assert.equal(await page.locator("#topUser").innerText(), "Tamu Koloni · Tamu");
   const navText = await page.locator("#sideNav").innerText();
   assert.doesNotMatch(navText, /Pengurus Colony|Developer Control Center/);
   await page.close();
@@ -55,7 +55,7 @@ async function checkBuilding(browser, label, expectedText) {
       await frame.locator("#enterColony").click();
       await page.locator("#workspace:not(.hidden)").waitFor();
       await page.locator("#pageContent").getByText("Colony Kingdom", { exact: false }).first().waitFor();
-      assert.equal(await page.locator("#topUser").innerText(), "Tamu Koloni · TAMU");
+      assert.equal(await page.locator("#topUser").innerText(), "Tamu Koloni · Tamu");
       await page.close();
     }
 
