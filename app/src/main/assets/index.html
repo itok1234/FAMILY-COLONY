@@ -137,8 +137,12 @@ main{padding:30px 0 60px}.hero{display:grid;grid-template-columns:1.15fr .85fr;g
 .room-music-queue{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px;max-height:110px;overflow:auto;}
 .room-music-queue .btn{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 
-/* Bee Kingdom is the native app home; old auth forms remain in source but are not exposed. */
-body.bee-home-shell>header{display:none!important}
+/* Bee Kingdom home with a persistent, compact member-login entry above the full-screen world. */
+body.bee-home-shell>header{display:block!important;position:fixed!important;inset:0 0 auto!important;z-index:60!important;background:transparent!important;border:0!important;pointer-events:none!important}
+body.bee-home-shell>header .topbar-inner{height:58px!important;justify-content:flex-end!important;padding-right:max(12px,env(safe-area-inset-right))!important}
+body.bee-home-shell>header .brand{display:none!important}
+body.bee-home-shell>header .top-actions{pointer-events:auto!important;padding:5px;border:1px solid #e8bd6266;border-radius:14px;background:#091426dd;backdrop-filter:blur(12px);box-shadow:0 8px 24px #0008}
+body.bee-home-shell>header #topUser{display:none!important}
 body.bee-home-shell>main.shell{width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
 body.bee-home-shell>main.shell>.footer{display:none!important}
 .bee-landing{position:fixed!important;inset:0!important;z-index:40!important;width:100vw!important;height:100vh!important;min-height:100vh!important;height:100dvh!important;min-height:100dvh!important;margin:0!important;padding:0!important;background:#061638!important;overflow:hidden!important}
