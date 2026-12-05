@@ -58,7 +58,7 @@ public class MainActivity extends Activity {
             public void onPageFinished(WebView view, String url) {
                 Log.i("FCWebView", "PAGE_FINISHED " + url);
                 if ("file:///android_asset/index.html".equals(url)) {
-                    view.evaluateJavascript("(function(){setTimeout(function(){var f=document.querySelector('iframe.bee-home-frame');var d=null;try{d=f&&f.contentDocument}catch(e){};console.log('FC_WEBVIEW_DIAG '+JSON.stringify({ready:document.readyState,bodyClass:document.body.className,landing:!!document.querySelector('#landing'),frameSrc:f&&f.getAttribute('src'),frameReady:!!d,world:!!(d&&d.querySelector('.world-art')),frameWidth:f&&f.getBoundingClientRect().width,frameHeight:f&&f.getBoundingClientRect().height}));},1500);return 'diagnostic scheduled';})()", null);
+                    view.postDelayed(() -> view.evaluateJavascript("(function(){var f=document.querySelector('iframe.bee-home-frame');var d=null;try{d=f&&f.contentDocument}catch(e){};return 'DIAG body='+document.body.className+' frame='+!!f+' world='+!!(d&&d.querySelector('.world-art'))+' height='+(f?Math.round(f.getBoundingClientRect().height):0)})()", value -> Log.i("FCWebView", "DIAG_RESULT " + value)), 2500);
                 }
             }
 
