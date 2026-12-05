@@ -59,8 +59,7 @@ public class MainActivity extends Activity {
                 Log.i("FCWebView", "PAGE_FINISHED " + url);
                 if ("file:///android_asset/index.html".equals(url)) {
                     Log.i("FCWebView", "EVAL_REQUESTED");
-                    view.evaluateJavascript("1+1", value -> Log.i("FCWebView", "EVAL_RESULT " + value));
-                    view.postDelayed(() -> view.evaluateJavascript("(function(){var f=document.querySelector('iframe.bee-home-frame');var d=null;try{d=f&&f.contentDocument}catch(e){};return 'DIAG body='+document.body.className+' frame='+!!f+' world='+!!(d&&d.querySelector('.world-art'))+' height='+(f?Math.round(f.getBoundingClientRect().height):0)})()", value -> Log.i("FCWebView", "DIAG_RESULT " + value)), 2500);
+                    view.evaluateJavascript("(function(){var f=document.querySelector('iframe.bee-home-frame');var d=null;try{d=f&&f.contentDocument}catch(e){};return 'DIAG body='+document.body.className+' frame='+!!f+' world='+!!(d&&d.querySelector('.world-art'))+' height='+(f?Math.round(f.getBoundingClientRect().height):0)})()", value -> Log.i("FCWebView", "DIAG_RESULT " + value));
                 }
             }
 
