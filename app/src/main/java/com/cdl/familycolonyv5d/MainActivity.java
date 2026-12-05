@@ -7,6 +7,7 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Bundle;
+import android.util.Log;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.PermissionRequest;
@@ -49,6 +50,24 @@ public class MainActivity extends Activity {
 
         webView.setWebViewClient(new WebViewClient() {
             @Override
+            public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
+                Log.i("FCWebView", "PAGE_START " + url);
+            }
+
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                Log.i("FCWebView", "PAGE_FINISHED " + url);
+                if ("file:///android_asset/index.html".equals(url)) {
+                    view.evaluateJavascript("(function(){setTimeout(function(){var f=document.querySelector('iframe.bee-home-frame');var d=null;try{d=f&&f.contentDocument}catch(e){};console.log('FC_WEBVIEW_DIAG '+JSON.stringify({ready:document.readyState,bodyClass:document.body.className,landing:!!document.querySelector('#landing'),frameSrc:f&&f.getAttribute('src'),frameReady:!!d,world:!!(d&&d.querySelector('.world-art')),frameWidth:f&&f.getBoundingClientRect().width,frameHeight:f&&f.getBoundingClientRect().height}));},1500);return 'diagnostic scheduled';})()", null);
+                }
+            }
+
+            @Override
+            public void onReceivedError(WebView view, WebResourceRequest request, android.webkit.WebResourceError error) {
+                Log.e("FCWebView", "LOAD_ERROR main=" + request.isForMainFrame() + " url=" + request.getUrl() + " error=" + error.getDescription());
+            }
+
+            @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 // Keep trusted remote 3D-world frames inside the app; only top-level links leave the WebView.
                 if (!request.isForMainFrame()) return false;
@@ -71,6 +90,12 @@ public class MainActivity extends Activity {
         });
 
         webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onConsoleMessage(android.webkit.ConsoleMessage message) {
+                Log.i("FCWebView", "CONSOLE " + message.message() + " @" + message.lineNumber());
+                return true;
+            }
+
             @Override
             public void onPermissionRequest(PermissionRequest request) {
                 runOnUiThread(() -> {
