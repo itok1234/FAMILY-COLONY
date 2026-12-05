@@ -158,6 +158,7 @@ jobs:
           sudo udevadm trigger --name-match=kvm
           ls -l /dev/kvm
 
+      - name: Install and launch APK on Android 11 emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 30
