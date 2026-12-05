@@ -59,6 +59,33 @@ async function checkBuilding(browser, label, expectedText) {
       await page.close();
     }
 
+    // Every module exposed to a guest must render a real, non-empty screen.
+    // This is a navigation/runtime smoke check, not a claim that cloud sync is complete.
+    {
+      const { page, frame } = await openApp(browser);
+      await frame.locator("#enterColony").click();
+      await page.locator("#workspace:not(.hidden)").waitFor();
+      const guestModules = [
+        ["kingdom", "Colony Kingdom"],
+        ["games", "Mini Games"],
+        ["music", "Music Hall"],
+        ["groupChat", "Group Chat"],
+        ["roomChat", "Room Chat"],
+        ["information", "Member Information"],
+        ["settings", "Pengaturan"],
+        ["notifications", "Notification Center"],
+      ];
+      for (const [route, label] of guestModules) {
+        await page.locator(`#sideNav button[onclick="navigate('${route}')"]`).click();
+        const text = await page.locator("#pageContent").innerText();
+        assert.ok(text.trim().length > 20, `Empty screen for guest module: ${label}`);
+        assert.match(text, new RegExp(label.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\    if (errors.length) throw new Error("Browser runtime errors: " + errors.join(" | "));"), "i"),
+          `Wrong module content after opening ${label}`);
+        assert.equal(await page.locator("#topUser").innerText(), "Tamu Koloni · Tamu");
+      }
+      await page.close();
+    }
+
     if (errors.length) throw new Error("Browser runtime errors: " + errors.join(" | "));
     console.log("PASS: Bee Kingdom initial screen, four building routes, guest access, and hidden Developer PIN gate.");
   } finally {
