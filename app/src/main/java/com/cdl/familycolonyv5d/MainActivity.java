@@ -16,6 +16,7 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
+import android.view.View;
 
 public class MainActivity extends Activity {
     private WebView webView;
@@ -32,6 +33,9 @@ public class MainActivity extends Activity {
 
         webView = new WebView(this);
         webView.setBackgroundColor(android.graphics.Color.rgb(6, 22, 56));
+        // Work around blank iframe compositing observed on older Android System WebView builds.
+        // The landing scene is lightweight SVG/CSS; software compositing is safer than a blank GPU surface.
+        webView.setLayerType(View.LAYER_TYPE_SOFTWARE, null);
         setContentView(webView);
 
         WebSettings settings = webView.getSettings();
