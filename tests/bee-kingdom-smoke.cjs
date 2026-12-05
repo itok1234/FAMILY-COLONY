@@ -80,7 +80,6 @@ async function checkBuilding(browser, label, expectedText) {
         const text = await page.locator("#pageContent").innerText();
         assert.ok(text.trim().length > 20, `Empty screen for guest module: ${label}`);
         assert.ok(text.toLowerCase().includes(label.toLowerCase()), `Wrong module content after opening ${label}`);
-          `Wrong module content after opening ${label}`);
         assert.equal(await page.locator("#topUser").innerText(), "Tamu Koloni · Tamu");
       }
       await page.close();
