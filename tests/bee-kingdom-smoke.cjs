@@ -100,7 +100,7 @@ async function checkBuilding(browser, label, expectedText) {
       }
       // The guest route allow-list is exact; privileged routes must stay blocked even if called directly.
       const visibleRoutes = await page.locator("#sideNav button").evaluateAll(buttons =>
-        buttons.map(button => (button.getAttribute("onclick") || "").match(/navigate\\('([^']+)'\\)/)?.[1]).filter(Boolean)
+        buttons.map(button => (button.getAttribute("onclick") || "").match(/navigate\('([^']+)'\)/)?.[1]).filter(Boolean)
       );
       assert.deepEqual(visibleRoutes, ["world", "kingdom", "games", "music", "groupChat", "roomChat", "information", "settings", "notifications"]);
       const beforeDeniedRoute = await page.locator("#pageContent").innerText();
