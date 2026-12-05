@@ -31,6 +31,7 @@ public class MainActivity extends Activity {
         getWindow().setNavigationBarColor(android.graphics.Color.rgb(7, 16, 30));
 
         webView = new WebView(this);
+        webView.setBackgroundColor(android.graphics.Color.rgb(6, 22, 56));
         setContentView(webView);
 
         WebSettings settings = webView.getSettings();
@@ -59,7 +60,7 @@ public class MainActivity extends Activity {
                 Log.i("FCWebView", "PAGE_FINISHED " + url);
                 if ("file:///android_asset/index.html".equals(url)) {
                     Log.i("FCWebView", "EVAL_REQUESTED");
-                    view.evaluateJavascript("(function(){var f=document.querySelector('iframe.bee-home-frame');var d=null;try{d=f&&f.contentDocument}catch(e){};return 'DIAG body='+document.body.className+' frame='+!!f+' world='+!!(d&&d.querySelector('.world-art'))+' height='+(f?Math.round(f.getBoundingClientRect().height):0)})()", value -> Log.i("FCWebView", "DIAG_RESULT " + value));
+                    view.evaluateJavascript("(function(){var f=document.querySelector('iframe.bee-home-frame'),l=document.querySelector('#landing'),d=null;try{d=f&&f.contentDocument}catch(e){};var fs=f&&getComputedStyle(f),ls=l&&getComputedStyle(l),bs=d&&getComputedStyle(d.body),w=d&&d.querySelector('.world-art'),wr=w&&w.getBoundingClientRect();return 'DIAG body='+document.body.className+' frame='+(!!f)+' world='+(!!w)+' height='+(f?Math.round(f.getBoundingClientRect().height):0)+' frameDisplay='+(fs&&fs.display)+' frameVisibility='+(fs&&fs.visibility)+' frameOpacity='+(fs&&fs.opacity)+' landingDisplay='+(ls&&ls.display)+' landingVisibility='+(ls&&ls.visibility)+' landingOpacity='+(ls&&ls.opacity)+' childBg='+(bs&&bs.backgroundColor)+' worldRect='+(wr?Math.round(wr.width)+'x'+Math.round(wr.height):'none')})()", value -> Log.i("FCWebView", "DIAG_RESULT " + value));
                 }
             }
 
