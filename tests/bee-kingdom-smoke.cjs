@@ -1,0 +1,70 @@
+const assert = require("node:assert/strict");
+const { chromium } = require("playwright");
+
+const BASE = process.env.FC_TEST_BASE || "http://127.0.0.1:4173";
+const INDEX = BASE + "/app/src/main/assets/index.html";
+const errors = [];
+
+async function openApp(browser) {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  page.on("pageerror", error => errors.push(error.message));
+  await page.goto(INDEX, { waitUntil: "domcontentloaded" });
+  const frame = page.frameLocator("iframe.bee-home-frame");
+  await frame.locator(".world-art").waitFor({ state: "visible" });
+  return { page, frame };
+}
+
+async function checkBuilding(browser, label, expectedText) {
+  const { page, frame } = await openApp(browser);
+  await frame.locator(`button[data-open="${label}"]`).click();
+  await page.locator("#workspace:not(.hidden)").waitFor();
+  await page.locator("#pageContent").getByText(expectedText, { exact: false }).first().waitFor();
+  assert.equal(await page.locator("#topUser").innerText(), "Tamu Koloni · TAMU");
+  const navText = await page.locator("#sideNav").innerText();
+  assert.doesNotMatch(navText, /Pengurus Colony|Developer Control Center/);
+  await page.close();
+}
+
+(async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    // Beranda acuan must be the visible initial screen, not a legacy login/dashboard.
+    const { page, frame } = await openApp(browser);
+    assert.match(await frame.locator(".brand").innerText(), /FAMILY COLONY/);
+    assert.equal(await frame.locator(".world-art").count(), 1);
+    assert.equal(await frame.locator(".building-tag").count(), 4);
+    assert.equal(await frame.locator(".bottomnav button").count(), 6);
+    assert.equal(await page.locator("#landing iframe").isVisible(), true);
+    assert.equal(await page.locator("#developerGate").isVisible(), false);
+
+    // Five taps on the bee crest must reveal only the protected Developer PIN gate.
+    for (let i = 0; i < 5; i++) await frame.locator("#beeDevGate").click({ delay: 80 });
+    await page.locator("#developerGate:not(.hidden)").waitFor();
+    assert.equal(await page.locator("#developerPinInput").getAttribute("maxlength"), "6");
+    await page.close();
+
+    // All four illustrated buildings must navigate to their existing functional modules.
+    await checkBuilding(browser, "Community Chat House", "Group Chat");
+    await checkBuilding(browser, "Colony Hall", "Colony Kingdom");
+    await checkBuilding(browser, "Arcade Mini Game", "GUESS WHO?");
+    await checkBuilding(browser, "Music House", "Music Hall");
+
+    // Main entry action must open the kingdom module without member login.
+    {
+      const { page, frame } = await openApp(browser);
+      await frame.locator("#enterColony").click();
+      await page.locator("#workspace:not(.hidden)").waitFor();
+      await page.locator("#pageContent").getByText("Colony Kingdom", { exact: false }).first().waitFor();
+      assert.equal(await page.locator("#topUser").innerText(), "Tamu Koloni · TAMU");
+      await page.close();
+    }
+
+    if (errors.length) throw new Error("Browser runtime errors: " + errors.join(" | "));
+    console.log("PASS: Bee Kingdom initial screen, four building routes, guest access, and hidden Developer PIN gate.");
+  } finally {
+    await browser.close();
+  }
+})().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});
