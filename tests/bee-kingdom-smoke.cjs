@@ -5,6 +5,12 @@ const BASE = process.env.FC_TEST_BASE || "http://127.0.0.1:4173";
 const INDEX = BASE + "/app/src/main/assets/index.html";
 const errors = [];
 
+// Developer is a technical role, not an operational wallet manager.
+const appSource = require("node:fs").readFileSync("app/src/main/assets/index.html", "utf8");
+assert.ok(appSource.includes('const staffWallet=["Kepsuk","Deputi","Admin"].includes(session.role);'));
+assert.equal((appSource.match(/if\(!\["Kepsuk","Deputi","Admin"\]\.includes\(session\?\.role\)\)return toast\("Akses pengurus ditolak\."\);/g) || []).length, 2);
+assert.ok(!appSource.includes('["Kepsuk","Deputi","Admin","Developer"].includes(session?.role)'));
+
 async function openApp(browser) {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   page.on("pageerror", error => errors.push(error.message));
