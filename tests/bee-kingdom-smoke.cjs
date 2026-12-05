@@ -101,6 +101,32 @@ async function checkBuilding(browser, label, expectedText) {
       await page.close();
     }
 
+    // Exercise two real guest interactions, not just opening their pages.
+    {
+      const { page, frame } = await openApp(browser);
+      await frame.locator("#enterColony").click();
+      await page.locator("#workspace:not(.hidden)").waitFor();
+
+      await page.locator("#sideNav button[onclick="navigate('groupChat')"]").click();
+      const message = "FC automated chat interaction check";
+      await page.locator("#chatInput-group-main").fill(message);
+      await page.locator("button[onclick="chatSend('group','main')"]").click();
+      await page.locator("#pageContent").getByText(message, { exact: false }).waitFor();
+      const storedChat = await page.evaluate(() => JSON.parse(localStorage.getItem("fc_bee_kingdom_premium_v1") || "{}"));
+      assert.ok(storedChat.chat?.group?.messages?.some(item => item.text === message), "Group chat message must persist locally");
+
+      await page.locator("#sideNav button[onclick="navigate('games')"]").click();
+      await page.getByRole("button", { name: /Mulai Bermain/i }).click();
+      await page.locator(".game-option").first().waitFor();
+      await page.locator(".game-option").first().click();
+      await page.locator("#gwFeedback").getByRole("button").waitFor();
+      assert.match(await page.locator("#gwFeedback").innerText(), /Tepat|Belum tepat/);
+      await page.getByRole("button", { name: /Keluar dari permainan/i }).click();
+      assert.ok((await page.locator("#pageContent").innerText()).includes("Mini Games"));
+
+      await page.close();
+    }
+
     // Existing device data must survive app entry, navigation, and reload.
     // This uses an isolated browser fixture; it never touches production member data.
     {
