@@ -19,12 +19,27 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
 
+    signingConfigs {
+        release {
+            def keystorePath = System.getenv('FC_KEYSTORE_PATH')
+            if (keystorePath) {
+                storeFile file(keystorePath)
+                storePassword System.getenv('FC_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('FC_KEY_ALIAS')
+                keyPassword System.getenv('FC_KEY_PASSWORD')
+            }
+        }
+    }
+
     buildTypes {
         debug {
             applicationIdSuffix '.onlinetest2'
             versionNameSuffix '-online-test-2'
         }
         release {
+            if (System.getenv('FC_KEYSTORE_PATH')) {
+                signingConfig signingConfigs.release
+            }
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
