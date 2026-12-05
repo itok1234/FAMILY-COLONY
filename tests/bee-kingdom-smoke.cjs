@@ -79,7 +79,7 @@ async function checkBuilding(browser, label, expectedText) {
         await page.locator(`#sideNav button[onclick="navigate('${route}')"]`).click();
         const text = await page.locator("#pageContent").innerText();
         assert.ok(text.trim().length > 20, `Empty screen for guest module: ${label}`);
-        assert.match(text, new RegExp(label.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\    if (errors.length) throw new Error("Browser runtime errors: " + errors.join(" | "));"), "i"),
+        assert.ok(text.toLowerCase().includes(label.toLowerCase()), `Wrong module content after opening ${label}`);
           `Wrong module content after opening ${label}`);
         assert.equal(await page.locator("#topUser").innerText(), "Tamu Koloni · Tamu");
       }
