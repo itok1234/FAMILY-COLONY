@@ -7,6 +7,7 @@ on:
       - "integration/**"
     paths:
       - "app/**"
+      - "tests/**"
       - "build.gradle"
       - "settings.gradle"
       - "gradle.properties"
@@ -27,6 +28,11 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
 
       - name: Install Android SDK
         shell: bash
@@ -49,7 +55,10 @@ jobs:
           test -f app/build.gradle
           test -f app/src/main/AndroidManifest.xml
           test -s app/src/main/assets/index.html
-          echo "Tracked Android source is present; no recovery ZIP or source overwrite is required."
+          test -s app/src/main/assets/bee-kingdom-home.html
+          test -s app/src/main/assets/bee-kingdom-home-reference.html
+          test -s tests/bee-kingdom-smoke.cjs
+          echo "Source, agreed Bee Kingdom reference, active home, and smoke tests are present."
 
       - name: Validate all embedded HTML and JavaScript
         shell: bash
@@ -76,22 +85,57 @@ jobs:
           if checked < 2:
               raise SystemExit("Expected multiple inline JavaScript blocks across the app assets.")
           home = (assets / "bee-kingdom-home.html").read_text(encoding="utf-8")
-          if 'src="world.html"' in home or 'src="world.html"' in home:
-              raise SystemExit("Broken world.html reference remains in Bee Kingdom home.")
-          required = ["index.html", "bee-kingdom-home.html", "bee-kingdom-world-reference.html"]
-          missing = [name for name in required if not (assets / name).is_file()]
-          if missing:
-              raise SystemExit("Missing required app assets: " + ", ".join(missing))
+          reference = (assets / "bee-kingdom-home-reference.html").read_text(encoding="utf-8")
+          if 'src="world.html"' in home:
+              raise SystemExit("Broken world.html reference remains in active Bee Kingdom home.")
+          for marker in ['.world-art', 'Community Chat House', 'Colony Hall', 'Arcade Mini Game', 'Music House', 'beeDevGate']:
+              if marker not in home:
+                  raise SystemExit("Active Bee Kingdom home is missing: " + marker)
+          if 'FAMILY COLONY' not in reference or '.world-art' not in reference:
+              raise SystemExit("Agreed Bee Kingdom reference asset is missing or incomplete.")
+          index = (assets / "index.html").read_text(encoding="utf-8")
+          for marker in ['fc_bee_kingdom_premium_v1', 'developer_pin_login', 'function startGuestSession', 'function canManage']:
+              if marker not in index:
+                  raise SystemExit("Core app integration marker missing: " + marker)
+          if 'localStorage.clear(' in index or 'localStorage.clear()' in index:
+              raise SystemExit("Destructive localStorage reset detected; refusing build.")
           print(f"Validated {checked} inline JavaScript blocks across {len(html_files)} HTML assets.")
-          print("Verified Bee Kingdom entry assets and checked for stale world.html references.")
+          print("Verified reference/home assets, guest entry, Developer PIN path, and data-preservation guard.")
           PY
+
+      - name: Install browser test dependencies
+        run: |
+          npm install --no-save playwright@1.55.0
+          npx playwright install --with-deps chromium
+
+      - name: Run Bee Kingdom browser and navigation smoke tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m http.server 4173 --directory . >/tmp/fc-http.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4173/app/src/main/assets/index.html >/dev/null; then break; fi
+            sleep 1
+          done
+          node tests/bee-kingdom-smoke.cjs
+
       - name: Build Debug APK
         run: gradle --no-daemon assembleDebug --stacktrace
 
       - name: Verify APK
         run: |
-          test -s app/build/outputs/apk/debug/app-debug.apk
-          ls -lh app/build/outputs/apk/debug/app-debug.apk
+          set -euo pipefail
+          APK="app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          APKSIGNER="$(find "$SDK_ROOT/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          AAPT="$(find "$SDK_ROOT/build-tools" -type f -name aapt | sort -V | tail -n 1)"
+          "$APKSIGNER" verify --verbose "$APK"
+          "$AAPT" dump badging "$APK" | grep -E "^package:|^sdkVersion:|^targetSdkVersion:"
+          sha256sum "$APK"
+          stat -c "APK_SIZE_BYTES=%s" "$APK"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
@@ -99,3 +143,35 @@ jobs:
           name: FAMILY-COLONY-INTEGRATION-DEBUG-APK
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+
+      - name: Install and launch APK on Android 11 emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: default
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect
+          script: |
+            set -euo pipefail
+            APK="app/build/outputs/apk/debug/app-debug.apk"
+            SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+            AAPT="$(find "$SDK_ROOT/build-tools" -type f -name aapt | sort -V | tail -n 1)"
+            PACKAGE="$("$AAPT" dump badging "$APK" | sed -n "s/^package: name='\\([^']*\\)'.*/\\1/p")"
+            test -n "$PACKAGE"
+            adb install -r "$APK"
+            adb shell monkey -p "$PACKAGE" 1
+            sleep 12
+            adb shell pidof "$PACKAGE"
+            adb shell dumpsys activity activities | grep -F "$PACKAGE"
+            mkdir -p artifacts
+            adb exec-out screencap -p > artifacts/family-colony-android11-emulator.png
+
+      - name: Upload Android emulator smoke evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: FAMILY-COLONY-ANDROID11-EMULATOR-EVIDENCE
+          path: artifacts/family-colony-android11-emulator.png
+          if-no-files-found: ignore
