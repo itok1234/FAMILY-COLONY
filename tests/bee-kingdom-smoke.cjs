@@ -11,8 +11,13 @@ assert.ok(appSource.includes('const staffWallet=["Kepsuk","Deputi","Admin"].incl
 assert.equal((appSource.match(/if\(!\["Kepsuk","Deputi","Admin"\]\.includes\(session\?\.role\)\)return toast\("Akses pengurus ditolak\."\);/g) || []).length, 2);
 assert.ok(!appSource.includes('["Kepsuk","Deputi","Admin","Developer"].includes(session?.role)'));
 
-async function openApp(browser) {
+async function openApp(browser, seedStore = null) {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  if (seedStore) {
+    await page.addInitScript(({ key, value }) => localStorage.setItem(key, JSON.stringify(value)), {
+      key: "fc_bee_kingdom_premium_v1", value: seedStore
+    });
+  }
   page.on("pageerror", error => errors.push(error.message));
   await page.goto(INDEX, { waitUntil: "domcontentloaded" });
   const frame = page.frameLocator("iframe.bee-home-frame");
@@ -88,6 +93,36 @@ async function checkBuilding(browser, label, expectedText) {
         assert.ok(text.toLowerCase().includes(label.toLowerCase()), `Wrong module content after opening ${label}`);
         assert.equal(await page.locator("#topUser").innerText(), "Tamu Koloni · Tamu");
       }
+      await page.close();
+    }
+
+    // Existing device data must survive app entry, navigation, and reload.
+    // This uses an isolated browser fixture; it never touches production member data.
+    {
+      const preservedMember = {
+        name: "Existing Member Fixture", role: "Member", status: "approved",
+        coins: 321, honey: 45, username: "existing.fixture"
+      };
+      const { page, frame } = await openApp(browser, {
+        members: [preservedMember],
+        dataPreservationSentinel: "keep-existing-records"
+      });
+      await frame.locator("#enterColony").click();
+      await page.locator("#workspace:not(.hidden)").waitFor();
+      await page.locator("#sideNav button[onclick="navigate('profile')"]").click();
+      const afterNavigation = await page.evaluate(() =>
+        JSON.parse(localStorage.getItem("fc_bee_kingdom_premium_v1") || "{}")
+      );
+      assert.equal(afterNavigation.dataPreservationSentinel, "keep-existing-records");
+      assert.deepEqual(afterNavigation.members, [preservedMember]);
+
+      await page.reload({ waitUntil: "domcontentloaded" });
+      await page.frameLocator("iframe.bee-home-frame").locator(".world-art").waitFor({ state: "visible" });
+      const afterReload = await page.evaluate(() =>
+        JSON.parse(localStorage.getItem("fc_bee_kingdom_premium_v1") || "{}")
+      );
+      assert.equal(afterReload.dataPreservationSentinel, "keep-existing-records");
+      assert.deepEqual(afterReload.members, [preservedMember]);
       await page.close();
     }
 
