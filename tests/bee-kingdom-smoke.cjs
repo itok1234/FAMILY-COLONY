@@ -109,7 +109,7 @@ async function checkBuilding(browser, label, expectedText) {
       });
       await frame.locator("#enterColony").click();
       await page.locator("#workspace:not(.hidden)").waitFor();
-      await page.locator("#sideNav button[onclick="navigate('profile')"]").click();
+      await page.locator("#sideNav .navbtn").filter({ hasText: "Member Profile" }).click();
       const afterNavigation = await page.evaluate(() =>
         JSON.parse(localStorage.getItem("fc_bee_kingdom_premium_v1") || "{}")
       );
