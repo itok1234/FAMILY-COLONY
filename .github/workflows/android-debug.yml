@@ -161,56 +161,7 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -no-snapshot -no-audio -no-boot-anim -camera-back none -gpu swiftshader_indirect
           script: |
-            set -eu
-            APK="${{ runner.temp }}/family-colony-debug.apk"
-            echo "EMULATOR_APK_PATH=$APK"
-            ls -l "$APK"
-            PACKAGE="com.cdl.familycolonyv5d.onlinetest2"
-            test -s "$APK"
-            adb install -r "$APK"
-            adb shell monkey -p "$PACKAGE" 1
-            sleep 12
-            adb shell pidof "$PACKAGE"
-            adb shell dumpsys activity activities | grep -F "$PACKAGE"
-            mkdir -p "$GITHUB_WORKSPACE/artifacts"
-            adb logcat -d -s FCWebView:V *:S > "$GITHUB_WORKSPACE/artifacts/fc-webview.log"
-            cat "$GITHUB_WORKSPACE/artifacts/fc-webview.log"
-            grep -q "DIAG_RESULT" "$GITHUB_WORKSPACE/artifacts/fc-webview.log"
-            grep -q "world=true" "$GITHUB_WORKSPACE/artifacts/fc-webview.log"
-            grep -Eq "height=[5-9][0-9][0-9]" "$GITHUB_WORKSPACE/artifacts/fc-webview.log"
-            grep -q "frameVisibility=visible" "$GITHUB_WORKSPACE/artifacts/fc-webview.log"
-            grep -q "landingVisibility=visible" "$GITHUB_WORKSPACE/artifacts/fc-webview.log"
-            adb logcat -d > "$GITHUB_WORKSPACE/artifacts/android-full.log"
-            python3 -m pip install --quiet pillow
-            export SCREENSHOT="$GITHUB_WORKSPACE/artifacts/family-colony-android11-emulator.png"
-            for attempt in 1 2 3 4 5; do
-              adb exec-out screencap -p > "$SCREENSHOT"
-              if python3 - <<'PY'
-            from PIL import Image
-            import os
-            im=Image.open(os.environ["SCREENSHOT"]).convert("RGB")
-            pixels=im.resize((270,480)).getdata()
-            colorful=sum(1 for r,g,b in pixels if max(r,g,b)-min(r,g,b)>35 and max(r,g,b)>70)
-            print(f"SCREENSHOT_CHECK size={im.size} colorful_pixels={colorful}")
-            raise SystemExit(0 if colorful>5000 else 1)
-            PY
-              then
-                echo "ANDROID_VISUAL_RENDER_PASS"
-                break
-              fi
-              echo "Android screenshot still blank; retry $attempt"
-              adb shell input tap 540 900
-              sleep 2
-            done
-            python3 - <<'PY'
-            from PIL import Image
-            import os
-            im=Image.open(os.environ["SCREENSHOT"]).convert("RGB")
-            pixels=im.resize((270,480)).getdata()
-            colorful=sum(1 for r,g,b in pixels if max(r,g,b)-min(r,g,b)>35 and max(r,g,b)>70)
-            if colorful<=5000:
-                raise SystemExit("ANDROID_VISUAL_RENDER_FAIL: screenshot is blank/dark; refusing green build")
-            PY
+            bash "$GITHUB_WORKSPACE/.github/scripts/android-emulator-smoke.sh"
       - name: Upload Android emulator smoke evidence
         if: always()
         uses: actions/upload-artifact@v4
