@@ -132,7 +132,7 @@ jobs:
       - name: Verify APK
         run: |
           set -euo pipefail
-          APK="app/build/outputs/apk/debug/app-debug.apk"
+          APK="$GITHUB_WORKSPACE/app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK"
           SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
           APKSIGNER="$(find "$SDK_ROOT/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
@@ -177,13 +177,13 @@ jobs:
             sleep 12
             adb shell pidof "$PACKAGE"
             adb shell dumpsys activity activities | grep -F "$PACKAGE"
-            mkdir -p artifacts
-            adb exec-out screencap -p > artifacts/family-colony-android11-emulator.png
+            mkdir -p "$GITHUB_WORKSPACE/artifacts"
+            adb exec-out screencap -p > "$GITHUB_WORKSPACE/artifacts/family-colony-android11-emulator.png"
 
       - name: Upload Android emulator smoke evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: FAMILY-COLONY-ANDROID11-EMULATOR-EVIDENCE
-          path: artifacts/family-colony-android11-emulator.png
+          path: ${{ github.workspace }}/artifacts/family-colony-android11-emulator.png
           if-no-files-found: ignore
