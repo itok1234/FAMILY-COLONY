@@ -25,7 +25,7 @@ python3 - "$SCREENSHOT" <<'PY'
 import pathlib, struct, sys
 p = pathlib.Path(sys.argv[1])
 data = p.read_bytes()
-if len(data) < 24 or data[:8] != b"\\x89PNG\\r\\n\\x1a\\n":
+if len(data) < 24 or data[:8] != b"\x89PNG\r\n\x1a\n":
     raise SystemExit("SCREENSHOT_INVALID: emulator did not return a PNG framebuffer")
 width, height = struct.unpack(">II", data[16:24])
 if width < 320 or height < 320:
