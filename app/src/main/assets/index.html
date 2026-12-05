@@ -949,7 +949,7 @@ function economyPage(){
  const xp=m?m.xp||0:0,level=m?levelFromXP(xp):1,progress=xp%100;
  const ledger=db.economy.transactions.filter(t=>t.member===session.name||t.fromMember===session.name||t.toMember===session.name).slice(0,25);
  const eligible=db.members.filter(x=>x.status==="approved"&&x.name!==session.name&&String(x.role||"").toLowerCase()!=="developer");
- const staffWallet=["Kepsuk","Deputi","Admin","Developer"].includes(session.role);
+ const staffWallet=["Kepsuk","Deputi","Admin"].includes(session.role);
  const totalCoins=db.members.reduce((a,x)=>a+(Number(x.coins)||0),0),totalHoney=db.members.reduce((a,x)=>a+(Number(x.honey)||0),0);
  return pageHead("TAHAP 17 • ROYAL WALLET","Royal Wallet & Economy","Dua mata uang koloni, transfer, ledger transaksi, dan pengelolaan saldo.")+
  `<div class="stats">
@@ -1024,7 +1024,7 @@ function transferWallet(){
  log("Transfer "+amount+" "+currency+" kepada "+target.name,session.name);renderPage();toast("Transfer berhasil dicatat pada ledger.");
 }
 function treasuryAdjust(){
- if(!["Kepsuk","Deputi","Admin","Developer"].includes(session?.role))return toast("Akses pengurus ditolak.");
+ if(!["Kepsuk","Deputi","Admin"].includes(session?.role))return toast("Akses pengurus ditolak.");
  const member=$("treasuryMember")?.value,currency=$("treasuryCurrency")?.value,direction=$("treasuryDirection")?.value,amount=Number($("treasuryAmount")?.value),reason=$("treasuryReason")?.value.trim();
  if(!member||!reason)return toast("Pilih anggota dan isi alasan transaksi.");
  if(!Number.isSafeInteger(amount)||amount<1)return toast("Jumlah harus bilangan bulat minimal 1.");
@@ -1034,7 +1034,7 @@ function treasuryAdjust(){
  log("Treasury "+(delta>0?"menambah":"mengurangi")+" "+currency+" "+member,session.name);renderPage();toast("Penyesuaian saldo dan ledger berhasil disimpan.");
 }
 function setWalletTransfers(enabled){
- if(!["Kepsuk","Deputi","Admin","Developer"].includes(session?.role))return toast("Akses pengurus ditolak.");
+ if(!["Kepsuk","Deputi","Admin"].includes(session?.role))return toast("Akses pengurus ditolak.");
  db.economy.settings.transfersEnabled=!!enabled;saveDB();log("Pengaturan transfer "+(enabled?"diaktifkan":"dinonaktifkan"),session.name);renderPage();toast("Pengaturan transfer diperbarui.");
 }
 function claimDailyReward(){
