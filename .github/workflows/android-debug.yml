@@ -155,11 +155,11 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -no-snapshot -no-audio -no-boot-anim -camera-back none -gpu swiftshader_indirect
           script: |
-            set -eu; APK="$GITHUB_WORKSPACE/app/build/outputs/apk/debug/app-debug.apk"; PACKAGE="com.cdl.familycolonyv5d.onlinetest2"; echo "WORKSPACE=$GITHUB_WORKSPACE APK=$APK"; test -s "$APK"; adb install -r "$APK"; adb shell monkey -p "$PACKAGE" 1; sleep 12; adb shell pidof "$PACKAGE"; adb shell dumpsys activity activities | grep -F "$PACKAGE"; mkdir -p "$GITHUB_WORKSPACE/artifacts"; adb exec-out screencap -p > "$GITHUB_WORKSPACE/artifacts/family-colony-android11-emulator.png"
+            set -eu; APK="$GITHUB_WORKSPACE/app/build/outputs/apk/debug/app-debug.apk"; PACKAGE="com.cdl.familycolonyv5d.onlinetest2"; echo "WORKSPACE=$GITHUB_WORKSPACE APK=$APK"; test -s "$APK"; adb install -r "$APK"; adb shell monkey -p "$PACKAGE" 1; sleep 12; adb shell pidof "$PACKAGE"; adb shell dumpsys activity activities | grep -F "$PACKAGE"; mkdir -p "$GITHUB_WORKSPACE/artifacts"; adb exec-out screencap -p > "$GITHUB_WORKSPACE/artifacts/family-colony-android11-emulator.png"; adb logcat -d -s FCWebView:I FCWebView:E > "$GITHUB_WORKSPACE/artifacts/fc-webview.log"; cat "$GITHUB_WORKSPACE/artifacts/fc-webview.log"; grep -q "FC_WEBVIEW_DIAG" "$GITHUB_WORKSPACE/artifacts/fc-webview.log"; grep -q '"world":true' "$GITHUB_WORKSPACE/artifacts/fc-webview.log"
       - name: Upload Android emulator smoke evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: FAMILY-COLONY-ANDROID11-EMULATOR-EVIDENCE
-          path: ${{ github.workspace }}/artifacts/family-colony-android11-emulator.png
+          path: ${{ github.workspace }}/artifacts/
           if-no-files-found: ignore
