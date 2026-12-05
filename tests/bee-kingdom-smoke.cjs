@@ -102,7 +102,7 @@ async function checkBuilding(browser, label, expectedText) {
       const visibleRoutes = await page.locator("#sideNav button").evaluateAll(buttons =>
         buttons.map(button => (button.getAttribute("onclick") || "").match(/navigate\('([^']+)'\)/)?.[1]).filter(Boolean)
       );
-      assert.deepEqual(visibleRoutes, ["world", "kingdom", "games", "music", "groupChat", "roomChat", "information", "settings", "notifications"]);
+      assert.deepEqual(visibleRoutes, ["world", "profile", "kingdom", "store", "games", "music", "groupChat", "roomChat", "specialMission", "information", "settings", "notifications"]);
       const beforeDeniedRoute = await page.locator("#pageContent").innerText();
       await page.evaluate(() => navigate("management"));
       assert.equal(await page.locator("#pageContent").innerText(), beforeDeniedRoute, "Guest must not enter management by calling navigate directly");
