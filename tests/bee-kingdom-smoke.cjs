@@ -57,7 +57,7 @@ async function checkBuilding(browser, label, expectedText) {
     assert.equal(await page.locator("#memberName").isVisible(), true);
     assert.equal(await page.locator("#memberPassword").isVisible(), true);
     await page.locator("#memberLoginGate button").filter({ hasText: "KEMBALI KE BERANDA / TAMU" }).click();
-    await page.locator("#memberLoginGate.hidden").waitFor();
+    await page.locator("#memberLoginGate.hidden").waitFor({ state: "visible" });
 
     // Five taps on the bee crest must reveal only the protected Developer PIN gate.
     for (let i = 0; i < 5; i++) await frame.locator("#beeDevGate").click({ delay: 80 });
