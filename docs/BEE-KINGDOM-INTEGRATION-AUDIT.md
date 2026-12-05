@@ -18,6 +18,8 @@ Scope: integration branch only. This document records code-level findings; it do
 - The Android WebView loads the app from local HTML assets.
 - In `index.html`, the only network calls found are to `fc-member-auth` for authentication, activation, Developer controls, and app status/management actions, plus Supabase logout.
 - No client calls were found for wallet reads/writes, chat messages, room chat, game progress, profile/avatar, notifications, mission claims, achievements, or music playlists.
+- The Developer Cloud Integration screen is a separate Firebase diagnostic: it stores a Firebase web config locally and can run an anonymous Auth/Firestore canary read-write-cleanup test. That diagnostic does not connect the app's feature modules or migrate member records.
+- Authentication and the existing wallet schema use Supabase, while the planned feature-data model in the diagnostic page is Firestore. This split backend has not yet been reconciled into one approved source of truth.
 - Group Chat explicitly labels its messages, gifts, and transactions as local-only.
 - Profile/avatar, settings, game state, and the main application database are saved through browser localStorage. This is device-local storage, not cross-device cloud sync.
 - The wallet SQL foundation exists, but the app does not yet call its wallet tables or RPC. Do not treat that schema alone as a functioning in-app online wallet.
