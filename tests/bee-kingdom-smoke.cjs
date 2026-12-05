@@ -18,7 +18,7 @@ async function checkBuilding(browser, label, expectedText) {
   const { page, frame } = await openApp(browser);
   await frame.locator(`button[data-open="${label}"]`).click();
   await page.locator("#workspace:not(.hidden)").waitFor();
-  await page.locator("#pageContent").getByText(expectedText, { exact: false }).first().waitFor();
+  await page.locator("#pageContent").getByText(new RegExp(expectedText, "i")).first().waitFor();
   assert.equal(await page.locator("#topUser").innerText(), "Tamu Koloni · TAMU");
   const navText = await page.locator("#sideNav").innerText();
   assert.doesNotMatch(navText, /Pengurus Colony|Developer Control Center/);
