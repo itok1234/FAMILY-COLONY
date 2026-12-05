@@ -137,6 +137,12 @@ jobs:
           name: FAMILY-COLONY-INTEGRATION-DEBUG-APK
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+      - name: Stage APK for emulator runner
+        run: |
+          set -euo pipefail
+          test -s app/build/outputs/apk/debug/app-debug.apk
+          cp app/build/outputs/apk/debug/app-debug.apk "${{ runner.temp }}/family-colony-debug.apk"
+          test -s "${{ runner.temp }}/family-colony-debug.apk"
       - name: Enable KVM for Android emulator
         shell: bash
         run: |
@@ -156,7 +162,9 @@ jobs:
           emulator-options: -no-window -no-snapshot -no-audio -no-boot-anim -camera-back none -gpu swiftshader_indirect
           script: |
             set -eu
-            APK="$GITHUB_WORKSPACE/app/build/outputs/apk/debug/app-debug.apk"
+            APK="${{ runner.temp }}/family-colony-debug.apk"
+            echo "EMULATOR_APK_PATH=$APK"
+            ls -l "$APK"
             PACKAGE="com.cdl.familycolonyv5d.onlinetest2"
             test -s "$APK"
             adb install -r "$APK"
