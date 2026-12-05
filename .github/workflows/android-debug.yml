@@ -189,33 +189,3 @@ jobs:
           name: FAMILY-COLONY-ANDROID11-EMULATOR-EVIDENCE
           path: artifacts/family-colony-android11-emulator.png
           if-no-files-found: ignore
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 30
-          target: default
-          arch: x86_64
-          profile: pixel_2
-          disable-animations: true
-          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect
-          script: |
-            set -euo pipefail
-            APK="app/build/outputs/apk/debug/app-debug.apk"
-            SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
-            AAPT="$(find "$SDK_ROOT/build-tools" -type f -name aapt | sort -V | tail -n 1)"
-            PACKAGE="$("$AAPT" dump badging "$APK" | sed -n "s/^package: name='\\([^']*\\)'.*/\\1/p")"
-            test -n "$PACKAGE"
-            adb install -r "$APK"
-            adb shell monkey -p "$PACKAGE" 1
-            sleep 12
-            adb shell pidof "$PACKAGE"
-            adb shell dumpsys activity activities | grep -F "$PACKAGE"
-            mkdir -p artifacts
-            adb exec-out screencap -p > artifacts/family-colony-android11-emulator.png
-
-      - name: Upload Android emulator smoke evidence
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: FAMILY-COLONY-ANDROID11-EMULATOR-EVIDENCE
-          path: artifacts/family-colony-android11-emulator.png
-          if-no-files-found: ignore
