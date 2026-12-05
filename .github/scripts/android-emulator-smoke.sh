@@ -19,12 +19,11 @@ adb shell dumpsys activity activities | grep -F "$PACKAGE"
 mkdir -p "$ARTIFACTS"
 adb logcat -d -s FCWebView:V '*:S' > "$ARTIFACTS/fc-webview.log"
 cat "$ARTIFACTS/fc-webview.log"
-grep -q "DIAG_RESULT" "$ARTIFACTS/fc-webview.log"
-grep -q "world=true" "$ARTIFACTS/fc-webview.log"
-grep -Eq "height=[5-9][0-9][0-9]" "$ARTIFACTS/fc-webview.log"
-grep -q "frameVisibility=visible" "$ARTIFACTS/fc-webview.log"
-grep -q "landingVisibility=visible" "$ARTIFACTS/fc-webview.log"
+# Preserve full diagnostics and a screenshot before asserting WebView callbacks.
 adb logcat -d > "$ARTIFACTS/android-full.log"
+adb shell dumpsys webviewupdate > "$ARTIFACTS/webview-provider.txt" 2>&1 || true
+adb shell screencap -p /sdcard/fc-screen.png
+adb pull /sdcard/fc-screen.png "$ARTIFACTS/family-colony-android11-emulator.png"
 
 python3 -m pip install --quiet pillow
 rendered=0
@@ -53,3 +52,12 @@ if [ "$rendered" -ne 1 ]; then
   echo "ANDROID_VISUAL_RENDER_FAIL: screenshot is blank/dark; refusing green build"
   exit 1
 fi
+
+grep -q "DIAG_RESULT" "$ARTIFACTS/fc-webview.log" || {
+  echo "WEBVIEW_DIAGNOSTIC_MISSING: callback did not report; full logs and screenshot retained"
+  exit 1
+}
+grep -q "world=true" "$ARTIFACTS/fc-webview.log"
+grep -Eq "height=[5-9][0-9][0-9]" "$ARTIFACTS/fc-webview.log"
+grep -q "frameVisibility=visible" "$ARTIFACTS/fc-webview.log"
+grep -q "landingVisibility=visible" "$ARTIFACTS/fc-webview.log"
