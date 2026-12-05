@@ -194,7 +194,7 @@ body.bee-home-shell>main.shell>.footer{display:none!important}
 const STORE="fc_bee_kingdom_premium_v1";
 const $=id=>document.getElementById(id);
 const modules=[
- ["world","✧","Beranda 3D","Beranda utama — jelajahi kerajaan Bee Kingdom."],
+ ["world","✧","Beranda Bee Kingdom","Beranda utama 2.5D — jelajahi kerajaan Bee Kingdom."],
  ["overview","⌂","Ringkasan","Ringkasan aktivitas koloni."],
  ["profile","♙","Member Profile","Identitas dan ringkasan profil."],
  ["kingdom","♛","Colony Kingdom","Ruang informasi kerajaan koloni."],
@@ -1366,7 +1366,7 @@ $("developerGate").addEventListener("click",e=>{if(e.target.id==="developerGate"
 if(!Array.isArray(db.members))db.members=[];if(!Array.isArray(db.requests))db.requests=[];if(!Array.isArray(db.announcements))db.announcements=[];if(!Array.isArray(db.activity))db.activity=[];ensureEconomyData();ensureMissionData();ensureHoneyChallengeData();ensureGuessWhoData();saveDB();try{const saved=JSON.parse(sessionStorage.getItem("fc_session")||"null");if(saved&&saved.accessToken&&saved.expiresAt>Date.now()+30000){session=saved;enterApp()}}catch(e){}
 
 const FC_SETTINGS_KEY="fc_app_settings_v1";
-const FC_DEFAULT_SETTINGS={autoPlayOnSelect:false,musicVolume:0.65,reducedMotion:false,world3DEnabled:true};
+const FC_DEFAULT_SETTINGS={autoPlayOnSelect:false,musicVolume:0.65,reducedMotion:false,world3DEnabled:false};
 function getAppSettings(){
  try{return Object.assign({},FC_DEFAULT_SETTINGS,JSON.parse(localStorage.getItem(FC_SETTINGS_KEY)||"{}"))}
  catch(e){return {...FC_DEFAULT_SETTINGS}}
@@ -1389,7 +1389,7 @@ function setWorld3DEnabled(enabled){
 function settingsPage(){
  const s=getAppSettings();
  return pageHead("APP PREFERENCES","Pengaturan Aplikasi","Atur pengalaman FAMILY COLONY di perangkat ini.")+
- '<section class="panel section"><h2>🌍 Bee Kingdom 3D</h2><p class="tiny">Tampilkan atau sembunyikan menu dunia 3D di navigasi anggota.</p><label><input type="checkbox" '+(s.world3DEnabled?'checked':'')+' onchange="setWorld3DEnabled(this.checked)"> Aktifkan Bee Kingdom 3D</label></section>'+
+ '
  '<section class="panel section"><h2>🔊 Suara & Musik</h2><label><input type="checkbox" '+(s.autoPlayOnSelect?'checked':'')+' onchange="saveAppSettings({autoPlayOnSelect:this.checked});toast(\'Preferensi putar otomatis disimpan.\')"> Putar MP3 otomatis setelah memilih file</label><div class="field"><label for="fcMusicVolume">Volume musik: <strong id="fcMusicVolumeValue">'+Math.round(s.musicVolume*100)+'%</strong></label><input class="range" id="fcMusicVolume" type="range" min="0" max="1" step=".05" value="'+s.musicVolume+'" oninput="saveAppSettings({musicVolume:Number(this.value)});document.getElementById(\'fcMusicVolumeValue\').textContent=Math.round(Number(this.value)*100)+\'%\'"></div><div class="toolbar"><button class="btn small" onclick="audio.pause();toast(\'Musik dihentikan.\')">HENTIKAN MUSIK</button><button class="btn small" onclick="navigate(\'music\')">BUKA MUSIC HALL</button></div></section>'+
  '<section class="panel section"><h2>✨ Tampilan</h2><label><input type="checkbox" '+(s.reducedMotion?'checked':'')+' onchange="saveAppSettings({reducedMotion:this.checked});toast(\'Preferensi animasi disimpan.\')"> Kurangi animasi dan efek gerak</label></section>'+
  '<section class="panel section"><h2>📱 Tentang Aplikasi</h2><div class="track"><span>Nama aplikasi</span><b>FAMILY COLONY — BEE KINGDOM</b></div><div class="track"><span>Studio</span><b>CDL PROJECT STUDIO</b></div><div class="track"><span>Preferensi</span><b>Tersimpan di perangkat ini</b></div></section>';
