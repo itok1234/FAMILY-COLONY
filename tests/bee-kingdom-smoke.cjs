@@ -10,6 +10,8 @@ const appSource = require("node:fs").readFileSync("app/src/main/assets/index.htm
 assert.ok(appSource.includes('const staffWallet=["Kepsuk","Deputi","Admin"].includes(session.role);'));
 assert.equal((appSource.match(/if\(!\["Kepsuk","Deputi","Admin"\]\.includes\(session\?\.role\)\)return toast\("Akses pengurus ditolak\."\);/g) || []).length, 2);
 assert.ok(!appSource.includes('["Kepsuk","Deputi","Admin","Developer"].includes(session?.role)'));
+assert.ok(appSource.includes('["world","✧","Beranda Bee Kingdom","Beranda utama 2.5D — jelajahi kerajaan Bee Kingdom."]'));
+assert.ok(appSource.includes("world3DEnabled:false"));
 
 async function openApp(browser, seedStore = null) {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
@@ -43,6 +45,7 @@ async function checkBuilding(browser, label, expectedText) {
     const { page, frame } = await openApp(browser);
     assert.match(await frame.locator(".brand").innerText(), /FAMILY COLONY/);
     assert.equal(await frame.locator(".world-art").count(), 1);
+    assert.equal(await frame.locator(".world").evaluate(el => getComputedStyle(el, "::after").content), '"'+"\""'"');
     assert.equal(await frame.locator(".building-tag").count(), 4);
     assert.equal(await frame.locator(".bottomnav button").count(), 6);
     assert.equal(await page.locator("#landing iframe").isVisible(), true);
@@ -91,6 +94,7 @@ async function checkBuilding(browser, label, expectedText) {
         const text = await page.locator("#pageContent").innerText();
         assert.ok(text.trim().length > 20, `Empty screen for guest module: ${label}`);
         assert.ok(text.toLowerCase().includes(label.toLowerCase()), `Wrong module content after opening ${label}`);
+        if (route === "settings") assert.doesNotMatch(text, /Bee Kingdom 3D|Aktifkan Bee Kingdom 3D/);
         assert.equal(await page.locator("#topUser").innerText(), "Tamu Koloni · Tamu");
       }
       await page.close();
