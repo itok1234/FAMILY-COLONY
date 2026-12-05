@@ -98,6 +98,18 @@ async function checkBuilding(browser, label, expectedText) {
         if (route === "settings") assert.doesNotMatch(text, /Bee Kingdom 3D|Aktifkan Bee Kingdom 3D/);
         assert.equal(await page.locator("#topUser").innerText(), "Tamu Koloni · Tamu");
       }
+      // The guest route allow-list is exact; privileged routes must stay blocked even if called directly.
+      const visibleRoutes = await page.locator("#sideNav button").evaluateAll(buttons =>
+        buttons.map(button => (button.getAttribute("onclick") || "").match(/navigate\\('([^']+)'\\)/)?.[1]).filter(Boolean)
+      );
+      assert.deepEqual(visibleRoutes, ["world", "kingdom", "games", "music", "groupChat", "roomChat", "information", "settings", "notifications"]);
+      const beforeDeniedRoute = await page.locator("#pageContent").innerText();
+      await page.evaluate(() => navigate("management"));
+      assert.equal(await page.locator("#pageContent").innerText(), beforeDeniedRoute, "Guest must not enter management by calling navigate directly");
+      await page.evaluate(() => navigate("developer"));
+      assert.equal(await page.locator("#pageContent").innerText(), beforeDeniedRoute, "Guest must not enter Developer tools by calling navigate directly");
+      assert.ok(appSource.includes('fetch(window.FC_SUPABASE_URL+"/functions/v1/fc-member-auth"'), "Member/Developer authentication must use the server Edge Function");
+      assert.ok(appSource.includes('JSON.stringify({action:"developer_pin_login",pin})'), "Developer PIN must be verified server-side");
       await page.close();
     }
 
