@@ -51,6 +51,13 @@ async function checkBuilding(browser, label, expectedText) {
     assert.equal(await frame.locator(".bottomnav button").count(), 6);
     assert.equal(await page.locator("#landing iframe").isVisible(), true);
     assert.equal(await page.locator("#developerGate").isVisible(), false);
+    assert.equal(await page.locator("#memberLoginOpen").isVisible(), true, "Member login entry must be available on the landing screen");
+    await page.locator("#memberLoginOpen").click();
+    await page.locator("#memberLoginGate:not(.hidden)").waitFor();
+    assert.equal(await page.locator("#memberName").isVisible(), true);
+    assert.equal(await page.locator("#memberPassword").isVisible(), true);
+    await page.locator("#memberLoginGate button").filter({ hasText: "KEMBALI KE BERANDA / TAMU" }).click();
+    await page.locator("#memberLoginGate.hidden").waitFor();
 
     // Five taps on the bee crest must reveal only the protected Developer PIN gate.
     for (let i = 0; i < 5; i++) await frame.locator("#beeDevGate").click({ delay: 80 });
