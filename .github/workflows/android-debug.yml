@@ -93,7 +93,7 @@ jobs:
                   raise SystemExit("Active Bee Kingdom home is missing: " + marker)
           if 'FAMILY COLONY' not in reference or '.world-art' not in reference:
               raise SystemExit("Agreed Bee Kingdom reference asset is missing or incomplete.")
-          svg_pattern = re.compile(r'<svg class="world-art"[\\s\\S]*?</svg>')
+          svg_pattern = re.compile(r'<svg class="world-art"[\s\S]*?</svg>')
           active_svg = svg_pattern.search(home)
           reference_svg = svg_pattern.search(reference)
           if not active_svg or not reference_svg or active_svg.group(0) != reference_svg.group(0):
