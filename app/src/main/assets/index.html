@@ -155,7 +155,7 @@ body.bee-home-shell>main.shell>.footer{display:none!important}
 <body class="bee-home-shell">
 <header class="topbar"><div class="shell topbar-inner">
   <div class="brand"><button type="button" class="bee-mark" id="secretGate" aria-label="Logo lebah FAMILY COLONY — ketuk 5 kali untuk akses Developer" title="Ketuk logo lebah 5 kali untuk akses Developer">🐝</button><div><strong>FAMILY COLONY</strong><small>BEE KINGDOM • DIGITAL REALM</small></div></div>
-  <div class="top-actions"><span id="topUser" class="tiny"></span><button id="homeBtn" class="btn ghost small hidden" onclick="goHome()">Beranda</button><button id="logoutBtn" class="btn small hidden" onclick="logout()">Keluar</button></div>
+  <div class="top-actions"><span id="topUser" class="tiny"></span><button id="memberLoginOpen" class="btn primary small" type="button" onclick="openMemberLogin()">Login Anggota</button><button id="homeBtn" class="btn ghost small hidden" onclick="goHome()">Beranda</button><button id="logoutBtn" class="btn small hidden" onclick="logout()">Keluar</button></div>
 </div></header>
 <main class="shell">
 <section id="landing" class="bee-landing">
@@ -169,6 +169,17 @@ body.bee-home-shell>main.shell>.footer{display:none!important}
 </section>
 <div class="footer">FAMILY COLONY — BEE KINGDOM · DIGITAL COLONY EXPERIENCE<br>Beranda utama • Akses umum tanpa login anggota • Developer access tersembunyi</div>
 </main>
+<div id="memberLoginGate" class="dev-gate hidden" role="dialog" aria-modal="true" aria-labelledby="memberLoginTitle">
+  <div class="dev-gate-card login-panel">
+    <div class="eyebrow">MEMBER ACCESS</div><h2 id="memberLoginTitle">Login Anggota</h2>
+    <p class="tiny">Masuk menggunakan username dan password akun Family Colony yang sudah terdaftar.</p>
+    <div class="field"><label for="memberName">Username Family Colony</label><input id="memberName" type="text" autocomplete="username" autocapitalize="none" placeholder="Masukkan username"></div>
+    <div class="field"><label for="memberPassword">Password</label><input id="memberPassword" type="password" autocomplete="current-password" placeholder="Masukkan password"></div>
+    <div id="memberFeedback" class="notice hidden" role="status"></div>
+    <button class="btn primary" style="width:100%" type="button" onclick="requestAccess()">MASUK KE FAMILY COLONY</button>
+    <button class="btn ghost" style="width:100%;margin-top:10px" type="button" onclick="closeMemberLogin()">KEMBALI KE BERANDA / TAMU</button>
+  </div>
+</div>
 <div id="developerGate" class="dev-gate hidden" role="dialog" aria-modal="true" aria-labelledby="devGateTitle">
   <div class="dev-gate-card">
     <div class="eyebrow">PRIVATE DEVELOPER ACCESS</div><h2 id="devGateTitle">Login Developer</h2>
@@ -352,6 +363,8 @@ async function bootstrapDeveloper(){
  }catch(err){$("developerBootstrapResult").textContent=fcFriendlyError(String(err.message||"").split(":")[0]);$("developerBootstrapResult").classList.remove("hidden")}
  finally{if(button){button.disabled=false;button.textContent="BUAT KODE AKTIVASI DEVELOPER"}}
 }
+function openMemberLogin(){const gate=$("memberLoginGate");if(!gate)return;gate.classList.remove("hidden");setTimeout(()=>$("memberName")?.focus(),40)}
+function closeMemberLogin(){const gate=$("memberLoginGate");if(gate)gate.classList.add("hidden");$("memberPassword").value="";$("memberFeedback").classList.add("hidden")}
 function developerLogin(){developerPinLogin()}
 async function developerPinFeedback(message){const box=$("developerPinFeedback");if(box){box.textContent=message;box.classList.remove("hidden")}}
 async function developerPinSetup(){
@@ -396,9 +409,9 @@ window.addEventListener("message",event=>{const d=event.data;if(!d||d.source!=="
  if(d.type==="navigate"){const page=String(d.page||"world");if(!session)startGuestSession();if($("landing").classList.contains("hidden")===false)enterApp();navigate(page)}
 });
 
-function logout(){if(session?.accessToken&&fcConfigReady())fetch(window.FC_SUPABASE_URL+"/auth/v1/logout",{method:"POST",headers:{"apikey":session.anonKey||window.FC_SUPABASE_ANON_KEY,"Authorization":"Bearer "+session.accessToken}}).catch(()=>{});if(session)log("Logout",session.name);session=null;try{sessionStorage.removeItem("fc_session")}catch(e){}audio.pause();$("workspace").classList.add("hidden");$("workspace").classList.remove("bee-workspace");$("landing").classList.remove("hidden");document.body.classList.add("bee-home-shell");$("logoutBtn").classList.add("hidden");$("homeBtn").classList.add("hidden");$("topUser").textContent="";$("developerPinInput").value=""}
+function logout(){if(session?.accessToken&&fcConfigReady())fetch(window.FC_SUPABASE_URL+"/auth/v1/logout",{method:"POST",headers:{"apikey":session.anonKey||window.FC_SUPABASE_ANON_KEY,"Authorization":"Bearer "+session.accessToken}}).catch(()=>{});if(session)log("Logout",session.name);session=null;try{sessionStorage.removeItem("fc_session")}catch(e){}audio.pause();$("workspace").classList.add("hidden");$("workspace").classList.remove("bee-workspace");$("landing").classList.remove("hidden");document.body.classList.add("bee-home-shell");$("logoutBtn").classList.add("hidden");$("homeBtn").classList.add("hidden");$("topUser").textContent="";$("developerPinInput").value="";$("memberLoginOpen")?.classList.remove("hidden");closeMemberLogin()}
 function goHome(){currentPage="world";document.body.classList.add("bee-home-shell");$("workspace").classList.add("bee-workspace");buildNav();renderPage()}
-function enterApp(){$("landing").classList.add("hidden");$("workspace").classList.remove("hidden");$("workspace").classList.add("bee-workspace");document.body.classList.add("bee-home-shell");$("logoutBtn").classList.remove("hidden");$("homeBtn").classList.remove("hidden");$("topUser").textContent=session.name+" · "+session.role;currentPage="world";$("sideName").textContent=session.name;$("sideRole").textContent=session.role.toUpperCase();buildNav();recordMissionEvent("login","Masuk ke kerajaan");renderPage()}
+function enterApp(){$("landing").classList.add("hidden");$("workspace").classList.remove("hidden");$("workspace").classList.add("bee-workspace");document.body.classList.add("bee-home-shell");$("logoutBtn").classList.remove("hidden");$("homeBtn").classList.remove("hidden");$("topUser").textContent=session.name+" · "+session.role;$("memberLoginOpen")?.classList.add("hidden");closeMemberLogin();currentPage="world";$("sideName").textContent=session.name;$("sideRole").textContent=session.role.toUpperCase();buildNav();recordMissionEvent("login","Masuk ke kerajaan");renderPage()}
 async function requestLandscape(){
   // Most Android browsers require fullscreen plus a user gesture for orientation lock.
   try{if(!document.fullscreenElement&&document.documentElement.requestFullscreen){await document.documentElement.requestFullscreen()}}catch(e){}
