@@ -45,7 +45,7 @@ async function checkBuilding(browser, label, expectedText) {
     const { page, frame } = await openApp(browser);
     assert.match(await frame.locator(".brand").innerText(), /FAMILY COLONY/);
     assert.equal(await frame.locator(".world-art").count(), 1);
-    assert.equal(await frame.locator(".world").evaluate(el => getComputedStyle(el, "::after").content), '"'+"\""'"');
+    assert.notEqual(await frame.locator(".world").evaluate(el => getComputedStyle(el, "::after").content), "none");
     assert.equal(await frame.locator(".building-tag").count(), 4);
     assert.equal(await frame.locator(".bottomnav button").count(), 6);
     assert.equal(await page.locator("#landing iframe").isVisible(), true);
