@@ -60,7 +60,7 @@ async function checkBuilding(browser, label, expectedText) {
 
     // All four illustrated buildings must navigate to their existing functional modules.
     await checkBuilding(browser, "Community Chat House", "Group Chat");
-    await checkBuilding(browser, "Colony Hall", "Colony Kingdom");
+    await checkBuilding(browser, "Colony Hall", "Selamat Datang di Koloni");
     await checkBuilding(browser, "Arcade Mini Game", "GUESS WHO?");
     await checkBuilding(browser, "Music House", "Music Hall");
 
@@ -69,7 +69,7 @@ async function checkBuilding(browser, label, expectedText) {
       const { page, frame } = await openApp(browser);
       await frame.locator("#enterColony").click();
       await page.locator("#workspace:not(.hidden)").waitFor();
-      await page.locator("#pageContent").getByText("Colony Kingdom", { exact: false }).first().waitFor();
+      await page.locator("#pageContent").getByText("Selamat Datang di Koloni", { exact: true }).first().waitFor();
       assert.equal(await page.locator("#topUser").innerText(), "Tamu Koloni · Tamu");
       await page.close();
     }
@@ -81,7 +81,7 @@ async function checkBuilding(browser, label, expectedText) {
       await frame.locator("#enterColony").click();
       await page.locator("#workspace:not(.hidden)").waitFor();
       const guestModules = [
-        ["kingdom", "Colony Kingdom"],
+        ["kingdom", "Selamat Datang di Koloni"],
         ["games", "GUESS WHO?"],
         ["music", "Music Hall"],
         ["groupChat", "Group Chat"],
