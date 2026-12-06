@@ -33,9 +33,9 @@ public class MainActivity extends Activity {
 
         webView = new WebView(this);
         webView.setBackgroundColor(android.graphics.Color.rgb(6, 22, 56));
-        // Work around blank iframe compositing observed on older Android System WebView builds.
-        // The landing scene is lightweight SVG/CSS; software compositing is safer than a blank GPU surface.
-        webView.setLayerType(View.LAYER_TYPE_SOFTWARE, null);
+        // PlayCanvas/WebGL requires a hardware-backed WebView surface.
+        // If WebGL 2 is unavailable, the bundled Bee Kingdom page selects its 2.5D fallback.
+        webView.setLayerType(View.LAYER_TYPE_HARDWARE, null);
         setContentView(webView);
 
         WebSettings settings = webView.getSettings();
