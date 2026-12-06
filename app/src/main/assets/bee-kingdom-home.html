@@ -84,9 +84,8 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden}
  <div class="welcome">Welcome Back,<b id="memberName">Tamu Koloni</b><small id="memberRole">TAMU · AKSES UMUM</small></div>
  <div class="total">👥 TOTAL ANGGOTA<strong id="memberTotal">—</strong><div class="total-stats"><span id="memberActive">—<small>Aktif</small></span><span id="memberRate">—<small>Aktivitas</small></span><span>👑<small>Koloni</small></span></div></div>
 </section>
-<section class="world" aria-label="Pemandangan 2.5D kerajaan Family Colony">
+<section class="world" data-render-mode="2.5d" aria-label="Pemandangan 2.5D kerajaan Family Colony">
  <div class="world-label">✦ UNITY EMPIRE · BEE KINGDOM ✦</div>
- <canvas id="beeKingdom3D" class="world-canvas" aria-hidden="true"></canvas>
  <svg class="world-art" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Kerajaan 2.5D dengan kastil utama, bangunan komunitas, arcade, musik, taman, air terjun dan jalan batu">
  <defs>
   <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#0750a0"/><stop offset=".45" stop-color="#56b4df"/><stop offset="1" stop-color="#d2edec"/></linearGradient>
@@ -278,4 +277,4 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden}
  sync();
  send('home-ready');
 })();</script>
-<script type="module" src="bee-kingdom-playcanvas.js"></script></body></html>
+</body></html>
