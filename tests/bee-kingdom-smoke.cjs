@@ -56,6 +56,13 @@ async function checkBuilding(browser, label, expectedText) {
     assert.match(await frame.locator(".brand").innerText(), /FAMILY COLONY/);
     assert.equal(await frame.locator(".world-art").count(), 1);
     assert.equal(await frame.locator("#beeKingdom3D").count(), 1, "PlayCanvas rendering surface must exist alongside the accessible 2.5D fallback");
+    await frame.locator(".world[data-render-mode]").waitFor({ timeout: 10000 });
+    const renderMode = await frame.locator(".world").getAttribute("data-render-mode");
+    assert.ok(["playcanvas-webgl2", "2.5d"].includes(renderMode), "Runtime must select PlayCanvas WebGL2 or the 2.5D fallback");
+    if (renderMode === "playcanvas-webgl2") {
+      const webglVersion = await frame.locator("body").evaluate(() => window.__FC_PLAYCANVAS__?.webgl);
+      assert.equal(webglVersion, 2, "Successful PlayCanvas startup must use WebGL 2");
+    }
     assert.notEqual(await frame.locator(".world").evaluate(el => getComputedStyle(el, "::after").content), "none");
     assert.equal(await frame.locator(".building-tag").count(), 4);
     assert.equal(await frame.locator(".bottomnav button").count(), 6);
