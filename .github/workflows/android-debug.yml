@@ -15,6 +15,10 @@ on:
       - ".github/workflows/android-debug.yml"
       - ".github/scripts/**"
 
+concurrency:
+  group: family-colony-integration-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
