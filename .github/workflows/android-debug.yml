@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - "integration/**"
+      - "feature/playcanvas-bee-kingdom-migration"
     paths:
       - "app/**"
       - "tests/**"
@@ -52,6 +53,7 @@ jobs:
           test -f app/src/main/AndroidManifest.xml
           test -s app/src/main/assets/index.html
           test -s app/src/main/assets/bee-kingdom-home.html
+          test -s app/src/main/assets/bee-kingdom-playcanvas.js
           test -s app/src/main/assets/bee-kingdom-home-reference.html
           test -s tests/bee-kingdom-smoke.cjs
           echo "Source, agreed Bee Kingdom reference, active home, and smoke tests are present."
@@ -104,7 +106,10 @@ jobs:
           PY
       - name: Install browser test dependencies
         run: |
-          npm install --no-save playwright@1.55.0
+          npm install --no-save playwright@1.55.0 playcanvas@2.6.0
+          mkdir -p app/src/main/assets/vendor
+          test -s node_modules/playcanvas/build/playcanvas.mjs
+          cp node_modules/playcanvas/build/playcanvas.mjs app/src/main/assets/vendor/playcanvas.mjs
           npx playwright install --with-deps chromium
       - name: Run Bee Kingdom browser and navigation smoke tests
         shell: bash
