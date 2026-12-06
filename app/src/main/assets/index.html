@@ -1398,23 +1398,23 @@ if(!Array.isArray(db.members))db.members=[];if(!Array.isArray(db.requests))db.re
 const FC_SETTINGS_KEY="fc_app_settings_v1";
 const FC_DEFAULT_SETTINGS={autoPlayOnSelect:false,musicVolume:0.65,reducedMotion:false,world3DEnabled:false};
 function getAppSettings(){
- try{return Object.assign({},FC_DEFAULT_SETTINGS,JSON.parse(localStorage.getItem(FC_SETTINGS_KEY)||"{}"))}
- catch(e){return {...FC_DEFAULT_SETTINGS}}
+ try{const saved=Object.assign({},FC_DEFAULT_SETTINGS,JSON.parse(localStorage.getItem(FC_SETTINGS_KEY)||"{}"));saved.world3DEnabled=false;return saved}
+ catch(e){return {...FC_DEFAULT_SETTINGS,world3DEnabled:false}}
 }
 function saveAppSettings(patch){
  const next=Object.assign(getAppSettings(),patch||{});
  next.musicVolume=Math.max(0,Math.min(1,Number(next.musicVolume)||0));
- next.world3DEnabled=!!next.world3DEnabled;
+ next.world3DEnabled=false;
  try{localStorage.setItem(FC_SETTINGS_KEY,JSON.stringify(next))}catch(e){}
  document.documentElement.classList.toggle("fc-reduced-motion",!!next.reducedMotion);
  audio.volume=next.musicVolume;
  return next;
 }
 function setWorld3DEnabled(enabled){
- saveAppSettings({world3DEnabled:!!enabled});
- if(!enabled&&currentPage==="world")currentPage="overview";
+ saveAppSettings({world3DEnabled:false});
+ if(currentPage==="world")currentPage="overview";
  buildNav();renderPage();
- toast(enabled?"Bee Kingdom 3D diaktifkan.":"Bee Kingdom 3D dinonaktifkan.");
+ toast("3D World versi lama sementara dinonaktifkan. Beranda Bee Kingdom tetap tersedia.");
 }
 function settingsPage(){
  const s=getAppSettings();
