@@ -154,6 +154,8 @@ jobs:
           ls -l /dev/kvm
       - name: Install and launch APK on Android 11 emulator
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          FC_EMULATOR_PACKAGE: com.cdl.familycolonyv5d.onlinetest2
         with:
           api-level: 30
           target: default
