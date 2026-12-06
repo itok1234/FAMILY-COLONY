@@ -22,6 +22,16 @@ mkdir -p "$ARTIFACTS"
 # dependencies so evidence survives even when WebView diagnostics are unavailable.
 mkdir -p "$ARTIFACTS"
 adb exec-out screencap -p > "$SCREENSHOT"
+adb logcat -d -s FCWebView:V '*:S' > "$ARTIFACTS/fc-webview.log" || true
+adb logcat -d > "$ARTIFACTS/android-full.log" || true
+adb shell dumpsys webviewupdate > "$ARTIFACTS/webview-provider.txt" 2>&1 || true
+cat "$ARTIFACTS/fc-webview.log"
+if ! grep -q "PAGE_FINISHED" "$ARTIFACTS/fc-webview.log"; then
+  echo "WARNING: WebView PAGE_FINISHED callback missing; screenshot and full logs retained"
+fi
+if ! grep -q "DIAG_RESULT" "$ARTIFACTS/fc-webview.log"; then
+  echo "WARNING: optional DOM diagnostic callback missing; not treated as APK build failure"
+fi
 python3 - "$SCREENSHOT" <<'PY'
 import pathlib, struct, sys
 p = pathlib.Path(sys.argv[1])
@@ -71,14 +81,4 @@ if colorful < 5000 or bright < 3000:
     raise SystemExit(f"SCREENSHOT_VISUAL_FAIL: likely blank/incomplete render (colorful={colorful}, bright={bright})")
 
 PY
-adb logcat -d -s FCWebView:V '*:S' > "$ARTIFACTS/fc-webview.log" || true
-adb logcat -d > "$ARTIFACTS/android-full.log" || true
-adb shell dumpsys webviewupdate > "$ARTIFACTS/webview-provider.txt" 2>&1 || true
-cat "$ARTIFACTS/fc-webview.log"
-if ! grep -q "PAGE_FINISHED" "$ARTIFACTS/fc-webview.log"; then
-  echo "WARNING: WebView PAGE_FINISHED callback missing; screenshot and full logs retained"
-fi
-if ! grep -q "DIAG_RESULT" "$ARTIFACTS/fc-webview.log"; then
-  echo "WARNING: optional DOM diagnostic callback missing; not treated as APK build failure"
-fi
 echo "ANDROID_EMULATOR_LAUNCH_PASS"
