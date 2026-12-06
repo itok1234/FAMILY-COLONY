@@ -19,6 +19,8 @@ const engineSource = require("node:fs").readFileSync("app/src/main/assets/bee-ki
 assert.ok(engineSource.includes('getContext("webgl2"'), "WebGL 2 must be the primary rendering path");
 assert.ok(engineSource.includes('window.__FC_PLAYCANVAS__'), "PlayCanvas runtime must expose a testable ready marker");
 assert.ok(!homeSource.includes("godot"), "Active Bee Kingdom home must not depend on Godot");
+assert.ok(appSource.includes('saved.world3DEnabled=false'), "Stored legacy 3D World preferences must be overridden safely");
+assert.ok(appSource.includes('next.world3DEnabled=false;'), "Legacy 3D World must not be re-enabled by settings");
 
 async function openApp(browser, seedStore = null) {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
