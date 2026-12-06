@@ -2,7 +2,7 @@
 set -euo pipefail
 
 APK="${FC_EMULATOR_APK:-${RUNNER_TEMP}/family-colony-debug.apk}"
-PACKAGE="${FC_EMULATOR_PACKAGE:-com.cdl.familycolonyv5d}"
+PACKAGE="${FC_EMULATOR_PACKAGE:-com.cdl.familycolonyv5d.onlinetest2}"
 ARTIFACTS="${GITHUB_WORKSPACE}/artifacts"
 SCREENSHOT="${ARTIFACTS}/family-colony-android11-emulator.png"
 
@@ -12,7 +12,7 @@ ls -lh "$APK"
 
 adb install -r "$APK"
 # Launch the known exported entry activity directly; monkey package discovery can fail on suffixed debug variants.
-adb shell am start -W -n "$PACKAGE/.MainActivity"
+adb shell am start -W -n "$PACKAGE/com.cdl.familycolonyv5d.MainActivity"
 sleep 12
 adb shell pidof "$PACKAGE"
 adb shell dumpsys activity activities | grep -F "$PACKAGE"
