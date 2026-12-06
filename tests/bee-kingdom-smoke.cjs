@@ -18,6 +18,9 @@ assert.ok(homeSource.includes('src="bee-kingdom-playcanvas.js"'), "PlayCanvas ru
 const engineSource = require("node:fs").readFileSync("app/src/main/assets/bee-kingdom-playcanvas.js", "utf8");
 assert.ok(engineSource.includes('getContext("webgl2"'), "WebGL 2 must be the primary rendering path");
 assert.ok(engineSource.includes('window.__FC_PLAYCANVAS__'), "PlayCanvas runtime must expose a testable ready marker");
+const activitySource = require("node:fs").readFileSync("app/src/main/java/com/cdl/familycolonyv5d/MainActivity.java", "utf8");
+assert.ok(activitySource.includes("View.LAYER_TYPE_HARDWARE"), "Native WebView must use hardware composition for WebGL");
+assert.ok(!activitySource.includes("View.LAYER_TYPE_SOFTWARE"), "Software WebView composition disables the intended WebGL path");
 assert.ok(!homeSource.includes("godot"), "Active Bee Kingdom home must not depend on Godot");
 assert.ok(appSource.includes('saved.world3DEnabled=false'), "Stored legacy 3D World preferences must be overridden safely");
 assert.ok(appSource.includes('next.world3DEnabled=false;'), "Legacy 3D World must not be re-enabled by settings");
