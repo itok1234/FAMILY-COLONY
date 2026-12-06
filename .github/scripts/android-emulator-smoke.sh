@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-APK="${RUNNER_TEMP}/family-colony-debug.apk"
-PACKAGE="com.cdl.familycolonyv5d.onlinetest2"
+APK="${FC_EMULATOR_APK:-${RUNNER_TEMP}/family-colony-debug.apk}"
+PACKAGE="${FC_EMULATOR_PACKAGE:-com.cdl.familycolonyv5d}"
 ARTIFACTS="${GITHUB_WORKSPACE}/artifacts"
 SCREENSHOT="${ARTIFACTS}/family-colony-android11-emulator.png"
 
