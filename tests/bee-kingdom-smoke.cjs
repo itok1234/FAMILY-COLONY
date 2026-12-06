@@ -51,8 +51,9 @@ async function checkBuilding(browser, label, expectedText) {
     assert.equal(await frame.locator(".bottomnav button").count(), 6);
     assert.equal(await page.locator("#landing iframe").isVisible(), true);
     assert.equal(await page.locator("#developerGate").isVisible(), false);
-    assert.equal(await page.locator("#memberLoginOpen").isVisible(), true, "Member login entry must be available on the landing screen");
-    await page.locator("#memberLoginOpen").click();
+    assert.equal(await page.locator("#memberLoginOpen").isVisible(), false, "Duplicate floating login button must not cover the Bee Kingdom branding");
+    assert.equal(await frame.locator('button[data-open="Login Anggota"]').isVisible(), true, "Member login entry must be integrated into the Bee Kingdom header");
+    await frame.locator('button[data-open="Login Anggota"]').click();
     await page.locator("#memberLoginGate:not(.hidden)").waitFor();
     assert.equal(await page.locator("#memberName").isVisible(), true);
     assert.equal(await page.locator("#memberPassword").isVisible(), true);
