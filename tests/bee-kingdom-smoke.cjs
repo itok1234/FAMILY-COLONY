@@ -19,8 +19,7 @@ const engineSource = require("node:fs").readFileSync("app/src/main/assets/bee-ki
 assert.ok(engineSource.includes('getContext("webgl2"'), "WebGL 2 must be the primary rendering path");
 assert.ok(engineSource.includes('window.__FC_PLAYCANVAS__'), "PlayCanvas runtime must expose a testable ready marker");
 const activitySource = require("node:fs").readFileSync("app/src/main/java/com/cdl/familycolonyv5d/MainActivity.java", "utf8");
-assert.ok(activitySource.includes("View.LAYER_TYPE_HARDWARE"), "Native WebView must use hardware composition for WebGL");
-assert.ok(!activitySource.includes("View.LAYER_TYPE_SOFTWARE"), "Software WebView composition disables the intended WebGL path");
+assert.ok(activitySource.includes("View.LAYER_TYPE_SOFTWARE"), "Native WebView must use the stable software composition path");
 assert.ok(!homeSource.includes("godot"), "Active Bee Kingdom home must not depend on Godot");
 assert.ok(appSource.includes('saved.world3DEnabled=false'), "Stored legacy 3D World preferences must be overridden safely");
 assert.ok(appSource.includes('next.world3DEnabled=false;'), "Legacy 3D World must not be re-enabled by settings");
@@ -58,14 +57,8 @@ async function checkBuilding(browser, label, expectedText) {
     const { page, frame } = await openApp(browser);
     assert.match(await frame.locator(".brand").innerText(), /FAMILY COLONY/);
     assert.equal(await frame.locator(".world-art").count(), 1);
-    assert.equal(await frame.locator("#beeKingdom3D").count(), 1, "PlayCanvas rendering surface must exist alongside the accessible 2.5D fallback");
-    await frame.locator(".world[data-render-mode]").waitFor({ timeout: 10000 });
-    const renderMode = await frame.locator(".world").getAttribute("data-render-mode");
-    assert.ok(["playcanvas-webgl2", "2.5d"].includes(renderMode), "Runtime must select PlayCanvas WebGL2 or the 2.5D fallback");
-    if (renderMode === "playcanvas-webgl2") {
-      const webglVersion = await frame.locator("body").evaluate(() => window.__FC_PLAYCANVAS__?.webgl);
-      assert.equal(webglVersion, 2, "Successful PlayCanvas startup must use WebGL 2");
-    }
+    assert.equal(await frame.locator("#beeKingdom3D").count(), 0, "Stable 2.5D renderer must not create a WebGL canvas");
+    assert.equal(await frame.locator(".world").getAttribute("data-render-mode"), "2.5d");
     assert.notEqual(await frame.locator(".world").evaluate(el => getComputedStyle(el, "::after").content), "none");
     assert.equal(await frame.locator(".building-tag").count(), 4);
     assert.equal(await frame.locator(".bottomnav button").count(), 6);
