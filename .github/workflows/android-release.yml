@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - "integration/**"
+      - "feature/playcanvas-bee-kingdom-migration"
     paths:
       - "app/**"
       - "build.gradle"
@@ -22,7 +23,7 @@ jobs:
       - name: Checkout source
         uses: actions/checkout@v4
         with:
-          ref: integration/bee-kingdom-functional-2026-12-05
+          ref: ${{ github.ref }}
 
       - name: Validate release signing secrets
         shell: bash
