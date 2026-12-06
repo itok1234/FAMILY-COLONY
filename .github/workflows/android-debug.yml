@@ -54,6 +54,7 @@ jobs:
           test -s app/src/main/assets/index.html
           test -s app/src/main/assets/bee-kingdom-home.html
           test -s app/src/main/assets/bee-kingdom-playcanvas.js
+          node --check --input-type=module < app/src/main/assets/bee-kingdom-playcanvas.js
           test -s app/src/main/assets/bee-kingdom-home-reference.html
           test -s tests/bee-kingdom-smoke.cjs
           echo "Source, agreed Bee Kingdom reference, active home, and smoke tests are present."
@@ -99,6 +100,9 @@ jobs:
           for marker in ['fc_bee_kingdom_premium_v1', 'developer_pin_login', 'function startGuestSession', 'function canManage']:
               if marker not in index:
                   raise SystemExit("Core app integration marker missing: " + marker)
+          playcanvas = (assets / "bee-kingdom-playcanvas.js").read_text(encoding="utf-8")
+          if 'getContext("webgl2"' not in playcanvas or 'window.__FC_PLAYCANVAS__' not in playcanvas:
+              raise SystemExit("PlayCanvas WebGL2 runtime markers are missing.")
           if 'localStorage.clear(' in index or 'localStorage.clear()' in index:
               raise SystemExit("Destructive localStorage reset detected; refusing build.")
           print(f"Validated {checked} inline JavaScript blocks across {len(html_files)} HTML assets.")
