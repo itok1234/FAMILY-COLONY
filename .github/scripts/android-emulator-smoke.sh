@@ -11,7 +11,8 @@ test -s "$APK"
 ls -lh "$APK"
 
 adb install -r "$APK"
-adb shell monkey -p "$PACKAGE" 1
+# Launch the known exported entry activity directly; monkey package discovery can fail on suffixed debug variants.
+adb shell am start -W -n "$PACKAGE/.MainActivity"
 sleep 12
 adb shell pidof "$PACKAGE"
 adb shell dumpsys activity activities | grep -F "$PACKAGE"
