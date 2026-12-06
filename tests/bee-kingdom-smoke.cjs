@@ -11,7 +11,14 @@ assert.ok(appSource.includes('const staffWallet=["Kepsuk","Deputi","Admin"].incl
 assert.equal((appSource.match(/if\(!\["Kepsuk","Deputi","Admin"\]\.includes\(session\?\.role\)\)return toast\("Akses pengurus ditolak\."\);/g) || []).length, 2);
 assert.ok(!appSource.includes('["Kepsuk","Deputi","Admin","Developer"].includes(session?.role)'));
 assert.ok(appSource.includes('["world","✧","Beranda Bee Kingdom","Beranda utama 2.5D — jelajahi kerajaan Bee Kingdom."]'));
-assert.ok(appSource.includes("world3DEnabled:false"));
+assert.ok(appSource.includes("world3DEnabled:false"), "Legacy 3D World must remain disabled during migration");
+const homeSource = require("node:fs").readFileSync("app/src/main/assets/bee-kingdom-home.html", "utf8");
+assert.ok(homeSource.includes('id="beeKingdom3D"'), "New PlayCanvas canvas must be present on Bee Kingdom home");
+assert.ok(homeSource.includes('src="bee-kingdom-playcanvas.js"'), "PlayCanvas runtime must be loaded locally, not from a CDN");
+const engineSource = require("node:fs").readFileSync("app/src/main/assets/bee-kingdom-playcanvas.js", "utf8");
+assert.ok(engineSource.includes('getContext("webgl2"'), "WebGL 2 must be the primary rendering path");
+assert.ok(engineSource.includes('window.__FC_PLAYCANVAS__'), "PlayCanvas runtime must expose a testable ready marker");
+assert.ok(!homeSource.includes("godot"), "Active Bee Kingdom home must not depend on Godot");
 
 async function openApp(browser, seedStore = null) {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
@@ -46,6 +53,7 @@ async function checkBuilding(browser, label, expectedText) {
     const { page, frame } = await openApp(browser);
     assert.match(await frame.locator(".brand").innerText(), /FAMILY COLONY/);
     assert.equal(await frame.locator(".world-art").count(), 1);
+    assert.equal(await frame.locator("#beeKingdom3D").count(), 1, "PlayCanvas rendering surface must exist alongside the accessible 2.5D fallback");
     assert.notEqual(await frame.locator(".world").evaluate(el => getComputedStyle(el, "::after").content), "none");
     assert.equal(await frame.locator(".building-tag").count(), 4);
     assert.equal(await frame.locator(".bottomnav button").count(), 6);
