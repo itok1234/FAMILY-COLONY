@@ -33,9 +33,9 @@ public class MainActivity extends Activity {
 
         webView = new WebView(this);
         webView.setBackgroundColor(android.graphics.Color.rgb(6, 22, 56));
-        // Stable compatibility path: keep the Android WebView on software composition.
-        // The Bee Kingdom home is rendered with layered SVG/CSS; no WebGL surface is required.
-        webView.setLayerType(View.LAYER_TYPE_SOFTWARE, null);
+        // Babylon.js requires a hardware-accelerated WebView surface for WebGL.
+        // Keep the standard Android hardware compositor; CSS/SVG home content remains supported.
+        webView.setLayerType(View.LAYER_TYPE_HARDWARE, null);
         setContentView(webView);
 
         WebSettings settings = webView.getSettings();
