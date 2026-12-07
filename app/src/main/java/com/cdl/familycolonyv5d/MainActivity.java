@@ -157,7 +157,7 @@ public class MainActivity extends Activity {
         if (savedInstanceState != null) {
             webView.restoreState(savedInstanceState);
         } else {
-            String initialUrl = getIntent().getBooleanExtra("fc_test_scene", false) && BuildConfig.DEBUG ? "file:///android_asset/bee-kingdom-3d.html" : "file:///android_asset/index.html";
+            String initialUrl = getIntent().getBooleanExtra("fc_test_scene", false) && ((getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0) ? "file:///android_asset/bee-kingdom-3d.html" : "file:///android_asset/index.html";
             webView.loadUrl(initialUrl);
         }
     }
