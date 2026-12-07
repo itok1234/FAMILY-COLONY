@@ -8,8 +8,8 @@ let engine,scene,camera,avatar,interior=false,houseInterior=[],houseExterior=[],
 try{
  engine=new BABYLON.Engine(canvas,true,{preserveDrawingBuffer:true,stencil:true,adaptToDeviceRatio:true},true);
  scene=new BABYLON.Scene(engine);scene.clearColor=new BABYLON.Color4(.40,.72,.88,1);
- camera=new BABYLON.ArcRotateCamera("kingdomCamera",-Math.PI/2,1.08,22,new BABYLON.Vector3(0,1.8,0),scene);
- camera.attachControl(canvas,true);camera.lowerRadiusLimit=11;camera.upperRadiusLimit=32;camera.lowerBetaLimit=.55;camera.upperBetaLimit=1.42;camera.wheelPrecision=65;camera.panningSensibility=0;
+ camera=new BABYLON.ArcRotateCamera("kingdomCamera",-Math.PI/2,1.12,31,new BABYLON.Vector3(0,1.6,-2),scene);
+ camera.attachControl(canvas,true);camera.lowerRadiusLimit=15;camera.upperRadiusLimit=42;camera.lowerBetaLimit=.62;camera.upperBetaLimit=1.38;camera.wheelPrecision=65;camera.panningSensibility=0;
  const hemi=new BABYLON.HemisphericLight("softSky",new BABYLON.Vector3(0,1,0),scene);hemi.intensity=.82;hemi.groundColor=new BABYLON.Color3(.26,.34,.22);
  const sun=new BABYLON.DirectionalLight("goldenSun",new BABYLON.Vector3(-.5,-1,.35),scene);sun.position=new BABYLON.Vector3(12,18,-8);sun.intensity=1.15;
  const mat=(name,color,rough=.8)=>{const m=new BABYLON.StandardMaterial(name,scene);m.diffuseColor=BABYLON.Color3.FromHexString(color);m.specularColor=new BABYLON.Color3(.12,.12,.12);m.roughness=rough;return m;};
@@ -25,9 +25,13 @@ try{
  // Decorative trees: low-poly trunks and layered foliage.
  for(let i=0;i<18;i++){const a=i*Math.PI*2/18,r=15+(i%3)*1.3,x=Math.cos(a)*r,z=Math.sin(a)*r;const trunk=BABYLON.MeshBuilder.CreateCylinder("treeTrunk"+i,{height:2.1,diameter:.48},scene);trunk.position.set(x,.9,z);trunk.material=wood;for(let k=0;k<3;k++){const crown=BABYLON.MeshBuilder.CreateSphere("treeCrown"+i+"_"+k,{diameter:2.5-k*.35,segments:8},scene);crown.position.set(x,.9+k*.8,z);crown.material=leaf;}}
  // House exterior and enterable interior are real 3D meshes.
- const house=BABYLON.MeshBuilder.CreateBox("memberHouse",{width:5,height:3.5,depth:4},scene);house.position.set(8,1.65,-3);house.material=cream;houseExterior.push(house);
- const houseRoof=BABYLON.MeshBuilder.CreateCylinder("memberHouseRoof",{diameterTop:0,diameterBottom:7,height:2.4,tessellation:4},scene);houseRoof.rotation.y=Math.PI/4;houseRoof.position.set(8,4.55,-3);houseRoof.material=gold;houseExterior.push(houseRoof);
- const door=BABYLON.MeshBuilder.CreateBox("houseDoor",{width:1.1,height:2,depth:.16},scene);door.position.set(8,.95,-.92);door.material=wood;houseExterior.push(door);
+ const house=BABYLON.MeshBuilder.CreateBox("memberHouse",{width:4.1,height:2.8,depth:3.3},scene);house.position.set(8,1.32,-3);house.material=cream;houseExterior.push(house);
+ const houseRoof=BABYLON.MeshBuilder.CreateCylinder("memberHouseRoof",{diameterTop:0,diameterBottom:5.6,height:1.9,tessellation:4},scene);houseRoof.rotation.y=Math.PI/4;houseRoof.position.set(8,3.65,-3);houseRoof.material=gold;houseExterior.push(houseRoof);
+ const door=BABYLON.MeshBuilder.CreateBox("houseDoor",{width:.9,height:1.7,depth:.16},scene);door.position.set(8,.82,-1.3);door.material=wood;houseExterior.push(door);
+ const windowMat=mat("warm window glass","#8cc9d6",.25),trimMat=mat("honey trim","#d99b37");
+ for(const x of [6.75,9.25]){const win=BABYLON.MeshBuilder.CreateBox("houseWindow",{width:.72,height:.82,depth:.12},scene);win.position.set(x,1.75,-1.31);win.material=windowMat;houseExterior.push(win);const sill=BABYLON.MeshBuilder.CreateBox("windowSill",{width:1.02,height:.12,depth:.22},scene);sill.position.set(x,1.28,-1.34);sill.material=trimMat;houseExterior.push(sill);}
+ const porch=BABYLON.MeshBuilder.CreateBox("housePorch",{width:2.6,height:.18,depth:1.1},scene);porch.position.set(8,.18,-.85);porch.material=path;houseExterior.push(porch);
+ const houseBadge=BABYLON.MeshBuilder.CreateSphere("houseHoneyBadge",{diameter:.62,segments:12},scene);houseBadge.position.set(8,2.85,-1.29);houseBadge.scaling.y=.72;houseBadge.material=gold;houseExterior.push(houseBadge);
  const floor=BABYLON.MeshBuilder.CreateGround("houseInteriorFloor",{width:8,height:7},scene);floor.position.set(8,-.02,-3);floor.material=path;houseInterior.push(floor);
  for(const [x,z,w,d] of [[8,-6,8,.25],[8,0,8,.25],[4,-3,.25,6],[12,-3,.25,6]]){const wall=BABYLON.MeshBuilder.CreateBox("interiorWall",{width:w,height:3,depth:d},scene);wall.position.set(x,1.5,z);wall.material=cream;houseInterior.push(wall);}
  const table=BABYLON.MeshBuilder.CreateBox("honeyTable",{width:2.2,height:.25,depth:1.2},scene);table.position.set(8,.9,-3);table.material=wood;houseInterior.push(table);
@@ -47,8 +51,8 @@ try{
  const shadows=new BABYLON.ShadowGenerator(1024,sun);shadows.useBlurExponentialShadowMap=true;shadows.blurKernel=16;[palace,house,houseRoof,door,avatar.getChildMeshes()[0],...scene.meshes.filter(m=>m.name.startsWith("treeTrunk"))].forEach(m=>shadows.addShadowCaster(m));
  ground.receiveShadows=true;platform.receiveShadows=true;road.receiveShadows=true;cross.receiveShadows=true;
  scene.onBeforeRenderObservable.add(()=>{const dt=Math.min(engine.getDeltaTime()/1000,.05);if(!interior&&(Math.abs(move.x)+Math.abs(move.y)>.02)){const forward=new BABYLON.Vector3(Math.sin(camera.alpha),0,Math.cos(camera.alpha));const right=new BABYLON.Vector3(forward.z,0,-forward.x);const dir=forward.scale(-move.y).add(right.scale(move.x));if(dir.lengthSquared()>.001){dir.normalize();avatar.position.addInPlace(dir.scale(dt*4.2));avatar.rotation.y=Math.atan2(dir.x,dir.z);}}head.position.y=1.75+Math.sin(performance.now()*.004)*.035;});
- document.getElementById("enterHouse").addEventListener("click",()=>{interior=!interior;houseExterior.forEach(m=>m.setEnabled(!interior));houseInterior.forEach(m=>m.setEnabled(interior));if(interior){avatar.position.set(8,0,-3);camera.setTarget(new BABYLON.Vector3(8,1,-3));camera.radius=11;document.getElementById("enterHouse").textContent="KELUAR RUMAH";statusEl.textContent="Di dalam Rumah Anggota";}else{avatar.position.set(8,0,1);camera.setTarget(new BABYLON.Vector3(0,1.5,0));camera.radius=22;document.getElementById("enterHouse").textContent="MASUK RUMAH";statusEl.textContent="Unity Empire · Bee Kingdom";}});
- document.getElementById("resetCamera").addEventListener("click",()=>{camera.alpha=-Math.PI/2;camera.beta=1.08;camera.radius=22;camera.setTarget(new BABYLON.Vector3(0,1.8,0));});
+ document.getElementById("enterHouse").addEventListener("click",()=>{interior=!interior;houseExterior.forEach(m=>m.setEnabled(!interior));houseInterior.forEach(m=>m.setEnabled(interior));if(interior){avatar.position.set(8,0,-3);camera.setTarget(new BABYLON.Vector3(8,1,-3));camera.radius=11;document.getElementById("enterHouse").textContent="KELUAR RUMAH";statusEl.textContent="Di dalam Rumah Anggota";}else{avatar.position.set(8,0,1);camera.setTarget(new BABYLON.Vector3(0,1.6,-2));camera.radius=31;document.getElementById("enterHouse").textContent="MASUK RUMAH";statusEl.textContent="Unity Empire · Bee Kingdom";}});
+ document.getElementById("resetCamera").addEventListener("click",()=>{camera.alpha=-Math.PI/2;camera.beta=1.12;camera.radius=31;camera.setTarget(new BABYLON.Vector3(0,1.6,-2));});
  const joy=document.getElementById("joystick"),stick=document.getElementById("stick");let pointer=null;
  joy.addEventListener("pointerdown",e=>{pointer=e.pointerId;joy.setPointerCapture(pointer);updateJoy(e);});
  joy.addEventListener("pointermove",e=>{if(pointer===e.pointerId)updateJoy(e);});
