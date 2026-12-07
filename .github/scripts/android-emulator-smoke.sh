@@ -12,7 +12,7 @@ ls -lh "$APK"
 
 adb install -r "$APK"
 # Launch the known exported entry activity directly; monkey package discovery can fail on suffixed debug variants.
-adb shell am start -W -n "$PACKAGE/com.cdl.familycolonyv5d.MainActivity"
+adb shell am start -W -n "$PACKAGE/com.cdl.familycolonyv5d.MainActivity" --ez fc_test_scene true
 sleep 12
 adb shell pidof "$PACKAGE"
 adb shell dumpsys activity activities | grep -F "$PACKAGE"
