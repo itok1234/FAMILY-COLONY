@@ -6,6 +6,7 @@ on:
     branches:
       - "integration/**"
       - "feature/playcanvas-bee-kingdom-migration"
+      - "feature/babylon-bee-kingdom-3d"
     paths:
       - "app/**"
       - "tests/**"
@@ -58,8 +59,18 @@ jobs:
           test -s app/src/main/assets/index.html
           test -s app/src/main/assets/bee-kingdom-home.html
           test -s app/src/main/assets/bee-kingdom-home-reference.html
+          test -s app/src/main/assets/bee-kingdom-3d.html
+          test -s app/src/main/assets/bee-kingdom-3d.js
           test -s tests/bee-kingdom-smoke.cjs
+          test -s tests/babylon-bee-kingdom-3d.cjs
           echo "Source, agreed Bee Kingdom reference, active home, and smoke tests are present."
+      - name: Install local Babylon.js and browser test dependencies
+        run: |
+          npm install --no-save playwright@1.55.0 babylonjs@7.54.3
+          test -s node_modules/babylonjs/babylon.js
+          cp node_modules/babylonjs/babylon.js app/src/main/assets/babylon.js
+          test -s app/src/main/assets/babylon.js
+          npx playwright install --with-deps chromium
       - name: Validate all embedded HTML and JavaScript
         shell: bash
         run: |
@@ -82,6 +93,7 @@ jobs:
                   path.write_text(script, encoding="utf-8")
                   subprocess.run(["node", "--check", str(path)], check=True)
                   checked += 1
+          subprocess.run(["node", "--check", "app/src/main/assets/bee-kingdom-3d.js"], check=True)
           if checked < 2:
               raise SystemExit("Expected multiple inline JavaScript blocks across the app assets.")
           home = (assets / "bee-kingdom-home.html").read_text(encoding="utf-8")
@@ -123,6 +135,7 @@ jobs:
             sleep 1
           done
           node tests/bee-kingdom-smoke.cjs
+          node tests/babylon-bee-kingdom-3d.cjs
       - name: Build Debug APK
         run: gradle --no-daemon assembleDebug --stacktrace
       - name: Verify APK
@@ -140,7 +153,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: FAMILY-COLONY-INTEGRATION-DEBUG-APK
+          name: FAMILY-COLONY-BABYLON-3D-DEBUG-APK
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
       - name: Stage APK for emulator runner
