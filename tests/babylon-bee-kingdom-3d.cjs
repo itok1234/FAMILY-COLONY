@@ -3,6 +3,15 @@ const { chromium } = require("playwright");
 (async()=>{
  const browser=await chromium.launch({headless:true,args:["--use-gl=angle","--use-angle=swiftshader","--enable-webgl","--ignore-gpu-blocklist"]});
  try{
+  const shell=await browser.newPage({viewport:{width:390,height:844}});
+  await shell.goto("http://127.0.0.1:4173/app/src/main/assets/index.html",{waitUntil:"domcontentloaded"});
+  const home=shell.frameLocator("iframe.bee-home-frame");
+  await home.locator("#openBeeKingdom3D").click();
+  await shell.waitForFunction(()=>{const f=document.querySelector("iframe.bee-home-frame");return !!f&&f.src.includes("bee-kingdom-3d.html");});
+  await shell.frameLocator("iframe.bee-home-frame").locator("#status").waitFor();
+  await shell.frameLocator("iframe.bee-home-frame").locator("#backHome").click();
+  await shell.frameLocator("iframe.bee-home-frame").locator(".world-art").waitFor({state:"visible"});
+  await shell.close();
   const page=await browser.newPage({viewport:{width:412,height:915},deviceScaleFactor:1});
   const errors=[];page.on("pageerror",e=>errors.push(e.message));
   await page.goto("http://127.0.0.1:4173/app/src/main/assets/bee-kingdom-3d.html",{waitUntil:"load"});
