@@ -6,7 +6,7 @@ if(!window.BABYLON){fail("Babylon.js lokal tidak termuat. Periksa aset APK.");re
 const canvas=document.getElementById("renderCanvas");
 let engine,scene,camera,avatar,interior=false,houseInterior=[],houseExterior=[],move={x:0,y:0};
 try{
- engine=new BABYLON.Engine(canvas,true,{preserveDrawingBuffer:false,stencil:true,adaptToDeviceRatio:true},false);
+ engine=new BABYLON.Engine(canvas,true,{preserveDrawingBuffer:true,stencil:true,adaptToDeviceRatio:true},true);
  scene=new BABYLON.Scene(engine);scene.clearColor=new BABYLON.Color4(.40,.72,.88,1);
  camera=new BABYLON.ArcRotateCamera("kingdomCamera",-Math.PI/2,1.08,22,new BABYLON.Vector3(0,1.8,0),scene);
  camera.attachControl(canvas,true);camera.lowerRadiusLimit=11;camera.upperRadiusLimit=32;camera.lowerBetaLimit=.55;camera.upperBetaLimit=1.42;camera.wheelPrecision=65;camera.panningSensibility=0;
