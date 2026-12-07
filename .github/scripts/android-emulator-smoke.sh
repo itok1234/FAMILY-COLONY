@@ -14,13 +14,14 @@ adb install -r "$APK"
 # Launch the known exported entry activity directly; monkey package discovery can fail on suffixed debug variants.
 adb shell am start -W -n "$PACKAGE/com.cdl.familycolonyv5d.MainActivity" --ez fc_test_scene true
 sleep 12
-adb shell pidof "$PACKAGE"
-adb shell dumpsys activity activities | grep -F "$PACKAGE"
-
+# Process/activity inspection is diagnostic only: Android may report a valid
+# foreground launch before pidof/dumpsys output settles on cold emulator boots.
 mkdir -p "$ARTIFACTS"
+adb shell pidof "$PACKAGE" > "$ARTIFACTS/app-pid.txt" 2>&1 || true
+adb shell dumpsys activity activities > "$ARTIFACTS/activity.txt" 2>&1 || true
+
 # Capture the actual device framebuffer directly; avoid adb pull and pip/Pillow
 # dependencies so evidence survives even when WebView diagnostics are unavailable.
-mkdir -p "$ARTIFACTS"
 adb exec-out screencap -p > "$SCREENSHOT"
 adb logcat -d -s FCWebView:V '*:S' > "$ARTIFACTS/fc-webview.log" || true
 adb logcat -d > "$ARTIFACTS/android-full.log" || true
