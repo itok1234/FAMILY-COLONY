@@ -7,7 +7,7 @@ const { chromium } = require("playwright");
   await shell.goto("http://127.0.0.1:4173/app/src/main/assets/index.html",{waitUntil:"domcontentloaded"});
   const home=shell.frameLocator("iframe.bee-home-frame");
   await home.locator("#openBeeKingdom3D").click();
-  await shell.waitForFunction(()=>{const f=document.querySelector("iframe.bee-home-frame");return !!f&&f.src.includes("bee-kingdom-3d.html");});
+  await shell.waitForFunction(()=>[...document.querySelector("iframe.bee-home-frame").contentWindow.location.href].join("").includes("bee-kingdom-3d.html"),{timeout:15000});
   await shell.frameLocator("iframe.bee-home-frame").locator("#status").waitFor();
   await shell.frameLocator("iframe.bee-home-frame").locator("#backHome").click();
   await shell.frameLocator("iframe.bee-home-frame").locator(".world-art").waitFor({state:"visible"});
