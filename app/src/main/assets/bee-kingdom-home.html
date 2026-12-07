@@ -250,6 +250,7 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden}
  </svg>
 
  <button type="button" class="building-tag tag-chat" data-open="Community Chat House" aria-label="Buka Community Chat House">💬 COMMUNITY<br>CHAT HOUSE</button><button type="button" class="building-tag tag-hall" data-open="Colony Hall" aria-label="Buka Colony Hall">👑 COLONY HALL</button><button type="button" class="building-tag tag-arcade" data-open="Arcade Mini Game" aria-label="Buka Arcade Mini Game">🎮 ARCADE<br>MINI GAME</button><button type="button" class="building-tag tag-music" data-open="Music House" aria-label="Buka Music House">♫ MUSIC HOUSE</button>
+ <button class="enter" id="openBeeKingdom3D" style="bottom:22%;background:linear-gradient(145deg,#173f78,#071a43);color:#ffe8a1">🌍 JELAJAH DUNIA 3D</button>
  <button class="enter" id="enterColony">✦ MASUK KOLONI ✦</button>
 </section>
 <section class="lower">
@@ -312,6 +313,7 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden}
   send('navigate',{page:'information'});
  }));
  document.getElementById('enterColony').addEventListener('click',()=>send('navigate',{page:'kingdom'}));
+ document.getElementById('openBeeKingdom3D').addEventListener('click',()=>{window.location.href='bee-kingdom-3d.html'});
  sync();
  send('home-ready');
 })();</script>
