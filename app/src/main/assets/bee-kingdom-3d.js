@@ -8,8 +8,8 @@ let engine,scene,camera,avatar,interior=false,houseInterior=[],houseExterior=[],
 try{
  engine=new BABYLON.Engine(canvas,true,{preserveDrawingBuffer:true,stencil:true,adaptToDeviceRatio:true},true);
  scene=new BABYLON.Scene(engine);scene.clearColor=new BABYLON.Color4(.40,.72,.88,1);
- camera=new BABYLON.ArcRotateCamera("kingdomCamera",-Math.PI/2,1.12,31,new BABYLON.Vector3(0,1.6,-2),scene);
- camera.attachControl(canvas,true);camera.lowerRadiusLimit=15;camera.upperRadiusLimit=42;camera.lowerBetaLimit=.62;camera.upperBetaLimit=1.38;camera.wheelPrecision=65;camera.panningSensibility=0;
+ camera=new BABYLON.ArcRotateCamera("kingdomCamera",Math.PI/2,1.18,34,new BABYLON.Vector3(0,1.8,-3),scene);
+ camera.attachControl(canvas,true);camera.lowerRadiusLimit=18;camera.upperRadiusLimit=48;camera.lowerBetaLimit=.62;camera.upperBetaLimit=1.38;camera.wheelPrecision=65;camera.panningSensibility=0;
  const hemi=new BABYLON.HemisphericLight("softSky",new BABYLON.Vector3(0,1,0),scene);hemi.intensity=.82;hemi.groundColor=new BABYLON.Color3(.26,.34,.22);
  const sun=new BABYLON.DirectionalLight("goldenSun",new BABYLON.Vector3(-.5,-1,.35),scene);sun.position=new BABYLON.Vector3(12,18,-8);sun.intensity=1.15;
  const mat=(name,color,rough=.8)=>{const m=new BABYLON.StandardMaterial(name,scene);m.diffuseColor=BABYLON.Color3.FromHexString(color);m.specularColor=new BABYLON.Color3(.12,.12,.12);m.roughness=rough;return m;};
@@ -19,9 +19,9 @@ try{
  const road=BABYLON.MeshBuilder.CreateGround("royalPath",{width:5,height:27},scene);road.position.set(0,-.12,4);road.material=path;
  const cross=BABYLON.MeshBuilder.CreateGround("crossPath",{width:25,height:3.2},scene);cross.position.set(0,-.11,1);cross.material=path;
  const pond=BABYLON.MeshBuilder.CreateCylinder("royalPond",{diameter:7,height:.18,tessellation:48},scene);pond.position.set(-12,-.05,-5);pond.material=water;
- const palace=BABYLON.MeshBuilder.CreateBox("honeyCastle",{width:8,height:5,depth:5},scene);palace.position.set(0,2.3,-11);palace.material=cream;
- const roof=BABYLON.MeshBuilder.CreateCylinder("castleRoof",{diameterTop:0,diameterBottom:10,height:3,tessellation:4},scene);roof.rotation.y=Math.PI/4;roof.position.set(0,6.25,-11);roof.material=navy;
- for(let i=-1;i<=1;i++){const tower=BABYLON.MeshBuilder.CreateCylinder("tower"+i,{diameter:1.5,height:6,tessellation:12},scene);tower.position.set(i*3,3,-11);tower.material=gold;const cap=BABYLON.MeshBuilder.CreateCylinder("towerCap"+i,{diameterTop:0,diameterBottom:2,height:1.8,tessellation:12},scene);cap.position.set(i*3,6.9,-11);cap.material=navy;}
+ const palace=BABYLON.MeshBuilder.CreateBox("honeyCastle",{width:7,height:4.4,depth:4.5},scene);palace.position.set(0,2.05,-11);palace.material=cream;
+ const roof=BABYLON.MeshBuilder.CreateCylinder("castleRoof",{diameterTop:0,diameterBottom:8.2,height:2.5,tessellation:4},scene);roof.rotation.y=Math.PI/4;roof.position.set(0,5.55,-11);roof.material=navy;
+ for(let i=-1;i<=1;i++){const tower=BABYLON.MeshBuilder.CreateCylinder("tower"+i,{diameter:1.5,height:6,tessellation:12},scene);tower.position.set(i*2.65,2.7,-11);tower.material=gold;const cap=BABYLON.MeshBuilder.CreateCylinder("towerCap"+i,{diameterTop:0,diameterBottom:2,height:1.8,tessellation:12},scene);cap.position.set(i*2.65,6.0,-11);cap.material=navy;}
  // Decorative trees: low-poly trunks and layered foliage.
  for(let i=0;i<18;i++){const a=i*Math.PI*2/18,r=15+(i%3)*1.3,x=Math.cos(a)*r,z=Math.sin(a)*r;const trunk=BABYLON.MeshBuilder.CreateCylinder("treeTrunk"+i,{height:2.1,diameter:.48},scene);trunk.position.set(x,.9,z);trunk.material=wood;for(let k=0;k<3;k++){const crown=BABYLON.MeshBuilder.CreateSphere("treeCrown"+i+"_"+k,{diameter:2.5-k*.35,segments:8},scene);crown.position.set(x,.9+k*.8,z);crown.material=leaf;}}
  // House exterior and enterable interior are real 3D meshes.
@@ -46,13 +46,13 @@ try{
  const wingMat=mat("wings","#e5f6ff",.2);for(const x of [-.68,.68]){const wing=BABYLON.MeshBuilder.CreateSphere("wing",{diameter:.65},scene);wing.parent=avatar;wing.position.set(x,1.35,-.22);wing.scaling.set(.55,.15,1);wing.material=wingMat;}
  avatar.position.set(0,0,5);
  // Clouds and glowing beacon add environmental depth.
- for(let i=0;i<6;i++){const cloud=BABYLON.MeshBuilder.CreateSphere("cloud"+i,{diameter:2.4,segments:8},scene);cloud.position.set(-17+i*6,10+(i%2)*1.5,-17-(i%3)*2);cloud.scaling.set(1.8,.45,.8);cloud.material=white;}
+ for(let i=0;i<6;i++){const cloud=BABYLON.MeshBuilder.CreateSphere("cloud"+i,{diameter:1.7,segments:8},scene);cloud.position.set(-18+i*7,15+(i%2)*1.5,-24-(i%3)*2);cloud.scaling.set(1.35,.35,.65);cloud.material=white;}
  const beacon=BABYLON.MeshBuilder.CreateSphere("kingdomBeacon",{diameter:.6},scene);beacon.position.set(0,7,-11);beacon.material=gold;
  const shadows=new BABYLON.ShadowGenerator(1024,sun);shadows.useBlurExponentialShadowMap=true;shadows.blurKernel=16;[palace,house,houseRoof,door,avatar.getChildMeshes()[0],...scene.meshes.filter(m=>m.name.startsWith("treeTrunk"))].forEach(m=>shadows.addShadowCaster(m));
  ground.receiveShadows=true;platform.receiveShadows=true;road.receiveShadows=true;cross.receiveShadows=true;
  scene.onBeforeRenderObservable.add(()=>{const dt=Math.min(engine.getDeltaTime()/1000,.05);if(!interior&&(Math.abs(move.x)+Math.abs(move.y)>.02)){const forward=new BABYLON.Vector3(Math.sin(camera.alpha),0,Math.cos(camera.alpha));const right=new BABYLON.Vector3(forward.z,0,-forward.x);const dir=forward.scale(-move.y).add(right.scale(move.x));if(dir.lengthSquared()>.001){dir.normalize();avatar.position.addInPlace(dir.scale(dt*4.2));avatar.rotation.y=Math.atan2(dir.x,dir.z);}}head.position.y=1.75+Math.sin(performance.now()*.004)*.035;});
  document.getElementById("enterHouse").addEventListener("click",()=>{interior=!interior;houseExterior.forEach(m=>m.setEnabled(!interior));houseInterior.forEach(m=>m.setEnabled(interior));if(interior){avatar.position.set(8,0,-3);camera.setTarget(new BABYLON.Vector3(8,1,-3));camera.radius=11;document.getElementById("enterHouse").textContent="KELUAR RUMAH";statusEl.textContent="Di dalam Rumah Anggota";}else{avatar.position.set(8,0,1);camera.setTarget(new BABYLON.Vector3(0,1.6,-2));camera.radius=31;document.getElementById("enterHouse").textContent="MASUK RUMAH";statusEl.textContent="Unity Empire · Bee Kingdom";}});
- document.getElementById("resetCamera").addEventListener("click",()=>{camera.alpha=-Math.PI/2;camera.beta=1.12;camera.radius=31;camera.setTarget(new BABYLON.Vector3(0,1.6,-2));});
+ document.getElementById("resetCamera").addEventListener("click",()=>{camera.alpha=Math.PI/2;camera.beta=1.18;camera.radius=34;camera.setTarget(new BABYLON.Vector3(0,1.8,-3));});
  const joy=document.getElementById("joystick"),stick=document.getElementById("stick");let pointer=null;
  joy.addEventListener("pointerdown",e=>{pointer=e.pointerId;joy.setPointerCapture(pointer);updateJoy(e);});
  joy.addEventListener("pointermove",e=>{if(pointer===e.pointerId)updateJoy(e);});
