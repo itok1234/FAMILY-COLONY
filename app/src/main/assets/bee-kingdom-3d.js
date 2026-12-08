@@ -34,6 +34,44 @@ try{
  for(let i=-1;i<=1;i++){const tower=BABYLON.MeshBuilder.CreateCylinder("tower"+i,{diameter:1.15,height:4.2,tessellation:12},scene);tower.position.set(i*2.05,1.95,-12);tower.material=gold;const cap=BABYLON.MeshBuilder.CreateCylinder("towerCap"+i,{diameterTop:0,diameterBottom:1.55,height:1.35,tessellation:12},scene);cap.position.set(i*2.05,4.05,-12);cap.material=navy;}
  // Decorative trees: low-poly trunks and layered foliage.
  for(let i=0;i<18;i++){const a=i*Math.PI*2/18,r=15+(i%3)*1.3,x=Math.cos(a)*r,z=Math.sin(a)*r;const trunk=BABYLON.MeshBuilder.CreateCylinder("treeTrunk"+i,{height:2.1,diameter:.48},scene);trunk.position.set(x,.9,z);trunk.material=wood;for(let k=0;k<3;k++){const crown=BABYLON.MeshBuilder.CreateSphere("treeCrown"+i+"_"+k,{diameter:2.5-k*.35,segments:8},scene);crown.position.set(x,.9+k*.8,z);crown.material=leaf;}}
+ // Four distinct walk-up colony landmarks give the kingdom a real explorable village layout.
+ const villageTrim=mat("village gold trim","#d8a747"),villageStone=mat("village warm stone","#d8bd8b"),villageBlue=mat("village blue glass","#4e9dbb",.25),villageRoof=mat("village deep blue roof","#153c70");
+ function createColonyBuilding(name,x,z,accent,roofMaterial){
+  const root=new BABYLON.TransformNode(name+"Root",scene);root.position.set(x,0,z);
+  const body=BABYLON.MeshBuilder.CreateBox(name+"Facade",{width:3.8,height:2.35,depth:2.9},scene);body.parent=root;body.position.y=1.18;body.material=villageStone;
+  const base=BABYLON.MeshBuilder.CreateBox(name+"Foundation",{width:4.05,height:.24,depth:3.12},scene);base.parent=root;base.position.y=.12;base.material=villageTrim;
+  const roofMesh=BABYLON.MeshBuilder.CreateCylinder(name+"Roof",{diameterTop:0,diameterBottom:4.8,height:1.55,tessellation:4},scene);roofMesh.parent=root;roofMesh.rotation.y=Math.PI/4;roofMesh.position.y=3.05;roofMesh.material=roofMaterial;
+  const roofEdge=BABYLON.MeshBuilder.CreateBox(name+"RoofEdge",{width:4.1,height:.16,depth:3.15},scene);roofEdge.parent=root;roofEdge.position.y=2.32;roofEdge.material=villageTrim;
+  const doorMesh=BABYLON.MeshBuilder.CreateBox(name+"Door",{width:.9,height:1.65,depth:.13},scene);doorMesh.parent=root;doorMesh.position.set(0,.95,1.49);doorMesh.material=wood;
+  const doorFrame=BABYLON.MeshBuilder.CreateBox(name+"DoorFrame",{width:1.15,height:1.88,depth:.09},scene);doorFrame.parent=root;doorFrame.position.set(0,1,1.55);doorFrame.material=villageTrim;
+  for(const wx of [-1.2,1.2]){
+   const glassMesh=BABYLON.MeshBuilder.CreateBox(name+"WindowGlass",{width:.62,height:.72,depth:.08},scene);glassMesh.parent=root;glassMesh.position.set(wx,1.65,1.49);glassMesh.material=villageBlue;
+   const sill=BABYLON.MeshBuilder.CreateBox(name+"WindowSill",{width:.82,height:.12,depth:.18},scene);sill.parent=root;sill.position.set(wx,1.22,1.55);sill.material=villageTrim;
+   const mullion=BABYLON.MeshBuilder.CreateBox(name+"WindowMullion",{width:.07,height:.68,depth:.1},scene);mullion.parent=root;mullion.position.set(wx,1.65,1.56);mullion.material=villageTrim;
+  }
+  for(const px of [-1.62,1.62]){const post=BABYLON.MeshBuilder.CreateCylinder(name+"PorchPost",{height:2.2,diameter:.18,tessellation:10},scene);post.parent=root;post.position.set(px,1.12,1.42);post.material=villageTrim;}
+  const step=BABYLON.MeshBuilder.CreateBox(name+"EntranceStep",{width:2.1,height:.16,depth:.65},scene);step.parent=root;step.position.set(0,.08,1.9);step.material=path;
+  const plaque=BABYLON.MeshBuilder.CreateBox(name+"RoyalPlaque",{width:1.5,height:.34,depth:.1},scene);plaque.parent=root;plaque.position.set(0,2.42,1.52);plaque.material=accent;
+  const crest=BABYLON.MeshBuilder.CreateSphere(name+"Crest",{diameter:.34,segments:10},scene);crest.parent=root;crest.position.set(0,2.9,1.54);crest.material=villageTrim;
+  return root;
+ }
+ createColonyBuilding("CommunityChatHouse",-9,-7,mat("chat house amber","#d39b45"),villageRoof);
+ createColonyBuilding("ColonyHall",9,-8,mat("colony hall royal","#e4c36e"),navy);
+ createColonyBuilding("ArcadeMiniGame",-10,2,mat("arcade house teal","#3c9a9c"),mat("arcade roof","#263d79"));
+ createColonyBuilding("MusicHouse",10,2,mat("music house rose","#c77b83"),mat("music roof","#3c315f"));
+ // Branching stone walkways and lanterns connect the landmarks to the central avenue.
+ for(const [x,z,w,d] of [[-7,-2,2.1,8],[7,-2,2.1,8],[-7,4,5,1.8],[7,4,5,1.8]]){
+  const branch=BABYLON.MeshBuilder.CreateGround("villageWalkway",{width:w,height:d},scene);branch.position.set(x,-.105,z);branch.material=path;
+ }
+ for(const [x,z] of [[-7,-4],[7,-4],[-8,5],[8,5]]){
+  const pole=BABYLON.MeshBuilder.CreateCylinder("royalLanternPost",{height:2.25,diameter:.12},scene);pole.position.set(x,1.1,z);pole.material=wood;
+  const lampGlass=BABYLON.MeshBuilder.CreateSphere("royalLantern",{diameter:.48,segments:10},scene);lampGlass.position.set(x,2.32,z);lampGlass.material=gold;
+  const lampLight=new BABYLON.PointLight("lanternGlow",new BABYLON.Vector3(x,2.35,z),scene);lampLight.diffuse=new BABYLON.Color3(1,.72,.3);lampLight.intensity=.32;lampLight.range=5;
+ }
+ // A crown and antennae make the player bee distinct from a plain sphere.
+ const crownBase=BABYLON.MeshBuilder.CreateCylinder("avatarCrownBase",{diameter:.62,height:.12,tessellation:16},scene);crownBase.parent=avatar;crownBase.position.set(0,2.2,.1);crownBase.material=castleGold;
+ for(let i=0;i<3;i++){const point=BABYLON.MeshBuilder.CreateCylinder("avatarCrownPoint",{diameterTop:0,diameterBottom:.16,height:.42,tessellation:6},scene);point.parent=avatar;point.position.set((i-1)*.22,2.45,.1);point.material=gold;}
+ for(const x of [-.16,.16]){const antenna=BABYLON.MeshBuilder.CreateCylinder("avatarAntenna",{diameter:.045,height:.38},scene);antenna.parent=avatar;antenna.position.set(x,2.18,.2);antenna.rotation.z=x<0?-.28:.28;antenna.material=stripeMat;const tip=BABYLON.MeshBuilder.CreateSphere("avatarAntennaTip",{diameter:.13,segments:8},scene);tip.parent=avatar;tip.position.set(x*1.3,2.38,.2);tip.material=gold;}
  // House exterior and enterable interior are real 3D meshes.
  const house=BABYLON.MeshBuilder.CreateBox("memberHouse",{width:4.1,height:2.8,depth:3.3},scene);house.position.set(8,1.32,-3);house.material=cream;houseExterior.push(house);
  const houseRoof=BABYLON.MeshBuilder.CreateCylinder("memberHouseRoof",{diameterTop:0,diameterBottom:5.6,height:1.9,tessellation:4},scene);houseRoof.rotation.y=Math.PI/4;houseRoof.position.set(8,3.65,-3);houseRoof.material=gold;houseExterior.push(houseRoof);
