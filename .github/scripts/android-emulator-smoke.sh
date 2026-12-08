@@ -4,7 +4,8 @@ set -euo pipefail
 APK="${FC_EMULATOR_APK:-${RUNNER_TEMP}/family-colony-debug.apk}"
 PACKAGE="${FC_EMULATOR_PACKAGE:-com.cdl.familycolonyv5d.onlinetest2}"
 ARTIFACTS="${GITHUB_WORKSPACE}/artifacts"
-SCREENSHOT="${ARTIFACTS}/family-colony-android11-emulator.png"
+SCREENSHOT="${ARTIFACTS}/family-colony-android11-home.png"
+WORLD_SCREENSHOT="${ARTIFACTS}/family-colony-android11-world.png"
 
 echo "EMULATOR_APK_PATH=$APK"
 test -s "$APK"
@@ -12,8 +13,8 @@ ls -lh "$APK"
 
 adb install -r "$APK"
 # Launch the known exported entry activity directly; monkey package discovery can fail on suffixed debug variants.
-adb shell am start -W -n "$PACKAGE/com.cdl.familycolonyv5d.MainActivity" --ez fc_test_scene true
-sleep 12
+adb shell am start -W -n "$PACKAGE/com.cdl.familycolonyv5d.MainActivity"
+sleep 15
 # Process/activity inspection is diagnostic only: Android may report a valid
 # foreground launch before pidof/dumpsys output settles on cold emulator boots.
 mkdir -p "$ARTIFACTS"
@@ -23,10 +24,23 @@ adb shell dumpsys activity activities > "$ARTIFACTS/activity.txt" 2>&1 || true
 # Capture the actual device framebuffer directly; avoid adb pull and pip/Pillow
 # dependencies so evidence survives even when WebView diagnostics are unavailable.
 adb exec-out screencap -p > "$SCREENSHOT"
+# Also exercise the dedicated Babylon scene entry after confirming the real launcher opens the home.
+adb shell am force-stop "$PACKAGE"
+adb shell am start -W -n "$PACKAGE/com.cdl.familycolonyv5d.MainActivity" --ez fc_test_scene true
+sleep 10
+adb exec-out screencap -p > "$WORLD_SCREENSHOT"
 adb logcat -d -s FCWebView:V '*:S' > "$ARTIFACTS/fc-webview.log" || true
 adb logcat -d > "$ARTIFACTS/android-full.log" || true
 adb shell dumpsys webviewupdate > "$ARTIFACTS/webview-provider.txt" 2>&1 || true
 cat "$ARTIFACTS/fc-webview.log"
+if ! grep -q "PAGE_FINISHED file:///android_asset/index.html" "$ARTIFACTS/fc-webview.log"; then
+  echo "ERROR: launcher did not finish loading the FAMILY COLONY home page"
+  exit 1
+fi
+if ! grep -q "Babylon.js v" "$ARTIFACTS/fc-webview.log"; then
+  echo "ERROR: Babylon.js WebGL runtime was not observed in Android WebView logs"
+  exit 1
+fi
 if ! grep -q "PAGE_FINISHED" "$ARTIFACTS/fc-webview.log"; then
   echo "WARNING: WebView PAGE_FINISHED callback missing; screenshot and full logs retained"
 fi
