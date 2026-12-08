@@ -68,10 +68,6 @@ try{
   const lampGlass=BABYLON.MeshBuilder.CreateSphere("royalLantern",{diameter:.48,segments:10},scene);lampGlass.position.set(x,2.32,z);lampGlass.material=gold;
   const lampLight=new BABYLON.PointLight("lanternGlow",new BABYLON.Vector3(x,2.35,z),scene);lampLight.diffuse=new BABYLON.Color3(1,.72,.3);lampLight.intensity=.32;lampLight.range=5;
  }
- // A crown and antennae make the player bee distinct from a plain sphere.
- const crownBase=BABYLON.MeshBuilder.CreateCylinder("avatarCrownBase",{diameter:.62,height:.12,tessellation:16},scene);crownBase.parent=avatar;crownBase.position.set(0,2.2,.1);crownBase.material=castleGold;
- for(let i=0;i<3;i++){const point=BABYLON.MeshBuilder.CreateCylinder("avatarCrownPoint",{diameterTop:0,diameterBottom:.16,height:.42,tessellation:6},scene);point.parent=avatar;point.position.set((i-1)*.22,2.45,.1);point.material=gold;}
- for(const x of [-.16,.16]){const antenna=BABYLON.MeshBuilder.CreateCylinder("avatarAntenna",{diameter:.045,height:.38},scene);antenna.parent=avatar;antenna.position.set(x,2.18,.2);antenna.rotation.z=x<0?-.28:.28;antenna.material=stripeMat;const tip=BABYLON.MeshBuilder.CreateSphere("avatarAntennaTip",{diameter:.13,segments:8},scene);tip.parent=avatar;tip.position.set(x*1.3,2.38,.2);tip.material=gold;}
  // House exterior and enterable interior are real 3D meshes.
  const house=BABYLON.MeshBuilder.CreateBox("memberHouse",{width:4.1,height:2.8,depth:3.3},scene);house.position.set(8,1.32,-3);house.material=cream;houseExterior.push(house);
  const houseRoof=BABYLON.MeshBuilder.CreateCylinder("memberHouseRoof",{diameterTop:0,diameterBottom:5.6,height:1.9,tessellation:4},scene);houseRoof.rotation.y=Math.PI/4;houseRoof.position.set(8,3.65,-3);houseRoof.material=gold;houseExterior.push(houseRoof);
@@ -103,6 +99,11 @@ try{
  const eyeMat=mat("eyes","#17243a");for(const x of [-.18,.18]){const eye=BABYLON.MeshBuilder.CreateSphere("eye",{diameter:.09},scene);eye.parent=avatar;eye.position.set(x,1.82,.49);eye.material=eyeMat;}
  const wingMat=mat("wings","#e5f6ff",.2);for(const x of [-.68,.68]){const wing=BABYLON.MeshBuilder.CreateSphere("wing",{diameter:.65},scene);wing.parent=avatar;wing.position.set(x,1.35,-.22);wing.scaling.set(.55,.15,1);wing.material=wingMat;wings.push(wing);}
  avatar.position.set(0,0,5.5);avatar.scaling.setAll(.88);
+ // A crown and antennae make the player bee distinct from a plain sphere.
+ const crownBase=BABYLON.MeshBuilder.CreateCylinder("avatarCrownBase",{diameter:.62,height:.12,tessellation:16},scene);crownBase.parent=avatar;crownBase.position.set(0,2.2,.1);crownBase.material=castleGold;
+ for(let i=0;i<3;i++){const point=BABYLON.MeshBuilder.CreateCylinder("avatarCrownPoint",{diameterTop:0,diameterBottom:.16,height:.42,tessellation:6},scene);point.parent=avatar;point.position.set((i-1)*.22,2.45,.1);point.material=gold;}
+ for(const x of [-.16,.16]){const antenna=BABYLON.MeshBuilder.CreateCylinder("avatarAntenna",{diameter:.045,height:.38},scene);antenna.parent=avatar;antenna.position.set(x,2.18,.2);antenna.rotation.z=x<0?-.28:.28;antenna.material=stripeMat;const tip=BABYLON.MeshBuilder.CreateSphere("avatarAntennaTip",{diameter:.13,segments:8},scene);tip.parent=avatar;tip.position.set(x*1.3,2.38,.2);tip.material=gold;}
+
  // Clouds and glowing beacon add environmental depth.
  for(let i=0;i<6;i++){const cloud=BABYLON.MeshBuilder.CreateSphere("cloud"+i,{diameter:1.7,segments:8},scene);cloud.position.set(-18+i*7,15+(i%2)*1.5,-24-(i%3)*2);cloud.scaling.set(1.35,.35,.65);cloud.material=white;}
  const beacon=BABYLON.MeshBuilder.CreateSphere("kingdomBeacon",{diameter:.6},scene);beacon.position.set(0,5.05,-12);beacon.material=gold;
