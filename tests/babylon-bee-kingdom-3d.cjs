@@ -31,6 +31,8 @@ const { chromium } = require("playwright");
   await page.mouse.down();await page.mouse.move(box.x+box.width/2+36,box.y+box.height/2-4,{steps:4});await page.waitForTimeout(450);await page.mouse.up();
   const after=await page.evaluate(()=>({x:window.FC3D.avatar.position.x,z:window.FC3D.avatar.position.z}));
   assert.ok(Math.hypot(after.x-before.x,after.z-before.z)>.15,"Virtual joystick must move the 3D avatar");
+  const hud=await page.evaluate(()=>{const a=document.querySelector("#title").getBoundingClientRect(),b=document.querySelector("#backHome").getBoundingClientRect();return {title:{top:a.top,bottom:a.bottom,left:a.left,right:a.right},back:{top:b.top,bottom:b.bottom,left:b.left,right:b.right}};});
+  assert.ok(hud.back.bottom<=hud.title.top||hud.back.top>=hud.title.bottom,"Back-to-home control must not overlap the title: "+JSON.stringify(hud));
   await page.locator("#resetCamera").click();
   const framing=await page.evaluate(()=>{const s=window.FC3D.scene,c=window.FC3D.camera,a=window.FC3D.avatar;const p=BABYLON.Vector3.Project(a.position.add(new BABYLON.Vector3(0,1.2,0)),BABYLON.Matrix.Identity(),s.getTransformMatrix(),c.viewport.toGlobal(s.getEngine().getRenderWidth(),s.getEngine().getRenderHeight()));return {x:p.x/s.getEngine().getRenderWidth(),y:p.y/s.getEngine().getRenderHeight()};});
   assert.ok(framing.x>.2&&framing.x<.8&&framing.y>.15&&framing.y<.85,"Bee avatar must be framed inside the central visible area: "+JSON.stringify(framing));
