@@ -43,7 +43,17 @@ try{
  const porch=BABYLON.MeshBuilder.CreateBox("housePorch",{width:2.6,height:.18,depth:1.1},scene);porch.position.set(8,.18,-.85);porch.material=path;houseExterior.push(porch);
  const houseBadge=BABYLON.MeshBuilder.CreateSphere("houseHoneyBadge",{diameter:.62,segments:12},scene);houseBadge.position.set(8,2.85,-1.29);houseBadge.scaling.y=.72;houseBadge.material=gold;houseExterior.push(houseBadge);
  const floor=BABYLON.MeshBuilder.CreateGround("houseInteriorFloor",{width:8,height:7},scene);floor.position.set(8,-.02,-3);floor.material=path;houseInterior.push(floor);
- for(const [x,z,w,d] of [[8,-6,8,.25],[8,0,8,.25],[4,-3,.25,6],[12,-3,.25,6]]){const wall=BABYLON.MeshBuilder.CreateBox("interiorWall",{width:w,height:3,depth:d},scene);wall.position.set(x,1.5,z);wall.material=cream;houseInterior.push(wall);}
+ // Three open-sided interior walls leave the front readable from the doorway.
+ for(const [x,z,w,d] of [[8,-6,8,.25],[4,-3,.25,6],[12,-3,.25,6]]){const wall=BABYLON.MeshBuilder.CreateBox("interiorWall",{width:w,height:3,depth:d},scene);wall.position.set(x,1.5,z);wall.material=cream;houseInterior.push(wall);}
+ const rug=BABYLON.MeshBuilder.CreateGround("honeyRug",{width:3.8,height:2.5},scene);rug.position.set(8,.035,-3.5);rug.material=mat("rug deep blue","#174578");houseInterior.push(rug);
+ const bedBase=BABYLON.MeshBuilder.CreateBox("bedBase",{width:2.1,height:.42,depth:2.5},scene);bedBase.position.set(6.2,.25,-4.5);bedBase.material=wood;houseInterior.push(bedBase);
+ const mattress=BABYLON.MeshBuilder.CreateBox("bedMattress",{width:2.0,height:.28,depth:2.35},scene);mattress.position.set(6.2,.58,-4.5);mattress.material=cream;houseInterior.push(mattress);
+ const pillow=BABYLON.MeshBuilder.CreateBox("bedPillow",{width:1.25,height:.18,depth:.55},scene);pillow.position.set(6.2,.79,-5.25);pillow.material=white;houseInterior.push(pillow);
+ const shelf=BABYLON.MeshBuilder.CreateBox("wallShelf",{width:2.1,height:.16,depth:.42},scene);shelf.position.set(9.8,2.0,-5.72);shelf.material=wood;houseInterior.push(shelf);
+ for(let k=0;k<3;k++){const book=BABYLON.MeshBuilder.CreateBox("shelfBook"+k,{width:.28,height:.58,depth:.3},scene);book.position.set(9.15+k*.55,2.35,-5.72);book.material=k===1?gold:navy;houseInterior.push(book);}
+ const lamp=BABYLON.MeshBuilder.CreateCylinder("floorLamp",{height:1.55,diameter:.12},scene);lamp.position.set(10.8,.78,-1.8);lamp.material=gold;houseInterior.push(lamp);
+ const shade=BABYLON.MeshBuilder.CreateCylinder("lampShade",{height:.42,diameterTop:.28,diameterBottom:.72,tessellation:12},scene);shade.position.set(10.8,1.62,-1.8);shade.material=gold;houseInterior.push(shade);
+ const chair=BABYLON.MeshBuilder.CreateBox("readingChair",{width:.9,height:.85,depth:.9},scene);chair.position.set(9.2,.48,-1.8);chair.material=wood;houseInterior.push(chair);
  const table=BABYLON.MeshBuilder.CreateBox("honeyTable",{width:2.2,height:.25,depth:1.2},scene);table.position.set(8,.9,-3);table.material=wood;houseInterior.push(table);
  const leg=BABYLON.MeshBuilder.CreateCylinder("tableLeg",{height:1,diameter:.18},scene);leg.position.set(8,.4,-3);leg.material=wood;houseInterior.push(leg);
  houseInterior.forEach(m=>m.setEnabled(false));
