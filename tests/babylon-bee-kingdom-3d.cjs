@@ -32,6 +32,8 @@ const { chromium } = require("playwright");
   const after=await page.evaluate(()=>({x:window.FC3D.avatar.position.x,z:window.FC3D.avatar.position.z}));
   assert.ok(Math.hypot(after.x-before.x,after.z-before.z)>.15,"Virtual joystick must move the 3D avatar");
   await page.locator("#resetCamera").click();
+  const framing=await page.evaluate(()=>{const s=window.FC3D.scene,c=window.FC3D.camera,a=window.FC3D.avatar;const p=BABYLON.Vector3.Project(a.position.add(new BABYLON.Vector3(0,1.2,0)),BABYLON.Matrix.Identity(),s.getTransformMatrix(),c.viewport.toGlobal(s.getEngine().getRenderWidth(),s.getEngine().getRenderHeight()));return {x:p.x/s.getEngine().getRenderWidth(),y:p.y/s.getEngine().getRenderHeight()};});
+  assert.ok(framing.x>.2&&framing.x<.8&&framing.y>.15&&framing.y<.85,"Bee avatar must be framed inside the central visible area: "+JSON.stringify(framing));
   await page.screenshot({path:"artifacts/babylon-bee-kingdom-3d.png"});
   assert.deepEqual(errors,[],"Browser runtime must not emit uncaught errors");
   console.log("PASS: Babylon.js WebGL scene, "+initial.objects+" 3D meshes, avatar joystick movement, enter/exit house, camera reset.");
