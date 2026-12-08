@@ -13,7 +13,7 @@ assert.ok(!appSource.includes('["Kepsuk","Deputi","Admin","Developer"].includes(
 assert.ok(appSource.includes('["world","✧","Beranda Bee Kingdom","Beranda utama 2.5D — jelajahi kerajaan Bee Kingdom."]'));
 assert.ok(appSource.includes("world3DEnabled:false"), "Legacy 3D World must remain disabled during migration");
 const homeSource = require("node:fs").readFileSync("app/src/main/assets/bee-kingdom-home.html", "utf8");
-assert.ok(homeSource.includes('data-render-mode="2.5d"'), "Android home must use stable layered SVG/CSS renderer");
+assert.ok(homeSource.includes('data-render-mode="3d"'), "Android home must mount the Babylon 3D renderer");
 assert.ok(!homeSource.includes("bee-kingdom-playcanvas.js"), "WebGL runtime must not block stable Android home");
 const activitySource = require("node:fs").readFileSync("app/src/main/java/com/cdl/familycolonyv5d/MainActivity.java", "utf8");
 assert.ok(!homeSource.includes("godot"), "Active Bee Kingdom home must not depend on Godot");
@@ -31,7 +31,8 @@ async function openApp(browser, seedStore = null) {
   await page.goto(INDEX, { waitUntil: "domcontentloaded" });
   assert.ok(await page.locator("body").evaluate(el => el.classList.contains("bee-home-shell")), "Cold launch must activate full-screen Bee Kingdom shell");
   const frame = page.frameLocator("iframe.bee-home-frame");
-  await frame.locator(".world-art").waitFor({ state: "visible" });
+  await frame.locator("iframe.world-3d-frame").waitFor({ state: "visible" });
+  await frame.frameLocator("iframe.world-3d-frame").locator("#renderCanvas").waitFor({ state: "visible" });
   return { page, frame };
 }
 
@@ -52,10 +53,10 @@ async function checkBuilding(browser, label, expectedText) {
     // Beranda acuan must be the visible initial screen, not a legacy login/dashboard.
     const { page, frame } = await openApp(browser);
     assert.match(await frame.locator(".brand").innerText(), /FAMILY COLONY/);
-    assert.equal(await frame.locator(".world-art").count(), 1);
-    assert.equal(await frame.locator("#beeKingdom3D").count(), 0, "Stable renderer must not create a WebGL canvas");
-    assert.equal(await frame.locator(".world").getAttribute("data-render-mode"), "2.5d");
-    assert.notEqual(await frame.locator(".world").evaluate(el => getComputedStyle(el, "::after").content), "none");
+    assert.equal(await frame.locator(".world-art").count(), 1, "Legacy SVG is retained only as hidden fallback");
+    assert.equal(await frame.locator(".world").getAttribute("data-render-mode"), "3d");
+    assert.equal(await frame.locator("iframe.world-3d-frame").isVisible(), true);
+    assert.equal(await frame.frameLocator("iframe.world-3d-frame").locator("#renderCanvas").isVisible(), true, "Home must display the live Babylon WebGL canvas");
     assert.equal(await frame.locator(".building-tag").count(), 4);
     assert.equal(await frame.locator(".bottomnav button").count(), 6);
     assert.equal(await page.locator("#landing iframe").isVisible(), true);
@@ -85,9 +86,8 @@ async function checkBuilding(browser, label, expectedText) {
     {
       const { page, frame } = await openApp(browser);
       await frame.locator("#enterColony").click();
-      await page.locator("#workspace:not(.hidden)").waitFor();
-      await page.locator("#pageContent").getByText("Selamat Datang di Koloni", { exact: true }).first().waitFor();
-      assert.equal(await page.locator("#topUser").innerText(), "Tamu Koloni · Tamu");
+      await frame.locator("#title").waitFor({ state: "visible" });
+      assert.equal(await frame.locator("#title").innerText(), "🐝 BEE KINGDOM 3D", "Masuk Koloni must enter the real Babylon world");
       await page.close();
     }
 
@@ -95,7 +95,7 @@ async function checkBuilding(browser, label, expectedText) {
     // This is a navigation/runtime smoke check, not a claim that cloud sync is complete.
     {
       const { page, frame } = await openApp(browser);
-      await frame.locator("#enterColony").click();
+      await frame.locator('button[data-open="Colony Hall"]').click();
       await page.locator("#workspace:not(.hidden)").waitFor();
       const guestModules = [
         ["kingdom", "Selamat Datang di Koloni"],
@@ -133,7 +133,7 @@ async function checkBuilding(browser, label, expectedText) {
     // Exercise two real guest interactions, not just opening their pages.
     {
       const { page, frame } = await openApp(browser);
-      await frame.locator("#enterColony").click();
+      await frame.locator('button[data-open="Colony Hall"]').click();
       await page.locator("#workspace:not(.hidden)").waitFor();
 
       await page.locator(`#sideNav button[onclick="navigate('groupChat')"]`).click();
@@ -167,7 +167,7 @@ async function checkBuilding(browser, label, expectedText) {
         members: [preservedMember],
         dataPreservationSentinel: "keep-existing-records"
       });
-      await frame.locator("#enterColony").click();
+      await frame.locator('button[data-open="Colony Hall"]').click();
       await page.locator("#workspace:not(.hidden)").waitFor();
       await page.locator("#sideNav .navbtn").filter({ hasText: "Pengaturan" }).click();
       const afterNavigation = await page.evaluate(() =>
@@ -177,7 +177,8 @@ async function checkBuilding(browser, label, expectedText) {
       assert.deepEqual(afterNavigation.members, [preservedMember]);
 
       await page.reload({ waitUntil: "domcontentloaded" });
-      await page.frameLocator("iframe.bee-home-frame").locator(".world-art").waitFor({ state: "visible" });
+      await page.frameLocator("iframe.bee-home-frame").locator("iframe.world-3d-frame").waitFor({ state: "visible" });
+      await page.frameLocator("iframe.bee-home-frame").frameLocator("iframe.world-3d-frame").locator("#renderCanvas").waitFor({ state: "visible" });
       const afterReload = await page.evaluate(() =>
         JSON.parse(localStorage.getItem("fc_bee_kingdom_premium_v1") || "{}")
       );
