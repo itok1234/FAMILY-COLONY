@@ -104,6 +104,7 @@ try{
  for(let i=0;i<3;i++){const point=BABYLON.MeshBuilder.CreateCylinder("avatarCrownPoint",{diameterTop:0,diameterBottom:.16,height:.42,tessellation:6},scene);point.parent=avatar;point.position.set((i-1)*.22,2.45,.1);point.material=gold;}
  for(const x of [-.16,.16]){const antenna=BABYLON.MeshBuilder.CreateCylinder("avatarAntenna",{diameter:.045,height:.38},scene);antenna.parent=avatar;antenna.position.set(x,2.18,.2);antenna.rotation.z=x<0?-.28:.28;antenna.material=stripeMat;const tip=BABYLON.MeshBuilder.CreateSphere("avatarAntennaTip",{diameter:.13,segments:8},scene);tip.parent=avatar;tip.position.set(x*1.3,2.38,.2);tip.material=gold;}
 
+
  // Clouds and glowing beacon add environmental depth.
  for(let i=0;i<6;i++){const cloud=BABYLON.MeshBuilder.CreateSphere("cloud"+i,{diameter:1.7,segments:8},scene);cloud.position.set(-18+i*7,15+(i%2)*1.5,-24-(i%3)*2);cloud.scaling.set(1.35,.35,.65);cloud.material=white;}
  const beacon=BABYLON.MeshBuilder.CreateSphere("kingdomBeacon",{diameter:.6},scene);beacon.position.set(0,5.05,-12);beacon.material=gold;
