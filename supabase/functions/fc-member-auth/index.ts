@@ -496,24 +496,37 @@ Deno.serve(async req => {
         .select("member_id,username,name,role,status,auth_user_id")
         .eq("username", username).maybeSingle();
       if (memberError || !member || !["aktif","active"].includes(String(member.status || "").trim().toLowerCase()) ||
-          String(member.role || "").trim().toLowerCase() === "developer" || member.auth_user_id) {
-        return json({ error: "member_not_eligible_or_password_already_issued" }, 409);
+          String(member.role || "").trim().toLowerCase() === "developer") {
+        return json({ error: "member_not_eligible" }, 409);
+      }
+      // Edrick's account may already have an Auth link from the earlier Developer setup.
+      // Permit only an authorized staff member to issue/reset Edrick's first Admin password;
+      // do not reset other linked members through this initial-password action.
+      if (member.auth_user_id && username !== "edrick") {
+        return json({ error: "member_password_already_issued" }, 409);
       }
       const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
       const bytes = crypto.getRandomValues(new Uint8Array(18));
       const initialPassword = Array.from(bytes, b => alphabet[b % alphabet.length]).join("");
-      const email = authEmail(username);
-      const { data: created, error: createError } = await admin.auth.admin.createUser({
-        email, password: initialPassword, email_confirm: true,
-        user_metadata: { family_colony_username: username, fc_password_issued_by: staff.member_id }
-      });
-      if (createError || !created.user) return json({ error: "member_password_issue_failed" }, 409);
-      const { data: linked, error: linkError } = await admin.from("fc_members")
-        .update({ auth_user_id: created.user.id }).eq("member_id", member.member_id).is("auth_user_id", null)
-        .select("member_id").maybeSingle();
-      if (linkError || !linked) {
-        await admin.auth.admin.deleteUser(created.user.id);
-        return json({ error: "member_password_link_failed" }, 409);
+      if (member.auth_user_id) {
+        const { error: updateError } = await admin.auth.admin.updateUserById(member.auth_user_id, {
+          password: initialPassword
+        });
+        if (updateError) return json({ error: "member_password_reset_failed" }, 409);
+      } else {
+        const email = authEmail(username);
+        const { data: created, error: createError } = await admin.auth.admin.createUser({
+          email, password: initialPassword, email_confirm: true,
+          user_metadata: { family_colony_username: username, fc_password_issued_by: staff.member_id }
+        });
+        if (createError || !created.user) return json({ error: "member_password_issue_failed" }, 409);
+        const { data: linked, error: linkError } = await admin.from("fc_members")
+          .update({ auth_user_id: created.user.id }).eq("member_id", member.member_id).is("auth_user_id", null)
+          .select("member_id").maybeSingle();
+        if (linkError || !linked) {
+          await admin.auth.admin.deleteUser(created.user.id);
+          return json({ error: "member_password_link_failed" }, 409);
+        }
       }
       return json({ ok: true, username, name: member.name, initial_password: initialPassword,
         must_change_password: true, message: "Berikan password awal ini secara pribadi kepada anggota." });
