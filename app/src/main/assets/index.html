@@ -183,6 +183,35 @@ body:not(.bee-home-shell):before{opacity:.08;background-size:54px 94px}
 pre,code,.code-block,.developer-console{background:#0b1b31;color:#e9f3ff}
 @media(prefers-reduced-motion:no-preference){.panel,.module-card,.notice,.track{transition:transform .18s ease,box-shadow .18s ease}.module-card:hover{transform:translateY(-3px);box-shadow:0 11px 0 rgba(137,91,32,.12),0 20px 34px rgba(20,52,85,.22),inset 0 1px 0 #fff}}
 
+
+/* Mobile portrait layout and clear, unblurred login surfaces. */
+.topbar,.dev-gate,.panel{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html,body{max-width:100%;overflow-x:hidden}
+#workspace,.bee-workspace,.app-layout,.content,#pageContent{min-width:0;max-width:100%}
+.fc-world-stage{position:relative;width:100%;height:calc(100dvh - 120px);min-height:440px;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#071b49}
+.fc-world-stage iframe{width:100%;height:100%;display:block;border:0}
+.fc-world-back{position:absolute;z-index:5;left:12px;top:12px}
+@media(max-width:700px){
+ body{overflow-x:hidden}
+ main{padding:12px 0 28px}
+ .shell{width:calc(100% - 20px)}
+ .app-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+ .sidebar{position:static;min-width:0;max-width:100%;overflow:hidden}
+ .side-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;overflow:visible}
+ .navbtn{width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere;padding:10px;font-size:.78rem}
+ .content{min-width:0;width:100%}
+ .cards,.two-col,.mission-grid{grid-template-columns:minmax(0,1fr)}
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .pagehead{display:block}
+ .pagehead .toolbar{margin-top:10px}
+ .panel{padding:14px}
+ .table-wrap{width:100%;max-width:100%;overflow-x:auto}
+ .table-wrap table{min-width:520px}
+ .chat-compose{flex-wrap:wrap}
+ .chat-compose textarea{flex-basis:100%;width:100%}
+ .fc-world-stage{height:calc(100dvh - 105px);min-height:420px}
+}
+
 </style>
 <script>window.FC_SUPABASE_URL="https://irwtnqekrwhgompulach.supabase.co";</script>
 </head>
@@ -435,7 +464,7 @@ function secretGateTap(){secretTapCount++;clearTimeout(secretTapTimer);secretTap
 function beeHomeSessionPayload(){const approved=Array.isArray(db.members)?db.members.filter(m=>String(m.status||"").toLowerCase()==="approved"):[];const member=session?memberRecord(session.name):null;const announcements=Array.isArray(db.announcements)?db.announcements:[];return {source:"family-colony-parent",type:"session",name:session?.name||"Tamu Koloni",role:session?.role||"Tamu",avatar:session?(db.avatar?.[session.name]||member?.avatar||"👑"):"👑",isGuest:session?.role==="Tamu",totalMembers:approved.length,activeMembers:approved.length,activityCount:Array.isArray(db.activity)?db.activity.length:0,latestAnnouncement:announcements.length?String(announcements[announcements.length-1]):"Selamat datang di Family Colony, mari tumbuh bersama!"}}
 function syncBeeHomeFrame(){const frame=document.querySelector(".bee-home-frame");if(frame?.contentWindow)frame.contentWindow.postMessage(beeHomeSessionPayload(),"*")}
 function startGuestSession(){if(session)return;session={name:"Tamu Koloni",role:"Tamu",memberId:"guest-"+Date.now(),username:"",isGuest:true};$("topUser").textContent="Tamu Koloni · TAMU";syncBeeHomeFrame()}
-window.addEventListener("message",event=>{const d=event.data;if(!d||d.source!=="family-colony-bee-home")return;
+window.addEventListener("message",event=>{const d=event.data;if(!d)return;if(d.source==="family-colony-3d"&&d.type==="back-home"){goHome();return}if(d.source!=="family-colony-bee-home")return;
  if(d.type==="home-ready"){syncBeeHomeFrame();return}
  if(d.type==="guest-enter"){startGuestSession();return}
  if(d.type==="developer-gate"){$("developerGate").classList.remove("hidden");$("developerPinInput").focus();return}
@@ -446,7 +475,7 @@ window.addEventListener("message",event=>{const d=event.data;if(!d||d.source!=="
 
 function logout(){if(session?.accessToken&&fcConfigReady())fetch(window.FC_SUPABASE_URL+"/auth/v1/logout",{method:"POST",headers:{"apikey":session.anonKey||window.FC_SUPABASE_ANON_KEY,"Authorization":"Bearer "+session.accessToken}}).catch(()=>{});if(session)log("Logout",session.name);session=null;try{sessionStorage.removeItem("fc_session")}catch(e){}audio.pause();$("workspace").classList.add("hidden");$("workspace").classList.remove("bee-workspace");$("landing").classList.remove("hidden");document.body.classList.add("bee-home-shell");$("logoutBtn").classList.add("hidden");$("homeBtn").classList.add("hidden");$("topUser").textContent="";$("developerPinInput").value="";$("memberLoginOpen")?.classList.remove("hidden");closeMemberLogin()}
 function goHome(){currentPage="world";document.body.classList.add("bee-home-shell");$("workspace").classList.add("bee-workspace");buildNav();renderPage()}
-function enterApp(){$("landing").classList.add("hidden");$("workspace").classList.remove("hidden");$("workspace").classList.add("bee-workspace");document.body.classList.add("bee-home-shell");$("logoutBtn").classList.remove("hidden");$("homeBtn").classList.remove("hidden");$("topUser").textContent=session.name+" · "+session.role;$("memberLoginOpen")?.classList.add("hidden");closeMemberLogin();currentPage="world";$("sideName").textContent=session.name;$("sideRole").textContent=session.role.toUpperCase();buildNav();recordMissionEvent("login","Masuk ke kerajaan");renderPage()}
+function enterApp(){$("landing").classList.add("hidden");$("workspace").classList.remove("hidden");$("workspace").classList.add("bee-workspace");document.body.classList.add("bee-home-shell");$("logoutBtn").classList.remove("hidden");$("homeBtn").classList.remove("hidden");$("topUser").textContent=session.name+" · "+session.role;$("memberLoginOpen")?.classList.add("hidden");closeMemberLogin();currentPage=session.role==="Developer"?"kingdom3d":"world";$("sideName").textContent=session.name;$("sideRole").textContent=session.role.toUpperCase();buildNav();recordMissionEvent("login","Masuk ke kerajaan");renderPage()}
 async function requestLandscape(){
   // Most Android browsers require fullscreen plus a user gesture for orientation lock.
   try{if(!document.fullscreenElement&&document.documentElement.requestFullscreen){await document.documentElement.requestFullscreen()}}catch(e){}
@@ -896,6 +925,7 @@ case "profile":html=memberProfilePage();break;
 case "kingdom":html=kingdomPage();break;
 case "avatar":html=pageHead("PERSONALIZATION","Avatar & Character","Pilih simbol karakter untuk profil lokal.")+`<div class="panel"><h3>Choose your colony emblem</h3><div class="toolbar" style="gap:12px">${["🐝","👑","🛡️","⚔️","🌟","🦋","🐻","🦊"].map(x=>`<button class="btn" style="font-size:27px;padding:16px" onclick="setAvatar('${x}')">${x}</button>`).join("")}</div><div class="notice">Avatar aktif: <b id="avatarNow">${db.avatar[session.name]||"🐝"}</b>. Pilihan hanya disimpan secara lokal.</div></div>`;break;
 case "world":html=`<section class="world-home"><iframe class="bee-home-frame" title="FAMILY COLONY — Beranda Bee Kingdom" src="bee-kingdom-home.html" loading="eager" allow="fullscreen"></iframe></section>`;break;
+case "kingdom3d":html=pageHead("BEE KINGDOM • DEVELOPER ENTRY","DUNIA 3D FAMILY COLONY","Kamu berhasil masuk sebagai Developer. Jelajahi dunia Babylon.js secara langsung.")+`<div class="fc-world-stage"><button class="btn primary fc-world-back" onclick="goHome()">← KEMBALI KE BERANDA</button><iframe title="Dunia 3D Bee Kingdom" src="bee-kingdom-3d.html" allow="fullscreen"></iframe></div>`;break;
 case "store":html=pageHead("COLONY MARKET","Colony Store","Bingkai avatar dan kosmetik profil.")+`<div class="notice">Bingkai dibeli menggunakan Coins. Setelah dibeli, bingkai masuk ke koleksi kosmetik profil dan tidak bercampur dengan Inventory hadiah game/event.</div><div class="cards">${PROFILE_FRAMES.filter(fr=>fr.cost>0).map(fr=>`<div class="module-card"><div class="profile-badge ${frameClass(fr.id)}" style="margin-bottom:10px">🐝</div><h3>${escapeHTML(fr.name)}</h3><p>${fr.cost} Royal Coin</p><button class="btn small primary" onclick="buyProfileFrame('${fr.id}')">${getOwnedFrames(session.name).includes(fr.id)?"Sudah dimiliki":"Beli bingkai"}</button></div>`).join("")}</div><div class="section"><h3>Hadiah Event</h3><div class="notice">Event Celebration Frame disiapkan sebagai item hadiah event. Saat sistem event memberikan hadiah, bingkai akan otomatis masuk ke koleksi bingkai profil.</div></div>`;break;
 case "games":html=guessWhoHomePage();break;
 case "music":html=musicPage();break;
