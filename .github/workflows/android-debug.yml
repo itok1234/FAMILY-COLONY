@@ -102,13 +102,16 @@ jobs:
           for marker in ['world-3d-frame', 'bee-kingdom-3d.html?embed=1', 'Community Chat House', 'Colony Hall', 'Arcade Mini Game', 'Music House', 'beeDevGate']:
               if marker not in home:
                   raise SystemExit("Active Bee Kingdom home is missing: " + marker)
-          if 'FAMILY COLONY' not in reference or '.world-art' not in reference:
-              raise SystemExit("Agreed Bee Kingdom reference asset is missing or incomplete.")
-          svg_pattern = re.compile(r'<svg class="world-art"[\s\S]*?</svg>')
-          active_svg = svg_pattern.search(home)
-          reference_svg = svg_pattern.search(reference)
-          if not active_svg or not reference_svg or active_svg.group(0) != reference_svg.group(0):
-              raise SystemExit("Active homepage artwork differs from the agreed Bee Kingdom reference.")
+          if re.search(r'<svg[^>]*class=["\\']world-art["\\'][^>]*>', home, flags=re.I):
+              raise SystemExit("Legacy SVG homepage artwork must not ship; Babylon.js world is the active scene.")
+          world3d = (assets / "bee-kingdom-3d.html").read_text(encoding="utf-8")
+          world3d_js = (assets / "bee-kingdom-3d.js").read_text(encoding="utf-8")
+          for marker in ['id="renderCanvas"', 'babylon.js', 'bee-kingdom-3d.js']:
+              if marker not in world3d:
+                  raise SystemExit("Babylon.js world entry is missing: " + marker)
+          for marker in ['BABYLON.Engine', 'BABYLON.Scene']:
+              if marker not in world3d_js:
+                  raise SystemExit("Babylon.js runtime marker missing: " + marker)
           index = (assets / "index.html").read_text(encoding="utf-8")
           for marker in ['fc_bee_kingdom_premium_v1', 'developer_pin_login', 'function startGuestSession', 'function canManage']:
               if marker not in index:
