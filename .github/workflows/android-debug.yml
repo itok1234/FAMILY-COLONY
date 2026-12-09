@@ -97,10 +97,9 @@ jobs:
           if checked < 2:
               raise SystemExit("Expected multiple inline JavaScript blocks across the app assets.")
           home = (assets / "bee-kingdom-home.html").read_text(encoding="utf-8")
-          reference = (assets / "bee-kingdom-home-reference.html").read_text(encoding="utf-8")
           if 'src="world.html"' in home:
               raise SystemExit("Broken world.html reference remains in active Bee Kingdom home.")
-          for marker in ['.world-art', 'Community Chat House', 'Colony Hall', 'Arcade Mini Game', 'Music House', 'beeDevGate']:
+          for marker in ['world-3d-frame', 'bee-kingdom-3d.html?embed=1', 'Community Chat House', 'Colony Hall', 'Arcade Mini Game', 'Music House', 'beeDevGate']:
               if marker not in home:
                   raise SystemExit("Active Bee Kingdom home is missing: " + marker)
           if 'FAMILY COLONY' not in reference or '.world-art' not in reference:
