@@ -15,6 +15,18 @@ try{
  const mat=(name,color,rough=.8)=>{const m=new BABYLON.StandardMaterial(name,scene);m.diffuseColor=BABYLON.Color3.FromHexString(color);m.specularColor=new BABYLON.Color3(.12,.12,.12);m.roughness=rough;return m;};
  const grass=mat("emerald grass","#5e9b55"),path=mat("warm stone path","#d7bd8b"),navy=mat("royal navy","#174578"),gold=mat("royal gold","#e9b84e"),cream=mat("honey cream","#f2dfae"),wood=mat("warm wood","#98613b"),leaf=mat("leaf green","#34794a"),water=mat("pond water","#53b6d2",.25),white=mat("cloud","#f7f5e8");
  const ground=BABYLON.MeshBuilder.CreateGround("island", {width:44,height:38},scene);ground.position.y=-.18;ground.material=grass;
+ // Distant layered ridgelines give the island a readable horizon and stronger sense of scale.
+ const ridgeMat=mat("distant forest ridge","#477b69"),ridgeLight=mat("sunlit ridge","#6f9b79"),ridgeShadow=mat("ridge shadow","#365f58");
+ for(let i=0;i<9;i++){
+  const x=-24+i*6,z=-20-(i%3)*2,h=5.5+(i%4)*1.45,r=4.2+(i%3)*.7;
+  const ridge=BABYLON.MeshBuilder.CreateCylinder("distantRidge",{diameterTop:0,diameterBottom:r*2,height:h,tessellation:7},scene);
+  ridge.position.set(x,h*.48-0.12,z);ridge.rotation.y=(i%2)*.22;ridge.material=i%3===0?ridgeLight:(i%3===1?ridgeMat:ridgeShadow);
+ }
+ for(let i=0;i<6;i++){
+  const x=-21+i*8,z=19+(i%2)*2,h=4.5+(i%3)*1.2;
+  const hill=BABYLON.MeshBuilder.CreateCylinder("outerHill",{diameterTop:0,diameterBottom:9,height:h,tessellation:8},scene);
+  hill.position.set(x,h*.48-.12,z);hill.material=ridgeMat;
+ }
  const platform=BABYLON.MeshBuilder.CreateCylinder("islandEdge",{diameter:44,height:1.2,tessellation:64},scene);platform.position.y=-.95;platform.material=mat("island earth","#73533c");
  const road=BABYLON.MeshBuilder.CreateGround("royalPath",{width:5,height:27},scene);road.position.set(0,-.12,4);road.material=path;
  const cross=BABYLON.MeshBuilder.CreateGround("crossPath",{width:25,height:3.2},scene);cross.position.set(0,-.11,1);cross.material=path;
@@ -90,6 +102,18 @@ try{
  const chair=BABYLON.MeshBuilder.CreateBox("readingChair",{width:.9,height:.85,depth:.9},scene);chair.position.set(9.2,.48,-1.8);chair.material=wood;houseInterior.push(chair);
  const table=BABYLON.MeshBuilder.CreateBox("honeyTable",{width:2.2,height:.25,depth:1.2},scene);table.position.set(8,.9,-3);table.material=wood;houseInterior.push(table);
  const leg=BABYLON.MeshBuilder.CreateCylinder("tableLeg",{height:1,diameter:.18},scene);leg.position.set(8,.4,-3);leg.material=wood;houseInterior.push(leg);
+ // A few small room details make the interior feel furnished rather than like an empty test room.
+ for(const [x,z] of [[4.18,-4.55],[11.82,-4.55]]){
+  const panel=BABYLON.MeshBuilder.CreateBox("interiorWallPanel",{width:.9,height:1.15,depth:.08},scene);panel.position.set(x,1.85,z);panel.material=trimMat;houseInterior.push(panel);
+  const artwork=BABYLON.MeshBuilder.CreateBox("interiorWallArt",{width:.68,height:.9,depth:.045},scene);artwork.position.set(x,1.85,z+.055);artwork.material=navy;houseInterior.push(artwork);
+ }
+ const sideCabinet=BABYLON.MeshBuilder.CreateBox("bedsideCabinet",{width:.72,height:.82,depth:.72},scene);sideCabinet.position.set(7.45,.42,-5.15);sideCabinet.material=wood;houseInterior.push(sideCabinet);
+ const cabinetKnob=BABYLON.MeshBuilder.CreateSphere("cabinetKnob",{diameter:.12,segments:8},scene);cabinetKnob.position.set(7.45,.48,-4.77);cabinetKnob.material=gold;houseInterior.push(cabinetKnob);
+ const plantPot=BABYLON.MeshBuilder.CreateCylinder("interiorPlantPot",{height:.42,diameter:.42,tessellation:12},scene);plantPot.position.set(11.1,.21,-5.15);plantPot.material=wood;houseInterior.push(plantPot);
+ const plantLeaves=BABYLON.MeshBuilder.CreateSphere("interiorPlantLeaves",{diameter:.78,segments:8},scene);plantLeaves.position.set(11.1,.72,-5.15);plantLeaves.scaling.y=1.25;plantLeaves.material=leaf;houseInterior.push(plantLeaves);
+ const ceilingLamp=BABYLON.MeshBuilder.CreateSphere("interiorCeilingLamp",{diameter:.42,segments:12},scene);ceilingLamp.position.set(8,2.75,-3);ceilingLamp.material=gold;houseInterior.push(ceilingLamp);
+ const interiorGlow=new BABYLON.PointLight("interiorWarmLight",new BABYLON.Vector3(8,2.45,-3),scene);interiorGlow.diffuse=new BABYLON.Color3(1,.78,.48);interiorGlow.intensity=.8;interiorGlow.range=9;
+
  houseInterior.forEach(m=>m.setEnabled(false));
  // Stylized bee avatar built from meshes; all parts follow one root.
  avatar=new BABYLON.TransformNode("memberAvatar3D",scene);
