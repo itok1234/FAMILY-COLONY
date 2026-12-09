@@ -1428,7 +1428,7 @@ const FC_SETTINGS_KEY="fc_app_settings_v1";
 const FC_DEFAULT_SETTINGS={autoPlayOnSelect:false,musicVolume:0.65,reducedMotion:false,world3DEnabled:true};
 function getAppSettings(){
  try{const saved=Object.assign({},FC_DEFAULT_SETTINGS,JSON.parse(localStorage.getItem(FC_SETTINGS_KEY)||"{}"));if(typeof saved.world3DEnabled!=="boolean")saved.world3DEnabled=true;return saved}
- catch(e){return {...FC_DEFAULT_SETTINGS,world3DEnabled:false}}
+ catch(e){return {...FC_DEFAULT_SETTINGS,world3DEnabled:true}}
 }
 function saveAppSettings(patch){
  const next=Object.assign(getAppSettings(),patch||{});
