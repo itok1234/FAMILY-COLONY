@@ -181,7 +181,8 @@ async function checkBuilding(browser, label, expectedText) {
         members: [preservedMember],
         dataPreservationSentinel: "keep-existing-records"
       });
-      await frame.locator('button[data-open="Colony Hall"]').click();
+      // Use a guest-enabled home route for the preservation navigation check.
+      await frame.locator('[data-open="Komunitas"]').click();
       await page.locator("#workspace:not(.hidden)").waitFor();
       await page.locator("#sideNav .navbtn").filter({ hasText: "Pengaturan" }).click();
       const afterNavigation = await page.evaluate(() =>
