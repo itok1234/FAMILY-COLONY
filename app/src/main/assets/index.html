@@ -240,6 +240,18 @@ html,body{max-width:100%;overflow-x:hidden}
     <div class="field"><label for="memberPassword">Password</label><input id="memberPassword" type="password" autocomplete="current-password" placeholder="Masukkan password"></div>
     <div id="memberFeedback" class="notice hidden" role="status"></div>
     <button class="btn primary" style="width:100%" type="button" onclick="requestAccess()">MASUK KE FAMILY COLONY</button>
+    <button class="btn" style="width:100%;margin-top:10px" type="button" onclick="toggleRegistrationPanel()">DAFTAR ANGGOTA BARU</button>
+    <section id="registrationPanel" class="panel hidden" style="margin-top:12px;padding:15px" aria-label="Formulir pendaftaran anggota">
+      <h3 style="margin:0 0 6px">Pendaftaran Anggota</h3>
+      <p class="tiny">Kirim permohonan terlebih dahulu. Setelah disetujui pengurus dan akun anggota disiapkan, kamu akan menerima kode aktivasi untuk membuat password sendiri.</p>
+      <div class="field"><label for="registrationName">Nama lengkap</label><input id="registrationName" type="text" maxlength="60" autocomplete="name" placeholder="Nama sesuai identitas koloni"></div>
+      <div class="field"><label for="registrationUsername">Username yang diinginkan</label><input id="registrationUsername" type="text" maxlength="24" autocapitalize="none" placeholder="3–24 karakter: huruf kecil, angka, underscore"></div>
+      <div class="field"><label for="registrationContact">Kontak yang bisa dihubungi</label><input id="registrationContact" type="text" maxlength="100" autocomplete="tel" placeholder="WhatsApp / email"></div>
+      <div class="field"><label for="registrationReason">Alasan ingin bergabung</label><textarea id="registrationReason" maxlength="500" minlength="10" placeholder="Ceritakan singkat alasan bergabung (minimal 10 karakter)"></textarea></div>
+      <div id="registrationFeedback" class="notice hidden" role="status"></div>
+      <button id="registrationSubmit" class="btn primary" style="width:100%" type="button" onclick="submitMemberRegistration()">KIRIM PERMOHONAN</button>
+      <button class="btn ghost" style="width:100%;margin-top:8px" type="button" onclick="toggleRegistrationPanel()">TUTUP FORMULIR</button>
+    </section>
     <button class="btn ghost" style="width:100%;margin-top:10px" type="button" onclick="closeMemberLogin()">KEMBALI KE BERANDA / TAMU</button>
   </div>
 </div>
@@ -365,7 +377,7 @@ function toast(s){const t=$("toast");t.textContent=s;t.classList.add("show");set
 function escapeHTML(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function fcAuthEmail(username){const bytes=new TextEncoder().encode(String(username||"").trim().replace(/^@/,"").toLowerCase());const hex=Array.from(bytes).map(b=>b.toString(16).padStart(2,"0")).join("");return "fc_"+hex+"@members.familycolony.invalid"}
 function fcConfigReady(){return !!window.FC_SUPABASE_URL}
-function fcFriendlyError(code){const map={invalid_credentials:"Username atau password salah.",credentials_required:"Isi username dan password.",member_not_eligible:"Akun belum disiapkan pengurus atau statusnya tidak aktif.",email_not_confirmed:"Akun belum aktif. Hubungi pengurus.",activation_code_invalid_expired_or_used:"Kode aktivasi salah, kedaluwarsa, atau sudah digunakan.",account_creation_failed:"Akun tidak dapat dibuat. Periksa kode aktivasi atau hubungi pengurus.",bootstrap_not_authorized:"Akses aktivasi pengurus tidak diizinkan."};return map[code]||"Terjadi kendala koneksi atau akun. Coba lagi atau hubungi pengurus."}
+function fcFriendlyError(code){const map={invalid_credentials:"Username atau password salah.",credentials_required:"Isi username dan password.",member_not_eligible:"Akun belum disiapkan pengurus atau statusnya tidak aktif.",email_not_confirmed:"Akun belum aktif. Hubungi pengurus.",activation_code_invalid_expired_or_used:"Kode aktivasi salah, kedaluwarsa, atau sudah digunakan.",account_creation_failed:"Akun tidak dapat dibuat. Periksa kode aktivasi atau hubungi pengurus.",bootstrap_not_authorized:"Akses aktivasi pengurus tidak diizinkan.",username_already_exists:"Username sudah digunakan. Pilih username lain.",username_registration_pending:"Permohonan username ini masih menunggu pemeriksaan.",registration_submit_failed:"Permohonan pendaftaran belum dapat dikirim."};return map[code]||"Terjadi kendala koneksi atau akun. Coba lagi atau hubungi pengurus."}
 function toggleActivationPanel(){$("activationPanel").classList.toggle("hidden")}
 async function requestAccess(){
  const username=$("memberName").value.trim().replace(/^@/,"").toLowerCase();
@@ -384,6 +396,38 @@ async function requestAccess(){
   $("memberFeedback").classList.add("hidden");$("memberPassword").value="";log("Login online",m.username);enterApp();
  }catch(err){showMemberFeedback(fcFriendlyError(String(err.message||"").split(":")[0]))}
  finally{if(btn){btn.disabled=false;btn.textContent="MASUK KE FAMILY COLONY"}}
+}
+function toggleRegistrationPanel(){
+ const panel=$("registrationPanel");if(!panel)return;
+ panel.classList.toggle("hidden");
+ if(!panel.classList.contains("hidden"))$("registrationName")?.focus();
+}
+async function submitMemberRegistration(){
+ const applicant_name=$("registrationName").value.trim();
+ const desired_username=$("registrationUsername").value.trim().replace(/^@/,"").toLowerCase();
+ const contact=$("registrationContact").value.trim();
+ const reason=$("registrationReason").value.trim();
+ const feedback=$("registrationFeedback");
+ const button=$("registrationSubmit");
+ const show=(message)=>{feedback.textContent=message;feedback.classList.remove("hidden")};
+ if(applicant_name.length<2||applicant_name.length>60){show("Nama lengkap harus terdiri dari 2–60 karakter.");return}
+ if(!/^[a-z0-9_]{3,24}$/.test(desired_username)){show("Username harus 3–24 karakter: huruf kecil, angka, atau underscore.");return}
+ if(contact.length<3||contact.length>100){show("Isi kontak yang bisa dihubungi (3–100 karakter).");return}
+ if(reason.length<10||reason.length>500){show("Alasan bergabung harus 10–500 karakter.");return}
+ if(!fcConfigReady()){show("Server pendaftaran belum tersedia. Silakan coba lagi nanti.");return}
+ button.disabled=true;button.textContent="MENGIRIM PERMOHONAN...";
+ try{
+  const response=await fetch(window.FC_SUPABASE_URL+"/functions/v1/fc-member-auth",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"member_registration_apply",applicant_name,desired_username,contact,reason})});
+  const result=await response.json();
+  if(!response.ok||!result.ok)throw new Error(result.error||"registration_submit_failed");
+  show("Permohonan berhasil dikirim. Status: MENUNGGU PERSETUJUAN PENGURUS. Simpan username yang kamu ajukan. Password dibuat nanti saat aktivasi akun.");
+  $("registrationName").value="";$("registrationUsername").value="";$("registrationContact").value="";$("registrationReason").value="";
+  button.textContent="PERMOHONAN TERKIRIM";
+ }catch(err){
+  const code=String(err.message||"").split(":")[0];
+  const messages={username_already_exists:"Username sudah digunakan. Pilih username lain.",username_registration_pending:"Permohonan dengan username ini masih menunggu pemeriksaan.",registration_input_invalid:"Data belum sesuai ketentuan. Periksa kembali setiap kolom.",registration_submit_failed:"Permohonan belum dapat dikirim. Coba lagi."};
+  show(messages[code]||fcFriendlyError(code));button.disabled=false;button.textContent="KIRIM PERMOHONAN";
+ }
 }
 async function activateMemberAccount(){
  const username=$("activationUsername").value.trim().replace(/^@/,"").toLowerCase();
