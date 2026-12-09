@@ -480,7 +480,7 @@ Deno.serve(async req => {
     }
 
     if (action === "issue_member_password") {
-      const bearer = (req.headers.get("authorization") || "").replace(/^Bearer\\s+/i, "");
+      const bearer = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
       if (!bearer) return json({ error: "authentication_required" }, 401);
       const { data: authData, error: authError } = await admin.auth.getUser(bearer);
       if (authError || !authData.user) return json({ error: "invalid_session" }, 401);
@@ -520,7 +520,7 @@ Deno.serve(async req => {
     }
 
     if (action === "member_change_password") {
-      const bearer = (req.headers.get("authorization") || "").replace(/^Bearer\\s+/i, "");
+      const bearer = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
       const newPassword = String(body.new_password || "");
       if (!bearer) return json({ error: "authentication_required" }, 401);
       if (newPassword.length < 10) return json({ error: "password_min_10" }, 400);
