@@ -201,6 +201,10 @@ body{background:linear-gradient(180deg,#6ec2e8 0%,#d8f2f3 48%,#74b76b 100%);colo
   if(announcement&&data.latestAnnouncement)announcement.textContent=data.latestAnnouncement;
  };
  window.addEventListener('message',e=>{
+  if(e.data&&e.data.source==='family-colony-3d'&&e.data.type==='back-home'){
+   window.parent.postMessage(e.data,'*');
+   return;
+  }
   if(e.data&&e.data.source==='family-colony-parent'&&e.data.type==='session')sync(e.data);
  });
  document.getElementById('beeDevGate').addEventListener('click',()=>{
