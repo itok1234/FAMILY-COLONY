@@ -157,6 +157,32 @@ body.bee-home-shell>main.shell>.footer{display:none!important}
 #workspace.bee-workspace .content{width:100%!important;height:100%!important;margin:0!important;padding:0!important;overflow:hidden!important}
 #workspace.bee-workspace .world-home{position:fixed!important;inset:0!important;z-index:41!important;width:100vw!important;height:100vh!important;min-height:100vh!important;height:100dvh!important;min-height:100dvh!important;padding:0!important;margin:0!important}
 #workspace.bee-workspace .world-home iframe{display:block!important;width:100%!important;height:100dvh!important;min-height:100dvh!important;border:0!important;border-radius:0!important}
+
+/* FAMILY COLONY — unified Bee Kingdom 2.5D visual language for every app module. */
+:root{--navy:#12376b;--navy2:#1d5791;--panel:#fff8e9;--gold:#e8ad36;--gold2:#ffe49a;--white:#18345a;--muted:#58708d;--line:rgba(174,119,34,.38);--shadow:0 16px 34px rgba(21,47,78,.22)}
+body:not(.bee-home-shell){background:radial-gradient(ellipse at 12% 0%,#c7efff 0,transparent 36%),radial-gradient(ellipse at 90% 12%,#ffe7a0 0,transparent 30%),linear-gradient(155deg,#75c4e8 0%,#b8e4d0 42%,#f6e4b7 100%);color:#18345a}
+body:not(.bee-home-shell):before{opacity:.08;background-size:54px 94px}
+.topbar{background:linear-gradient(110deg,#123c76f5,#2374a9f2 55%,#15517eF2);border-bottom:2px solid #f6d47b;box-shadow:0 7px 22px #173c6266}
+.topbar .brand strong,.topbar .brand small{color:#fff4ce;text-shadow:0 2px 4px #102c55}
+.panel,.module-card,.notice,.track,.room-music-panel,.chat-transfer-panel{color:#18345a;background:linear-gradient(145deg,rgba(255,252,239,.98),rgba(231,244,255,.97));border:1.5px solid #e8bd62;border-radius:19px;box-shadow:0 8px 0 rgba(137,91,32,.13),0 15px 28px rgba(20,52,85,.18),inset 0 1px 0 #fff}
+.panel h1,.panel h2,.panel h3,.module-card h3,.pagehead h1{color:#173d70;text-shadow:0 1px 0 #fff}
+.panel p,.module-card p,.notice,.track,.tiny,.muted{color:#536b87}
+.btn{border:1px solid #f8df9b;border-radius:13px;background:linear-gradient(145deg,#367db0,#174477);color:#fff8df;box-shadow:0 5px 0 #10345e,0 9px 16px #17395b44,inset 0 1px 0 #ffffff88}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.08);box-shadow:0 7px 0 #10345e,0 13px 20px #17395b44}
+.btn.primary{background:linear-gradient(145deg,#fff0a9,#edb83e 68%,#bd7a20);color:#243653;border:1px solid #fff0ad;box-shadow:0 5px 0 #9b641e,0 9px 16px #17395b33,inset 0 1px 0 #fff}
+.btn.ghost{background:linear-gradient(145deg,#eaf7ff,#c6e6f6);color:#164675;border-color:#8fc6e5;box-shadow:0 4px 0 #7aa9c3,0 8px 14px #17395b22}
+.field label{color:#365675}
+.field input,.field select,.field textarea,.chat-horizontal-compose textarea{background:linear-gradient(180deg,#fff,#edf7ff);color:#173657;border:1px solid #a9c8dc;box-shadow:inset 0 2px 5px #18395b12}
+.chat-stream,.chat-messages,.message-list{background:linear-gradient(180deg,#eaf7ff,#fff8e9);border:1px solid #c5dceb;border-radius:16px}
+.chat-bubble,.message-bubble{background:linear-gradient(145deg,#fff,#e8f4ff);color:#193858;border:1px solid #d0e1ec;box-shadow:0 4px 10px #17395b16}
+.eyebrow{color:#a76d1d;text-shadow:0 1px 0 #fff}
+.profile-badge{box-shadow:0 5px 12px #17395b33}
+.module-card{position:relative;overflow:hidden;transform:translateZ(0)}
+.module-card:before{content:"";position:absolute;inset:0 0 auto;height:5px;background:linear-gradient(90deg,#6dc4df,#f6d06d,#f39c78);pointer-events:none}
+.section{margin-top:18px}
+pre,code,.code-block,.developer-console{background:#0b1b31;color:#e9f3ff}
+@media(prefers-reduced-motion:no-preference){.panel,.module-card,.notice,.track{transition:transform .18s ease,box-shadow .18s ease}.module-card:hover{transform:translateY(-3px);box-shadow:0 11px 0 rgba(137,91,32,.12),0 20px 34px rgba(20,52,85,.22),inset 0 1px 0 #fff}}
+
 </style>
 <script>window.FC_SUPABASE_URL="https://irwtnqekrwhgompulach.supabase.co";</script>
 </head>
