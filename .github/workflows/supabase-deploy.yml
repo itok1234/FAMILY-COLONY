@@ -61,7 +61,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for migration in supabase/migrations/20261205000*.sql; do
+          for migration in supabase/migrations/20261205000*.sql supabase/migrations/20261210000*.sql; do
             echo "Applying additive migration: $(basename "$migration")"
             python3 - "$migration" <<'PY'
           import json, pathlib, sys
