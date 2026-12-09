@@ -5,5 +5,5 @@
 body.embed-mode{background:transparent}body.embed-mode #hud{display:none!important}body.embed-mode #renderCanvas{pointer-events:none}</style></head><body>
 <canvas id="renderCanvas" aria-label="Dunia 3D Bee Kingdom"></canvas>
 <div id="hud"><button id="backHome" onclick="history.back()">← BERANDA</button><div id="title">🐝 BEE KINGDOM 3D</div><div class="hint">Geser joystick untuk bergerak · Geser layar untuk kamera</div><div id="joystick"><div id="stick"></div></div><div id="actions"><button id="enterHouse">MASUK RUMAH</button><button id="resetCamera">RESET KAMERA</button></div><div id="status">Memuat dunia 3D…</div><div id="error"></div></div>
-<script>if(new URLSearchParams(location.search).get("embed")==="1")document.body.classList.add("embed-mode");</script><script src="./babylon.js"></script><script src="./bee-kingdom-3d.js"></script>
+<script>if(new URLSearchParams(location.search).get("embed")==="1")document.body.classList.add("embed-mode");if(window.parent!==window){document.getElementById("backHome").addEventListener("click",e=>{e.preventDefault();parent.postMessage({source:"family-colony-3d",type:"back-home"},"*")})}</script><script src="./babylon.js"></script><script src="./bee-kingdom-3d.js"></script>
 </body></html>
