@@ -9,7 +9,10 @@ try{
  engine=new BABYLON.Engine(canvas,true,{preserveDrawingBuffer:true,stencil:true,adaptToDeviceRatio:true},true);
  scene=new BABYLON.Scene(engine);scene.clearColor=new BABYLON.Color4(.40,.72,.88,1);
  camera=new BABYLON.ArcRotateCamera("kingdomCamera",Math.PI/2,1.12,25,new BABYLON.Vector3(0,1.8,-1.8),scene);
- camera.attachControl(canvas,true);camera.lowerRadiusLimit=14;camera.upperRadiusLimit=38;camera.lowerBetaLimit=.62;camera.upperBetaLimit=1.38;camera.wheelPrecision=65;camera.panningSensibility=0;
+ camera.attachControl(canvas,true);camera.lowerRadiusLimit=14;camera.upperRadiusLimit=42;camera.lowerBetaLimit=.62;camera.upperBetaLimit=1.38;camera.wheelPrecision=65;camera.panningSensibility=0;
+ // Keep the kingdom composition readable in portrait; do not request/force landscape.
+ const applyResponsiveCamera=()=>{const portrait=canvas.clientHeight>=canvas.clientWidth;const target=interior?new BABYLON.Vector3(8,1,-3):new BABYLON.Vector3(0,2.15,-1.8);camera.setTarget(target);camera.radius=interior?11:(portrait?32:25);camera.beta=portrait?1.22:1.18;};
+ applyResponsiveCamera();
  const hemi=new BABYLON.HemisphericLight("softSky",new BABYLON.Vector3(0,1,0),scene);hemi.intensity=.82;hemi.groundColor=new BABYLON.Color3(.26,.34,.22);
  const sun=new BABYLON.DirectionalLight("goldenSun",new BABYLON.Vector3(-.5,-1,.35),scene);sun.position=new BABYLON.Vector3(12,18,-8);sun.intensity=1.15;
  const mat=(name,color,rough=.8)=>{const m=new BABYLON.StandardMaterial(name,scene);m.diffuseColor=BABYLON.Color3.FromHexString(color);m.specularColor=new BABYLON.Color3(.12,.12,.12);m.roughness=rough;return m;};
@@ -197,14 +200,14 @@ try{
  ground.receiveShadows=true;platform.receiveShadows=true;road.receiveShadows=true;cross.receiveShadows=true;
  scene.onBeforeRenderObservable.add(()=>{const dt=Math.min(engine.getDeltaTime()/1000,.05);if(!interior&&(Math.abs(move.x)+Math.abs(move.y)>.02)){const forward=new BABYLON.Vector3(Math.sin(camera.alpha),0,Math.cos(camera.alpha));const right=new BABYLON.Vector3(forward.z,0,-forward.x);const dir=forward.scale(-move.y).add(right.scale(move.x));if(dir.lengthSquared()>.001){dir.normalize();avatar.position.addInPlace(dir.scale(dt*4.2));avatar.rotation.y=Math.atan2(dir.x,dir.z);}}const t=performance.now()*.01;head.position.y=1.75+Math.sin(t*.4)*.035;wings.forEach((wing,i)=>{wing.rotation.z=Math.sin(t*1.8+i*Math.PI)*.22;});if(Math.abs(move.x)+Math.abs(move.y)>.02){avatar.position.y=.035+Math.abs(Math.sin(t*1.4))*.055;}else{avatar.position.y=Math.sin(t*.7)*.018;}});
  document.getElementById("enterHouse").addEventListener("click",()=>{interior=!interior;houseExterior.forEach(m=>m.setEnabled(!interior));houseInterior.forEach(m=>m.setEnabled(interior));interiorGlow.setEnabled(interior);if(interior){avatar.position.set(8,0,-3);camera.setTarget(new BABYLON.Vector3(8,1,-3));camera.radius=11;document.getElementById("enterHouse").textContent="KELUAR RUMAH";statusEl.textContent="Di dalam Rumah Anggota";}else{avatar.position.set(0,0,5.5);camera.alpha=Math.PI/2;camera.setTarget(new BABYLON.Vector3(0,1.8,-1.8));camera.radius=25;document.getElementById("enterHouse").textContent="MASUK RUMAH";statusEl.textContent="Unity Empire · Bee Kingdom";}});
- document.getElementById("resetCamera").addEventListener("click",()=>{camera.alpha=Math.PI/2;camera.beta=1.18;camera.radius=25;camera.setTarget(new BABYLON.Vector3(0,1.8,-1.8));});
+ document.getElementById("resetCamera").addEventListener("click",()=>{camera.alpha=Math.PI/2;camera.beta=1.18;applyResponsiveCamera();});
  const joy=document.getElementById("joystick"),stick=document.getElementById("stick");let pointer=null;
  joy.addEventListener("pointerdown",e=>{pointer=e.pointerId;joy.setPointerCapture(pointer);updateJoy(e);});
  joy.addEventListener("pointermove",e=>{if(pointer===e.pointerId)updateJoy(e);});
  const release=e=>{if(pointer===e.pointerId){pointer=null;move={x:0,y:0};stick.style.transform="translate(0,0)";}};joy.addEventListener("pointerup",release);joy.addEventListener("pointercancel",release);
  function updateJoy(e){const r=joy.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.max(1,Math.hypot(dx,dy)),scale=Math.min(1,42/len),x=dx*scale,y=dy*scale;stick.style.transform="translate("+x+"px,"+y+"px)";move={x:x/42,y:y/42};}
  engine.runRenderLoop(()=>{if(scene&&scene.activeCamera)scene.render();});
- window.addEventListener("resize",()=>engine.resize());
+ window.addEventListener("resize",()=>{engine.resize();applyResponsiveCamera();});
  window.FC3D={engine,scene,camera,avatar,get interior(){return interior;},get objectCount(){return scene.meshes.length;}};
  statusEl.textContent="Dunia 3D aktif · "+scene.meshes.length+" objek";
 }catch(error){console.error(error);fail("Gagal memulai Babylon.js: "+error.message);}
