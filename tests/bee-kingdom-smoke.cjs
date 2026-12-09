@@ -106,8 +106,10 @@ async function checkBuilding(browser, label, expectedText) {
     // This is a navigation/runtime smoke check, not a claim that cloud sync is complete.
     {
       const { page, frame } = await openApp(browser);
-      await page.evaluate(() => navigate("kingdom"));
+      // Enter through the same guest-navigation message used by the real home iframe.
+      await frame.locator('[data-open="Komunitas"]').click();
       await page.locator("#workspace:not(.hidden)").waitFor();
+      await page.locator("#sideNav button[onclick="navigate('kingdom')"]").click();
       const guestModules = [
         ["kingdom", "Selamat Datang di Koloni"],
         ["games", "GUESS WHO?"],
