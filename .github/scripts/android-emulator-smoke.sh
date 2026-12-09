@@ -14,7 +14,8 @@ ls -lh "$APK"
 adb install -r "$APK"
 # Launch the known exported entry activity directly; monkey package discovery can fail on suffixed debug variants.
 adb shell am start -W -n "$PACKAGE/com.cdl.familycolonyv5d.MainActivity"
-sleep 15
+# Allow the heavier Babylon-backed home bundle to finish its first WebView load on cold emulator boots.
+sleep 30
 # Process/activity inspection is diagnostic only: Android may report a valid
 # foreground launch before pidof/dumpsys output settles on cold emulator boots.
 mkdir -p "$ARTIFACTS"
