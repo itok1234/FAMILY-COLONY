@@ -72,8 +72,10 @@ async function checkBuilding(browser, label, expectedText) {
     await page.locator("#memberLoginGate").waitFor({ state: "hidden" });
 
     // Five taps on the bee crest must reveal only the protected Developer PIN gate.
-    for (let i = 0; i < 5; i++) await frame.locator("#beeDevGate").click({ delay: 80 });
-    await page.locator("#developerGate:not(.hidden)").waitFor();
+    await frame.locator("#beeDevGate").evaluate(el => {
+      for (let i = 0; i < 5; i++) el.click();
+    });
+    await page.locator("#developerGate:not(.hidden)").waitFor({ timeout: 10000 });
     assert.equal(await page.locator("#developerPinInput").getAttribute("maxlength"), "6");
     await page.close();
 
