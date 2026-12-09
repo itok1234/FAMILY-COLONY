@@ -33,6 +33,7 @@ async function openApp(browser, seedStore = null) {
   const frame = page.frameLocator("iframe.bee-home-frame");
   await frame.locator("iframe.world-3d-frame").waitFor({ state: "visible" });
   await frame.frameLocator("iframe.world-3d-frame").locator("#renderCanvas").waitFor({ state: "visible" });
+  await page.waitForFunction(() => document.querySelector("iframe.bee-home-frame")?.contentWindow?.__FC_HOME_READY === true, null, { timeout: 15000 });
   return { page, frame };
 }
 
