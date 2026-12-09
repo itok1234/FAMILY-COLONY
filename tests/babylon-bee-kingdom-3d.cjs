@@ -42,7 +42,7 @@ const { chromium } = require("playwright");
   await page.screenshot({path:"artifacts/babylon-bee-kingdom-3d.png"});
   assert.deepEqual(errors,[],"Browser runtime must not emit uncaught errors");
   // Verify each legacy mini game mounts its own live Babylon.js arena while retaining its existing game UI.
-  const games=await browser.newPage({viewport:{width:390,height:844},args:["--use-gl=angle","--use-angle=swiftshader","--enable-webgl","--ignore-gpu-blocklist"]});
+  const games=await browser.newPage({viewport:{width:390,height:844}});
   const gameErrors=[];games.on("pageerror",e=>gameErrors.push(e.message));
   await games.goto("http://127.0.0.1:4173/app/src/main/assets/index.html",{waitUntil:"domcontentloaded"});
   await games.waitForFunction(()=>typeof window.FC_MINIGAMES_3D!=="undefined",{timeout:15000});
