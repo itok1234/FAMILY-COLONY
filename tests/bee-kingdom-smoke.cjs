@@ -11,14 +11,14 @@ assert.ok(appSource.includes('const staffWallet=["Kepsuk","Deputi","Admin"].incl
 assert.equal((appSource.match(/if\(!\["Kepsuk","Deputi","Admin"\]\.includes\(session\?\.role\)\)return toast\("Akses pengurus ditolak\."\);/g) || []).length, 2);
 assert.ok(!appSource.includes('["Kepsuk","Deputi","Admin","Developer"].includes(session?.role)'));
 assert.ok(appSource.includes('["world","✧","Beranda Bee Kingdom","Beranda utama 2.5D — jelajahi kerajaan Bee Kingdom."]'));
-assert.ok(appSource.includes("world3DEnabled:false"), "Legacy 3D World must remain disabled during migration");
+assert.ok(appSource.includes("world3DEnabled:true"), "Babylon 3D must be enabled by default");
 const homeSource = require("node:fs").readFileSync("app/src/main/assets/bee-kingdom-home.html", "utf8");
 assert.ok(homeSource.includes('data-render-mode="3d"'), "Android home must mount the Babylon 3D renderer");
 assert.ok(!homeSource.includes("bee-kingdom-playcanvas.js"), "WebGL runtime must not block stable Android home");
 const activitySource = require("node:fs").readFileSync("app/src/main/java/com/cdl/familycolonyv5d/MainActivity.java", "utf8");
 assert.ok(!homeSource.includes("godot"), "Active Bee Kingdom home must not depend on Godot");
-assert.ok(appSource.includes('saved.world3DEnabled=false'), "Stored legacy 3D World preferences must be overridden safely");
-assert.ok(appSource.includes('next.world3DEnabled=false;'), "Legacy 3D World must not be re-enabled by settings");
+assert.ok(appSource.includes('saved.world3DEnabled=true'), "Missing legacy preference must default to Babylon 3D");
+assert.ok(appSource.includes('next.world3DEnabled=next.world3DEnabled!==false;'), "Babylon 3D setting must be persisted without a forced-off override");
 
 async function openApp(browser, seedStore = null) {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
@@ -54,7 +54,7 @@ async function checkBuilding(browser, label, expectedText) {
     // Beranda acuan must be the visible initial screen, not a legacy login/dashboard.
     const { page, frame } = await openApp(browser);
     assert.match(await frame.locator(".brand").innerText(), /FAMILY COLONY/);
-    assert.equal(await frame.locator(".world-art").count(), 1, "Legacy SVG is retained only as hidden fallback");
+    assert.equal(await frame.locator(".world-art").count(), 0, "Legacy SVG artwork must not ship in active home");
     assert.equal(await frame.locator(".world").getAttribute("data-render-mode"), "3d");
     assert.equal(await frame.locator("iframe.world-3d-frame").isVisible(), true);
     assert.equal(await frame.frameLocator("iframe.world-3d-frame").locator("#renderCanvas").isVisible(), true, "Home must display the live Babylon WebGL canvas");
@@ -81,7 +81,15 @@ async function checkBuilding(browser, label, expectedText) {
 
     // All four illustrated buildings must navigate to their existing functional modules.
     await checkBuilding(browser, "Community Chat House", "Group Chat");
-    await checkBuilding(browser, "Colony Hall", "Selamat Datang di Koloni");
+    {
+      const { page, frame } = await openApp(browser);
+      await frame.locator('button[data-open="Colony Hall"]').click();
+      await frame.locator("#title").waitFor({ state: "visible" });
+      assert.equal(await frame.locator("#title").innerText(), "🐝 BEE KINGDOM 3D", "Colony Hall must open the active Babylon world, not the legacy info page");
+      await frame.locator("#backHome").click();
+      await frame.locator("iframe.world-3d-frame").waitFor({ state: "visible" });
+      await page.close();
+    }
     await checkBuilding(browser, "Arcade Mini Game", "GUESS WHO?");
     await checkBuilding(browser, "Music House", "Music Hall");
 
@@ -98,7 +106,7 @@ async function checkBuilding(browser, label, expectedText) {
     // This is a navigation/runtime smoke check, not a claim that cloud sync is complete.
     {
       const { page, frame } = await openApp(browser);
-      await frame.locator('button[data-open="Colony Hall"]').click();
+      await page.evaluate(() => navigate("kingdom"));
       await page.locator("#workspace:not(.hidden)").waitFor();
       const guestModules = [
         ["kingdom", "Selamat Datang di Koloni"],
@@ -136,7 +144,7 @@ async function checkBuilding(browser, label, expectedText) {
     // Exercise two real guest interactions, not just opening their pages.
     {
       const { page, frame } = await openApp(browser);
-      await frame.locator('button[data-open="Colony Hall"]').click();
+      await page.evaluate(() => navigate("kingdom"));
       await page.locator("#workspace:not(.hidden)").waitFor();
 
       await page.locator(`#sideNav button[onclick="navigate('groupChat')"]`).click();
