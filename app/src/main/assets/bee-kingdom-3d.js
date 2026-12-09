@@ -105,6 +105,55 @@ try{
  for(const x of [-.16,.16]){const antenna=BABYLON.MeshBuilder.CreateCylinder("avatarAntenna",{diameter:.045,height:.38},scene);antenna.parent=avatar;antenna.position.set(x,2.18,.2);antenna.rotation.z=x<0?-.28:.28;antenna.material=stripeMat;const tip=BABYLON.MeshBuilder.CreateSphere("avatarAntennaTip",{diameter:.13,segments:8},scene);tip.parent=avatar;tip.position.set(x*1.3,2.38,.2);tip.material=gold;}
 
 
+ // Premium environment detail pass: layered stonework, royal banners, garden beds and tiled paths.
+ const detailGold=mat("ornamental polished gold","#f1ca70",.34),stoneLight=mat("limestone highlights","#ead8ad"),stoneDark=mat("limestone seams","#8e744e"),bannerBlue=mat("royal banner blue","#173d78"),bannerRed=mat("royal banner burgundy","#8e3546"),flowerPink=mat("flower petals rose","#e88da7"),flowerIvory=mat("flower petals ivory","#fff0c2"),flowerCenter=mat("flower centers","#f7c94d"),hedge=mat("clipped emerald hedge","#286b42");
+ // Palace layered cornices, corner pilasters and battlements make its silhouette less primitive.
+ for(const y of [.12,.34,2.72,2.92]){
+  const band=BABYLON.MeshBuilder.CreateBox("palaceMasonryBand",{width:5.72,height:.105,depth:3.92},scene);
+  band.position.set(0,y,-12);band.material=y>2?detailGold:stoneLight;
+ }
+ for(const x of [-2.52,2.52]){
+  const pilaster=BABYLON.MeshBuilder.CreateBox("palacePilaster",{width:.22,height:2.45,depth:.22},scene);
+  pilaster.position.set(x,1.42,-10.12);pilaster.material=detailGold;
+  for(const y of [.38,2.48]){const cap=BABYLON.MeshBuilder.CreateBox("pilasterCapital",{width:.42,height:.16,depth:.34},scene);cap.position.set(x,y,-10.12);cap.material=stoneLight;}
+ }
+ for(let i=0;i<7;i++){
+  const crenel=BABYLON.MeshBuilder.CreateBox("palaceParapet",{width:.38,height:.34,depth:.3},scene);
+  crenel.position.set(-2.25+i*.75,3.12,-10.08);crenel.material=stoneLight;
+ }
+ // Tall royal standards on the palace front.
+ for(const [x,bannerMaterial] of [[-3.35,bannerBlue],[3.35,bannerRed]]){
+  const pole=BABYLON.MeshBuilder.CreateCylinder("royalStandardPole",{height:3.5,diameter:.09},scene);pole.position.set(x,3.45,-10.15);pole.material=detailGold;
+  const cloth=BABYLON.MeshBuilder.CreatePlane("royalStandard",{width:.95,height:1.45},scene);cloth.position.set(x+.42,4.15,-10.15);cloth.material=bannerMaterial;
+  const emblem=BABYLON.MeshBuilder.CreateDisc("standardEmblem",{radius:.22,tessellation:12},scene);emblem.position.set(x+.42,4.15,-10.12);emblem.material=detailGold;
+ }
+ // Stone pavers break up the broad blank avenue with visible scale and rhythm.
+ for(let row=0;row<12;row++)for(let col=-1;col<=1;col++){
+  const tile=BABYLON.MeshBuilder.CreateBox("avenuePaver",{width:1.48,height:.045,depth:1.12},scene);
+  tile.position.set(col*1.55,-.065, -7+row*1.55);tile.material=(row+col)%3===0?stoneLight:path;
+ }
+ // Formal clipped hedges and flower beds flank the central plaza.
+ for(const [x,z,scale] of [[-6,-1,1],[6,-1,1],[-13,5,.8],[13,5,.8],[-5,8,.72],[5,8,.72]]){
+  const bush=BABYLON.MeshBuilder.CreateSphere("royalHedge",{diameter:2.1,segments:10},scene);bush.position.set(x,.68,z);bush.scaling.y=.72;bush.material=hedge;
+  for(let n=0;n<5;n++){
+   const stem=BABYLON.MeshBuilder.CreateCylinder("flowerStem",{height:.42,diameter:.045},scene);stem.position.set(x-.55+n*.27,1.05,z+.35);stem.material=leaf;
+   const petal=BABYLON.MeshBuilder.CreateSphere("gardenFlower",{diameter:.28,segments:8},scene);petal.position.set(x-.55+n*.27,1.3,z+.35);petal.material=n%2?flowerPink:flowerIvory;
+   const center=BABYLON.MeshBuilder.CreateSphere("flowerHeart",{diameter:.12,segments:8},scene);center.position.set(x-.55+n*.27,1.31,z+.35);center.material=flowerCenter;
+  }
+ }
+ // Low stone balustrades and gold finials define the approach to the palace.
+ for(const side of [-1,1])for(let i=0;i<8;i++){
+  const x=side*(3.5+i*.12),z=-8+i*1.45;
+  const post=BABYLON.MeshBuilder.CreateBox("avenueBaluster",{width:.18,height:.72,depth:.18},scene);post.position.set(x,.34,z);post.material=stoneLight;
+  const finial=BABYLON.MeshBuilder.CreateSphere("balusterFinial",{diameter:.22,segments:8},scene);finial.position.set(x,.78,z);finial.material=detailGold;
+ }
+ // Distinct warm interior lighting and richer surface response.
+ const palaceGlow=new BABYLON.PointLight("palaceWelcomeGlow",new BABYLON.Vector3(0,2.1,-9.65),scene);palaceGlow.diffuse=new BABYLON.Color3(1,.72,.32);palaceGlow.intensity=.55;palaceGlow.range=9;
+ scene.fogMode=BABYLON.Scene.FOGMODE_EXP2;scene.fogColor=new BABYLON.Color3(.42,.69,.78);scene.fogDensity=.0025;
+ scene.imageProcessingConfiguration.toneMappingEnabled=true;
+ scene.imageProcessingConfiguration.toneMappingType=BABYLON.ImageProcessingConfiguration.TONEMAPPING_ACES;
+ scene.imageProcessingConfiguration.exposure=1.12;
+ scene.imageProcessingConfiguration.contrast=1.18;
  // Clouds and glowing beacon add environmental depth.
  for(let i=0;i<6;i++){const cloud=BABYLON.MeshBuilder.CreateSphere("cloud"+i,{diameter:1.7,segments:8},scene);cloud.position.set(-18+i*7,15+(i%2)*1.5,-24-(i%3)*2);cloud.scaling.set(1.35,.35,.65);cloud.material=white;}
  const beacon=BABYLON.MeshBuilder.CreateSphere("kingdomBeacon",{diameter:.6},scene);beacon.position.set(0,5.05,-12);beacon.material=gold;
