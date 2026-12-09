@@ -1425,25 +1425,24 @@ $("developerGate").addEventListener("click",e=>{if(e.target.id==="developerGate"
 if(!Array.isArray(db.members))db.members=[];if(!Array.isArray(db.requests))db.requests=[];if(!Array.isArray(db.announcements))db.announcements=[];if(!Array.isArray(db.activity))db.activity=[];ensureEconomyData();ensureMissionData();ensureHoneyChallengeData();ensureGuessWhoData();saveDB();try{const saved=JSON.parse(sessionStorage.getItem("fc_session")||"null");if(saved&&saved.accessToken&&saved.expiresAt>Date.now()+30000){session=saved;enterApp()}}catch(e){}
 
 const FC_SETTINGS_KEY="fc_app_settings_v1";
-const FC_DEFAULT_SETTINGS={autoPlayOnSelect:false,musicVolume:0.65,reducedMotion:false,world3DEnabled:false};
+const FC_DEFAULT_SETTINGS={autoPlayOnSelect:false,musicVolume:0.65,reducedMotion:false,world3DEnabled:true};
 function getAppSettings(){
- try{const saved=Object.assign({},FC_DEFAULT_SETTINGS,JSON.parse(localStorage.getItem(FC_SETTINGS_KEY)||"{}"));saved.world3DEnabled=false;return saved}
+ try{const saved=Object.assign({},FC_DEFAULT_SETTINGS,JSON.parse(localStorage.getItem(FC_SETTINGS_KEY)||"{}"));if(typeof saved.world3DEnabled!=="boolean")saved.world3DEnabled=true;return saved}
  catch(e){return {...FC_DEFAULT_SETTINGS,world3DEnabled:false}}
 }
 function saveAppSettings(patch){
  const next=Object.assign(getAppSettings(),patch||{});
  next.musicVolume=Math.max(0,Math.min(1,Number(next.musicVolume)||0));
- next.world3DEnabled=false;
+ next.world3DEnabled=next.world3DEnabled!==false;
  try{localStorage.setItem(FC_SETTINGS_KEY,JSON.stringify(next))}catch(e){}
  document.documentElement.classList.toggle("fc-reduced-motion",!!next.reducedMotion);
  audio.volume=next.musicVolume;
  return next;
 }
 function setWorld3DEnabled(enabled){
- saveAppSettings({world3DEnabled:false});
- if(currentPage==="world")currentPage="overview";
+ saveAppSettings({world3DEnabled:!!enabled});
  buildNav();renderPage();
- toast("3D World versi lama sementara dinonaktifkan. Beranda Bee Kingdom tetap tersedia.");
+ toast(enabled?"Dunia Babylon.js 3D diaktifkan.":"Dunia 3D dinonaktifkan sesuai pilihan.");
 }
 function settingsPage(){
  const s=getAppSettings();
