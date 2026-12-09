@@ -146,7 +146,8 @@ async function checkBuilding(browser, label, expectedText) {
     // Exercise two real guest interactions, not just opening their pages.
     {
       const { page, frame } = await openApp(browser);
-      await page.evaluate(() => navigate("kingdom"));
+      // Start the guest session through the real home action before interacting with modules.
+      await frame.locator('[data-open="Komunitas"]').click();
       await page.locator("#workspace:not(.hidden)").waitFor();
 
       await page.locator(`#sideNav button[onclick="navigate('groupChat')"]`).click();
