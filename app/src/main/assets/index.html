@@ -1141,22 +1141,34 @@ async function issueMemberActivation(){
  const username=$("activationTarget")?.value||"";
  if(!username){toast("Pilih anggota terlebih dahulu.");return}
  if(!session?.accessToken||!fcConfigReady()){toast("Sesi pengurus tidak valid.");return}
- const button=$("issueActivationBtn");if(button){button.disabled=true;button.textContent="MEMBUAT KODE..."}
+ const button=$("issueActivationBtn");if(button){button.disabled=true;button.textContent="MEMBUAT PASSWORD..."}
  try{
-  const response=await fetch(window.FC_SUPABASE_URL+"/functions/v1/fc-member-auth",{method:"POST",headers:{"Authorization":"Bearer "+session.accessToken,"Content-Type":"application/json"},body:JSON.stringify({action:"issue_activation",username})});
+  const response=await fetch(window.FC_SUPABASE_URL+"/functions/v1/fc-member-auth",{method:"POST",headers:{"Authorization":"Bearer "+session.accessToken,"Content-Type":"application/json"},body:JSON.stringify({action:"issue_member_password",username})});
   const result=await response.json();
-  if(!response.ok||!result.ok)throw new Error(result.error||"activation_issue_failed");
-  $("activationCodeResult").innerHTML="Kode aktivasi untuk <strong>"+escapeHTML(result.name)+" (@"+escapeHTML(result.username)+")</strong>:<br><strong style='font-size:1.2rem;letter-spacing:.12em'>"+escapeHTML(result.activation_code)+"</strong><br><span class='tiny'>Berlaku 24 jam. Kirim secara pribadi kepada anggota dan jangan bagikan di grup umum.</span>";
+  if(!response.ok||!result.ok)throw new Error(result.error||"member_password_issue_failed");
+  $("activationCodeResult").innerHTML="Password awal untuk <strong>"+escapeHTML(result.name)+" (@"+escapeHTML(result.username)+")</strong>:<br><strong style='font-size:1.2rem;letter-spacing:.08em;word-break:break-all'>"+escapeHTML(result.initial_password)+"</strong><br><span class='tiny'>Berikan secara pribadi. Password hanya ditampilkan sekali. Anggota dapat menggantinya setelah login.</span>";
   $("activationCodeResult").classList.remove("hidden");
  }catch(err){toast(fcFriendlyError(String(err.message||"").split(":")[0]))}
- finally{if(button){button.disabled=false;button.textContent="BUAT KODE AKTIVASI"}}
+ finally{if(button){button.disabled=false;button.textContent="BUAT PASSWORD AWAL"}}
+}
+async function changeMemberPassword(){
+ const password=$("newMemberPassword")?.value||"";
+ if(password.length<10){toast("Password baru minimal 10 karakter.");return}
+ if(!session?.accessToken||!fcConfigReady()){toast("Sesi login tidak valid.");return}
+ const button=$("changeMemberPasswordBtn");if(button){button.disabled=true;button.textContent="MENYIMPAN..."}
+ try{
+  const response=await fetch(window.FC_SUPABASE_URL+"/functions/v1/fc-member-auth",{method:"POST",headers:{"Authorization":"Bearer "+session.accessToken,"Content-Type":"application/json"},body:JSON.stringify({action:"member_change_password",new_password:password})});
+  const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.error||"password_update_failed");
+  $("newMemberPassword").value="";toast("Password akun berhasil diganti.");
+ }catch(err){toast(fcFriendlyError(String(err.message||"").split(":")[0]))}
+ finally{if(button){button.disabled=false;button.textContent="GANTI PASSWORD"}}
 }
 function managementPage(){
  const roster=Array.isArray(FC13_ROSTER.members)?FC13_ROSTER.members:[];
  const options=roster.map(m=>'<option value="'+escapeHTML(m.username)+'">'+escapeHTML(m.displayName)+' — @'+escapeHTML(m.username)+' ('+escapeHTML(m.role)+')</option>').join("");
  const rows=db.members.filter(m=>String(m.role||"").toLowerCase()!=="developer").map(m=>'<tr><td>'+escapeHTML(m.name)+'</td><td>'+escapeHTML(m.role||"Member")+'</td><td>'+escapeHTML(m.status||"Aktif")+'</td></tr>').join("");
  return pageHead("COLONY ADMINISTRATION","Pengurus Colony","Pengelolaan aktivasi akun online hanya untuk Kepsuk, Deputi, dan Admin.")+
- '<div class="section panel"><h2>Aktivasi Akun Anggota</h2><p class="muted tiny">Pilih anggota yang belum memiliki akun. Kode sekali pakai berlaku 24 jam. Berikan kode melalui pesan pribadi.</p><div class="field"><label for="activationTarget">Anggota</label><select id="activationTarget">'+options+'</select></div><button id="issueActivationBtn" class="btn primary" onclick="issueMemberActivation()">BUAT KODE AKTIVASI</button><div id="activationCodeResult" class="notice hidden" style="margin-top:14px"></div></div>'+
+ '<div class="section panel"><h2>Password Awal Anggota</h2><p class="muted tiny">Khusus Kepsuk, Deputi, dan Admin. Sistem membuat password awal secara otomatis untuk anggota yang belum memiliki akun login. Berikan secara pribadi; anggota dapat menggantinya sendiri setelah masuk.</p><div class="field"><label for="activationTarget">Pilih anggota</label><select id="activationTarget">'+options+'</select></div><button id="issueActivationBtn" class="btn primary" onclick="issueMemberActivation()">BUAT PASSWORD AWAL</button><div id="activationCodeResult" class="notice hidden" style="margin-top:14px"></div></div>'+
  '<div class="section panel"><h2>Daftar Anggota</h2><div class="table-wrap"><table><thead><tr><th>Nama</th><th>Jabatan</th><th>Status roster</th></tr></thead><tbody>'+rows+'</tbody></table></div></div>'+
  '<div class="notice">Developer hanya memantau teknis. Kepsuk, Deputi, dan Admin mengurus akses anggota serta tamu. Perubahan roster baru dan data ekonomi harus melalui server agar tersimpan lintas perangkat.</div>';
 }
@@ -1478,7 +1490,7 @@ function settingsPage(){
  const s=getAppSettings();
  return pageHead("APP PREFERENCES","Pengaturan Aplikasi","Atur pengalaman FAMILY COLONY di perangkat ini.")+
  '<section class="panel section"><h2>🔊 Suara & Musik</h2><label><input type="checkbox" '+(s.autoPlayOnSelect?'checked':'')+' onchange="saveAppSettings({autoPlayOnSelect:this.checked});toast(\'Preferensi putar otomatis disimpan.\')"> Putar MP3 otomatis setelah memilih file</label><div class="field"><label for="fcMusicVolume">Volume musik: <strong id="fcMusicVolumeValue">'+Math.round(s.musicVolume*100)+'%</strong></label><input class="range" id="fcMusicVolume" type="range" min="0" max="1" step=".05" value="'+s.musicVolume+'" oninput="saveAppSettings({musicVolume:Number(this.value)});document.getElementById(\'fcMusicVolumeValue\').textContent=Math.round(Number(this.value)*100)+\'%\'"></div><div class="toolbar"><button class="btn small" onclick="audio.pause();toast(\'Musik dihentikan.\')">HENTIKAN MUSIK</button><button class="btn small" onclick="navigate(\'music\')">BUKA MUSIC HALL</button></div></section>'+
- '<section class="panel section"><h2>✨ Tampilan</h2><label><input type="checkbox" '+(s.reducedMotion?'checked':'')+' onchange="saveAppSettings({reducedMotion:this.checked});toast(\'Preferensi animasi disimpan.\')"> Kurangi animasi dan efek gerak</label></section>'+
+ '<section class="panel section"><h2>🔐 Keamanan Akun</h2><p class="muted tiny">Ganti password akun anggota kapan saja. Gunakan minimal 10 karakter.</p><div class="field"><label for="newMemberPassword">Password baru</label><input id="newMemberPassword" type="password" autocomplete="new-password" minlength="10" placeholder="Masukkan password baru"></div><button id="changeMemberPasswordBtn" class="btn primary" onclick="changeMemberPassword()">GANTI PASSWORD</button></section>'+'<section class="panel section"><h2>✨ Tampilan</h2><label><input type="checkbox" '+(s.reducedMotion?'checked':'')+' onchange="saveAppSettings({reducedMotion:this.checked});toast(\'Preferensi animasi disimpan.\')"> Kurangi animasi dan efek gerak</label></section>'+
  '<section class="panel section"><h2>📱 Tentang Aplikasi</h2><div class="track"><span>Nama aplikasi</span><b>FAMILY COLONY — BEE KINGDOM</b></div><div class="track"><span>Studio</span><b>CDL PROJECT STUDIO</b></div><div class="track"><span>Preferensi</span><b>Tersimpan di perangkat ini</b></div></section>';
 }
 
