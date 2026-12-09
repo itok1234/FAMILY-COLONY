@@ -127,6 +127,18 @@ try{
  const crownBase=BABYLON.MeshBuilder.CreateCylinder("avatarCrownBase",{diameter:.62,height:.12,tessellation:16},scene);crownBase.parent=avatar;crownBase.position.set(0,2.2,.1);crownBase.material=castleGold;
  for(let i=0;i<3;i++){const point=BABYLON.MeshBuilder.CreateCylinder("avatarCrownPoint",{diameterTop:0,diameterBottom:.16,height:.42,tessellation:6},scene);point.parent=avatar;point.position.set((i-1)*.22,2.45,.1);point.material=gold;}
  for(const x of [-.16,.16]){const antenna=BABYLON.MeshBuilder.CreateCylinder("avatarAntenna",{diameter:.045,height:.38},scene);antenna.parent=avatar;antenna.position.set(x,2.18,.2);antenna.rotation.z=x<0?-.28:.28;antenna.material=stripeMat;const tip=BABYLON.MeshBuilder.CreateSphere("avatarAntennaTip",{diameter:.13,segments:8},scene);tip.parent=avatar;tip.position.set(x*1.3,2.38,.2);tip.material=gold;}
+ // Character silhouette pass: articulated arms, legs, gloves and boots improve readability at mobile scale.
+ const suitMat=mat("royal avatar tunic","#174578"),bootMat=mat("avatar boots","#252b36"),gloveMat=mat("avatar gloves","#f4dfb0"),cheekMat=mat("avatar cheeks","#e98e72");
+ for(const side of [-1,1]){
+  const upperArm=BABYLON.MeshBuilder.CreateCapsule("avatarUpperArm",{height:.78,radius:.17,tessellation:10,subdivisions:4},scene);upperArm.parent=avatar;upperArm.position.set(side*.62,1.18,.08);upperArm.rotation.z=side*-.38;upperArm.material=suitMat;
+  const glove=BABYLON.MeshBuilder.CreateSphere("avatarGlove",{diameter:.32,segments:10},scene);glove.parent=avatar;glove.position.set(side*.78,.82,.13);glove.material=gloveMat;
+  const leg=BABYLON.MeshBuilder.CreateCapsule("avatarLeg",{height:.62,radius:.16,tessellation:10,subdivisions:4},scene);leg.parent=avatar;leg.position.set(side*.28,.28,.02);leg.material=suitMat;
+  const boot=BABYLON.MeshBuilder.CreateSphere("avatarBoot",{diameter:.42,segments:10},scene);boot.parent=avatar;boot.position.set(side*.3,.08,.16);boot.scaling.set(1,.58,1.25);boot.material=bootMat;
+  const cheek=BABYLON.MeshBuilder.CreateSphere("avatarCheek",{diameter:.16,segments:8},scene);cheek.parent=avatar;cheek.position.set(side*.29,1.65,.43);cheek.material=cheekMat;
+ }
+ const tunic=BABYLON.MeshBuilder.CreateSphere("avatarRoyalTunic",{diameter:1.18,segments:16},scene);tunic.parent=avatar;tunic.position.set(0,.91,.02);tunic.scaling.set(.91,.72,.78);tunic.material=suitMat;
+ const smile=BABYLON.MeshBuilder.CreateTorus("avatarSmile",{diameter:.24,thickness:.035,tessellation:16},scene);smile.parent=avatar;smile.position.set(0,1.57,.49);smile.rotation.x=Math.PI/2;smile.material=stripeMat;
+
 
 
  // Premium environment detail pass: layered stonework, royal banners, garden beds and tiled paths.
