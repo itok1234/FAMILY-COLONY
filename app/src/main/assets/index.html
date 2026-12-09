@@ -256,7 +256,7 @@ html,body{max-width:100%;overflow-x:hidden}
     <p class="tiny">Setup awal Kepsuk tetap memakai bootstrap secret server. Jangan bagikan secret melalui chat.</p>
     <div class="field"><label for="bootstrapSecret">Bootstrap secret</label><input id="bootstrapSecret" type="password" autocomplete="off" placeholder="Masukkan secret setup awal"></div>
     <button class="btn primary" style="width:100%" onclick="bootstrapFirstManager()">BUAT KODE AKTIVASI KEPSUK</button>
-    <button class="btn" style="width:100%;margin-top:9px" onclick="bootstrapDeveloper()">BUAT KODE AKTIVASI DEVELOPER</button>
+    <button class="btn" style="width:100%;margin-top:9px" onclick="bootstrapDeveloper()">BUAT KODE AKTIVASI AKUN DEVELOPER TERPISAH</button>
     <div id="developerBootstrapResult" class="notice hidden"></div>
     <div id="bootstrapResult" class="notice hidden"></div>
     <button class="btn ghost" style="width:100%;margin-top:12px" onclick="closeDeveloperGate()">TUTUP</button>
@@ -421,10 +421,10 @@ async function bootstrapDeveloper(){
   const response=await fetch(window.FC_SUPABASE_URL+"/functions/v1/fc-member-auth",{method:"POST",headers:{"Content-Type":"application/json","x-fc-bootstrap-secret":secret},body:JSON.stringify({action:"bootstrap_developer_issue"})});
   const result=await response.json();
   if(!response.ok||!result.ok)throw new Error(result.error||"developer_activation_issue_failed");
-  $("developerBootstrapResult").innerHTML="Kode aktivasi untuk <strong>edrick (@edrick) — Developer</strong>:<br><strong style='font-size:1.25rem;letter-spacing:.12em'>"+escapeHTML(result.activation_code)+"</strong><br><span class='tiny'>Berlaku 24 jam, sekali pakai. Gunakan pada menu Aktivasi Anggota.</span>";
+  $("developerBootstrapResult").innerHTML="Kode aktivasi untuk <strong>"+escapeHTML(result.name||"Akun Developer")+" (@"+escapeHTML(result.username||"")+") — Developer</strong>:<br><strong style='font-size:1.25rem;letter-spacing:.12em'>"+escapeHTML(result.activation_code)+"</strong><br><span class='tiny'>Berlaku 24 jam, sekali pakai. Gunakan pada menu Aktivasi Anggota.</span>";
   $("developerBootstrapResult").classList.remove("hidden");$("bootstrapSecret").value="";
  }catch(err){$("developerBootstrapResult").textContent=fcFriendlyError(String(err.message||"").split(":")[0]);$("developerBootstrapResult").classList.remove("hidden")}
- finally{if(button){button.disabled=false;button.textContent="BUAT KODE AKTIVASI DEVELOPER"}}
+ finally{if(button){button.disabled=false;button.textContent="BUAT KODE AKTIVASI AKUN DEVELOPER TERPISAH"}}
 }
 function openMemberLogin(){const gate=$("memberLoginGate");if(!gate)return;gate.classList.remove("hidden");setTimeout(()=>$("memberName")?.focus(),40)}
 function closeMemberLogin(){const gate=$("memberLoginGate");if(gate)gate.classList.add("hidden");$("memberPassword").value="";$("memberFeedback").classList.add("hidden")}
