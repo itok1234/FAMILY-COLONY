@@ -6,7 +6,7 @@ const { chromium } = require("playwright");
   const shell=await browser.newPage({viewport:{width:390,height:844}});
   await shell.goto("http://127.0.0.1:4173/app/src/main/assets/index.html",{waitUntil:"domcontentloaded"});
   const home=shell.frameLocator("iframe.bee-home-frame");
-  await home.locator("#openBeeKingdom3D").click();
+  await home.locator(".tag-hall").click();
   await home.locator("#title").waitFor({state:"visible",timeout:15000});
   assert.equal(await home.locator("#title").innerText(),"🐝 BEE KINGDOM 3D","Beranda entry must open the Babylon scene");
   await home.locator("#status").waitFor();
