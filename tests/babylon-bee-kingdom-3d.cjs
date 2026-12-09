@@ -46,7 +46,7 @@ const { chromium } = require("playwright");
   const gameErrors=[];games.on("pageerror",e=>gameErrors.push(e.message));
   await games.goto("http://127.0.0.1:4173/app/src/main/assets/index.html",{waitUntil:"domcontentloaded"});
   await games.waitForFunction(()=>typeof window.FC_MINIGAMES_3D!=="undefined",{timeout:15000});
-  await games.evaluate(()=>{startGuestSession();navigate("games");});
+  await games.evaluate(()=>{startGuestSession();enterApp();navigate("games");});
   const cases=[
    ["guess","guessWhoStart()","GUESS WHO"],
    ["bomb","royalBombLobby()","ROYAL BOMB"],
