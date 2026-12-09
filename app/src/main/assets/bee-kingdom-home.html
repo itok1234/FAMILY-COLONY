@@ -154,13 +154,12 @@ body{background:linear-gradient(180deg,#6ec2e8 0%,#d8f2f3 48%,#74b76b 100%);colo
  
 
  <button type="button" class="building-tag tag-chat" data-open="Community Chat House" aria-label="Buka Community Chat House">💬 COMMUNITY<br>CHAT HOUSE</button><button type="button" class="building-tag tag-hall" data-open="Colony Hall" aria-label="Buka Colony Hall">👑 COLONY HALL</button><button type="button" class="building-tag tag-arcade" data-open="Arcade Mini Game" aria-label="Buka Arcade Mini Game">🎮 ARCADE<br>MINI GAME</button><button type="button" class="building-tag tag-music" data-open="Music House" aria-label="Buka Music House">♫ MUSIC HOUSE</button>
- <button class="enter" id="openBeeKingdom3D" style="bottom:22%;background:linear-gradient(145deg,#173f78,#071a43);color:#ffe8a1">🌍 JELAJAH DUNIA 3D</button>
- <button class="enter" id="enterColony">✦ MASUK KOLONI ✦</button>
+ <button class="enter" id="enterColony" data-open="Member Area">👤 AREA ANGGOTA</button>
 </section>
 <section class="lower">
  <div class="announcement"><span class="announce-icon">📣</span><div class="announce-copy"><b>Pengumuman Terbaru</b><small id="latestAnnouncement">Selamat datang di Family Colony, mari tumbuh bersama!</small></div><button data-open="Pengumuman">Lihat Detail ›</button></div>
  <div class="shortcuts">
-  <button class="shortcut" data-open="Masuk Koloni"><span>🏡</span>Masuk Koloni</button>
+  <button class="shortcut" data-open="Member Area"><span>👤</span>Area Anggota</button>
   <button class="shortcut" data-open="Mini Game Center"><span>🏆</span>Mini Game Center</button>
   <button class="shortcut" data-open="Store"><span>🛒</span>Store</button>
   <button class="shortcut" data-open="Event Spesial"><span>🎁</span>Event Spesial</button>
@@ -180,7 +179,7 @@ body{background:linear-gradient(180deg,#6ec2e8 0%,#d8f2f3 48%,#74b76b 100%);colo
   'Beranda':'world','Komunitas':'groupChat','Prestasi':'achievementCenter',
   'Ranking':'economy','Reward':'dailyMission','Lainnya':'settings',
   'Notifikasi':'notifications','Pengaturan':'settings','Logout':'logout','Login Anggota':'memberLogin',
-  'Pengumuman':'notifications','Masuk Koloni':'kingdom3d',
+  'Pengumuman':'notifications','Masuk Koloni':'profile',
   'Mini Game Center':'games','Store':'store','Event Spesial':'specialMission',
   'Member Area':'profile','Community Chat House':'groupChat',
   'Arcade Mini Game':'games','Music House':'music','Colony Hall':'kingdom3d'
@@ -217,9 +216,7 @@ body{background:linear-gradient(180deg,#6ec2e8 0%,#d8f2f3 48%,#74b76b 100%);colo
   if(route){send('navigate',{page:route});return}
   send('navigate',{page:'information'});
  }));
- document.getElementById('enterColony').addEventListener('click',()=>{window.location.href='bee-kingdom-3d.html'});
  window.__FC_HOME_READY=true;
- document.getElementById('openBeeKingdom3D').addEventListener('click',()=>{window.location.href='bee-kingdom-3d.html'});
  sync();
  send('home-ready');
 })();</script>
