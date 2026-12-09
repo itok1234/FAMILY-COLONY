@@ -41,6 +41,28 @@ const { chromium } = require("playwright");
   assert.ok(framing.x>.2&&framing.x<.8&&framing.y>.15&&framing.y<.85,"Bee avatar must be framed inside the central visible area: "+JSON.stringify(framing));
   await page.screenshot({path:"artifacts/babylon-bee-kingdom-3d.png"});
   assert.deepEqual(errors,[],"Browser runtime must not emit uncaught errors");
+  // Verify each legacy mini game mounts its own live Babylon.js arena while retaining its existing game UI.
+  const games=await browser.newPage({viewport:{width:390,height:844},args:["--use-gl=angle","--use-angle=swiftshader","--enable-webgl","--ignore-gpu-blocklist"]});
+  const gameErrors=[];games.on("pageerror",e=>gameErrors.push(e.message));
+  await games.goto("http://127.0.0.1:4173/app/src/main/assets/index.html",{waitUntil:"domcontentloaded"});
+  await games.waitForFunction(()=>typeof window.FC_MINIGAMES_3D!=="undefined",{timeout:15000});
+  await games.evaluate(()=>{startGuestSession();navigate("games");});
+  const cases=[
+   ["guess","guessWhoStart()","GUESS WHO"],
+   ["bomb","royalBombLobby()","ROYAL BOMB"],
+   ["murder","rmLobby()","ROYAL MURDER"],
+   ["dice","rdLobby()","ROYAL DICE"]
+  ];
+  for(const [kind,action,label] of cases){
+   await games.evaluate(action=>{(0,eval)(action)},action);
+   await games.waitForFunction(kind=>window.FC_MINIGAMES_3D.activeGames.some(x=>x.type===kind&&x.engine&&x.canvas&&x.meshes>=8),kind,{timeout:12000});
+   const result=await games.evaluate(kind=>window.FC_MINIGAMES_3D.activeGames.find(x=>x.type===kind),kind);
+   assert.ok(result&&result.meshes>=8,"Each "+label+" screen must contain a populated Babylon 3D scene");
+   assert.equal(await games.locator("#pageContent .fc3d-mini-stage canvas").count(),1,"Only one active 3D arena should be mounted per game screen");
+  }
+  assert.deepEqual(gameErrors,[],"Mini game Babylon scenes must not emit uncaught browser errors");
+  await games.close();
+  console.log("PASS: four Babylon.js mini-game arenas (Guess Who, Royal Bomb, Royal Murder Mystery, Royal Dice) plus the main 3D kingdom.");
   console.log("PASS: Babylon.js WebGL scene, "+initial.objects+" 3D meshes, avatar joystick movement, enter/exit house, camera reset.");
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
