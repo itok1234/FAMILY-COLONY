@@ -59,6 +59,9 @@ const { chromium } = require("playwright");
    const result=await games.evaluate(kind=>window.FC_MINIGAMES_3D.activeGames.find(x=>x.type===kind),kind);
    assert.ok(result&&result.meshes>=8,"Each "+label+" screen must contain a populated Babylon 3D scene");
    assert.equal(await games.locator("#pageContent .fc3d-mini-stage canvas").count(),1,"Only one active 3D arena should be mounted per game screen");
+   const arenaBox=await games.locator("#pageContent .fc3d-mini-stage").boundingBox();
+   assert.ok(arenaBox&&arenaBox.height>=270,"Portrait mini-game arena must be at least 270px tall: "+JSON.stringify(arenaBox));
+   assert.ok(arenaBox.width>0&&arenaBox.width<=390,"Portrait mini-game arena must fit the phone viewport: "+JSON.stringify(arenaBox));
   }
   assert.deepEqual(gameErrors,[],"Mini game Babylon scenes must not emit uncaught browser errors");
   await games.close();
