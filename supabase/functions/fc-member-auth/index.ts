@@ -479,6 +479,67 @@ Deno.serve(async req => {
       });
     }
 
+    if (action === "issue_member_password") {
+      const bearer = (req.headers.get("authorization") || "").replace(/^Bearer\\s+/i, "");
+      if (!bearer) return json({ error: "authentication_required" }, 401);
+      const { data: authData, error: authError } = await admin.auth.getUser(bearer);
+      if (authError || !authData.user) return json({ error: "invalid_session" }, 401);
+      const { data: staff, error: staffError } = await admin.from("fc_members")
+        .select("member_id,role,status").eq("auth_user_id", authData.user.id).maybeSingle();
+      if (staffError || !staff || !["aktif","active"].includes(String(staff.status || "").trim().toLowerCase()) ||
+          !["kepsuk","deputi","admin"].includes(String(staff.role || "").trim().toLowerCase())) {
+        return json({ error: "not_authorized" }, 403);
+      }
+      const username = String(body.username || "").trim().replace(/^@/, "").toLowerCase();
+      if (!username) return json({ error: "username_required" }, 400);
+      const { data: member, error: memberError } = await admin.from("fc_members")
+        .select("member_id,username,name,role,status,auth_user_id")
+        .eq("username", username).maybeSingle();
+      if (memberError || !member || !["aktif","active"].includes(String(member.status || "").trim().toLowerCase()) ||
+          String(member.role || "").trim().toLowerCase() === "developer" || member.auth_user_id) {
+        return json({ error: "member_not_eligible_or_password_already_issued" }, 409);
+      }
+      const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
+      const bytes = crypto.getRandomValues(new Uint8Array(18));
+      const initialPassword = Array.from(bytes, b => alphabet[b % alphabet.length]).join("");
+      const email = authEmail(username);
+      const { data: created, error: createError } = await admin.auth.admin.createUser({
+        email, password: initialPassword, email_confirm: true,
+        user_metadata: { family_colony_username: username, fc_password_issued_by: staff.member_id }
+      });
+      if (createError || !created.user) return json({ error: "member_password_issue_failed" }, 409);
+      const { data: linked, error: linkError } = await admin.from("fc_members")
+        .update({ auth_user_id: created.user.id }).eq("member_id", member.member_id).is("auth_user_id", null)
+        .select("member_id").maybeSingle();
+      if (linkError || !linked) {
+        await admin.auth.admin.deleteUser(created.user.id);
+        return json({ error: "member_password_link_failed" }, 409);
+      }
+      return json({ ok: true, username, name: member.name, initial_password: initialPassword,
+        must_change_password: true, message: "Berikan password awal ini secara pribadi kepada anggota." });
+    }
+
+    if (action === "member_change_password") {
+      const bearer = (req.headers.get("authorization") || "").replace(/^Bearer\\s+/i, "");
+      const newPassword = String(body.new_password || "");
+      if (!bearer) return json({ error: "authentication_required" }, 401);
+      if (newPassword.length < 10) return json({ error: "password_min_10" }, 400);
+      const { data: authData, error: authError } = await admin.auth.getUser(bearer);
+      if (authError || !authData.user) return json({ error: "invalid_session" }, 401);
+      const { data: member, error: memberError } = await admin.from("fc_members")
+        .select("member_id,role,status,auth_user_id").eq("auth_user_id", authData.user.id).maybeSingle();
+      if (memberError || !member || member.auth_user_id !== authData.user.id ||
+          !["aktif","active"].includes(String(member.status || "").trim().toLowerCase())) {
+        return json({ error: "not_authorized" }, 403);
+      }
+      const { error: updateError } = await admin.auth.admin.updateUserById(authData.user.id, {
+        password: newPassword,
+        user_metadata: { ...authData.user.user_metadata, fc_must_change_password: false }
+      });
+      if (updateError) return json({ error: "password_update_failed" }, 500);
+      return json({ ok: true, message: "password_changed" });
+    }
+
     if (action === "issue_activation") {
       const bearer = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
       if (!bearer) return json({ error: "authentication_required" }, 401);
