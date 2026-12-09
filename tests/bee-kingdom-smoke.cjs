@@ -14,6 +14,14 @@ assert.ok(appSource.includes('["world","✧","Beranda Bee Kingdom","Beranda utam
 assert.ok(appSource.includes("world3DEnabled:true"), "Babylon 3D must be enabled by default");
 const homeSource = require("node:fs").readFileSync("app/src/main/assets/bee-kingdom-home.html", "utf8");
 assert.ok(homeSource.includes('data-render-mode="3d"'), "Android home must mount the Babylon 3D renderer");
+assert.ok(homeSource.includes('id="enterColony" data-open="Member Area"'), "Masuk Koloni must become a separate member-area action");
+assert.ok(!homeSource.includes('id="openBeeKingdom3D"'), "Only one 3D entry action should remain");
+assert.ok(homeSource.includes("'Masuk Koloni':'profile'"), "Masuk Koloni must open member profile, not duplicate the 3D world");
+assert.ok(appSource.includes('currentPage=session.role==="Developer"?"kingdom3d":"world"'), "Developer login must open the Babylon world directly");
+assert.ok(appSource.includes('case "kingdom3d":'), "Developer must have a dedicated 3D world route");
+assert.ok(appSource.includes('fc13RosterPanel()'), "Developer home must expose the existing member roster migration panel");
+assert.ok(appSource.includes('backdrop-filter:none!important'), "Login and app chrome must not blur or censor the top area");
+assert.ok(appSource.includes('grid-template-columns:minmax(0,1fr)'), "Mobile pages must use portrait single-column layout");
 assert.ok(!homeSource.includes("bee-kingdom-playcanvas.js"), "WebGL runtime must not block stable Android home");
 const activitySource = require("node:fs").readFileSync("app/src/main/java/com/cdl/familycolonyv5d/MainActivity.java", "utf8");
 assert.ok(!homeSource.includes("godot"), "Active Bee Kingdom home must not depend on Godot");
@@ -77,6 +85,26 @@ async function checkBuilding(browser, label, expectedText) {
     });
     await page.locator("#developerGate:not(.hidden)").waitFor({ timeout: 10000 });
     assert.equal(await page.locator("#developerPinInput").getAttribute("maxlength"), "6");
+    await page.evaluate(() => {
+      const original = window.fetch.bind(window);
+      window.fetch = async (url, options) => {
+        if (String(url).includes("/functions/v1/fc-member-auth") &&
+            JSON.parse(options?.body || "{}").action === "developer_pin_login") {
+          return { ok: true, json: async () => ({
+            ok: true, access_token: "smoke-access", refresh_token: "smoke-refresh",
+            anon_key: "smoke-anon", expires_in: 3600,
+            member: { name: "Edrick", role: "Developer", member_id: "dev-smoke", username: "edrick" }
+          }) };
+        }
+        return original(url, options);
+      };
+    });
+    await page.locator("#developerPinInput").fill("123456");
+    await page.locator("#developerGate button.btn.primary").click();
+    await page.locator(".fc-world-stage iframe").waitFor({ state: "visible" });
+    assert.match(await page.locator("#pageContent").innerText(), /DUNIA 3D FAMILY COLONY/i);
+    await page.locator(`#sideNav button[onclick="navigate('developer')"]`).click();
+    await page.locator("#pageContent").getByText(/Royal Bee Kingdom Member Migration/i).waitFor();
     await page.close();
 
     // All four illustrated buildings must navigate to their existing functional modules.
@@ -93,12 +121,13 @@ async function checkBuilding(browser, label, expectedText) {
     await checkBuilding(browser, "Arcade Mini Game", "GUESS WHO?");
     await checkBuilding(browser, "Music House", "Music Hall");
 
-    // Main entry action must open the kingdom module without member login.
+    // Masuk Koloni is repurposed for member profile; the home Babylon world is already visible.
     {
       const { page, frame } = await openApp(browser);
+      assert.equal(await frame.locator("#openBeeKingdom3D").count(), 0, "Do not duplicate the 3D entry action");
       await frame.locator("#enterColony").click();
-      await frame.locator("#title").waitFor({ state: "visible" });
-      assert.equal(await frame.locator("#title").innerText(), "🐝 BEE KINGDOM 3D", "Masuk Koloni must enter the real Babylon world");
+      await page.locator("#pageContent").getByText(/Member Profile/i).waitFor();
+      assert.match(await page.locator("#pageContent").innerText(), /Member Profile/i);
       await page.close();
     }
 
