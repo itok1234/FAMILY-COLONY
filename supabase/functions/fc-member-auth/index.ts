@@ -97,7 +97,7 @@ Deno.serve(async req => {
       const { data: initialized, error: initError } = await admin.rpc("fc_reset_developer_pin", { p_pin: pin });
       if (initError) return json({ error: "developer_pin_setup_failed" }, 500);
       if (!initialized) return json({ error: "developer_pin_setup_failed" }, 500);
-      return json({ ok: true, username: "edrick" });
+      return json({ ok: true });
     }
 
     if (action === "developer_pin_login") {
@@ -107,13 +107,12 @@ Deno.serve(async req => {
       if (verifyError) return json({ error: "developer_pin_verification_failed" }, 500);
       if (!verified) return json({ error: "developer_pin_rejected" }, 401);
       const { data: member, error: memberError } = await admin.from("fc_members")
-        .select("member_id,name,username,role,status,auth_user_id").eq("username", "edrick").maybeSingle();
-      if (memberError || !member || String(member.role || "").toLowerCase() !== "developer" ||
-          !["aktif","active"].includes(String(member.status || "").toLowerCase()) || !member.auth_user_id) {
+        .select("member_id,name,username,role,status,auth_user_id").eq("role", "Developer").neq("username", "edrick").in("status", ["Aktif", "active"]).maybeSingle();
+      if (memberError || !member || !member.username || !member.auth_user_id) {
         return json({ error: "developer_member_not_eligible" }, 403);
       }
       const { data: linkedAuth, error: linkedError } = await admin.auth.admin.getUserById(member.auth_user_id);
-      if (linkedError || !linkedAuth.user || String(linkedAuth.user.email || "").toLowerCase() !== authEmail("edrick").toLowerCase()) {
+      if (linkedError || !linkedAuth.user || String(linkedAuth.user.email || "").toLowerCase() !== authEmail(member.username).toLowerCase()) {
         return json({ error: "developer_auth_account_missing" }, 409);
       }
       const publishableKeysRaw = Deno.env.get("SUPABASE_PUBLISHABLE_KEYS") || "{}";
@@ -122,7 +121,7 @@ Deno.serve(async req => {
       const anonKey = Deno.env.get("SUPABASE_ANON_KEY") || Deno.env.get("SUPABASE_PUBLISHABLE_KEY") || publishableKeys.default;
       if (!anonKey) return json({ error: "auth_server_not_configured" }, 500);
       const publicClient = createClient(url, anonKey, { auth: { autoRefreshToken: false, persistSession: false } });
-      const { data: generated, error: generateError } = await admin.auth.admin.generateLink({ type: "magiclink", email: authEmail("edrick") });
+      const { data: generated, error: generateError } = await admin.auth.admin.generateLink({ type: "magiclink", email: authEmail(member.username) });
       const tokenHash = generated?.properties?.hashed_token;
       if (generateError || !tokenHash) return json({ error: "developer_session_issue_failed" }, 500);
       const { data: signedIn, error: verifyOtpError } = await publicClient.auth.verifyOtp({ token_hash: tokenHash, type: "magiclink" });
@@ -143,9 +142,9 @@ Deno.serve(async req => {
       if (supplied.length < 32 || supplied !== expected) return json({ error: "bootstrap_secret_mismatch" }, 403);
       if (initialPassword.length < 12) return json({ error: "initial_password_min_12" }, 400);
       const { data: member, error: memberError } = await admin.from("fc_members")
-        .select("member_id,username,name,role,status,auth_user_id").eq("username", "edrick").maybeSingle();
+        .select("member_id,username,name,role,status,auth_user_id").eq("role", "Developer").neq("username", "edrick").in("status", ["Aktif", "active"]).maybeSingle();
       if (memberError) return json({ error: "developer_member_lookup_failed" }, 500);
-      if (!member) return json({ error: "developer_member_missing" }, 409);
+      if (!member || !member.username) return json({ error: "developer_member_missing_or_ambiguous" }, 409);
 
       // Normalize legacy capitalization and restore the reserved owner role only
       // after the bootstrap secret has been verified above.
@@ -162,7 +161,7 @@ Deno.serve(async req => {
         if (repairError) return json({ error: "developer_member_repair_failed" }, 500);
       }
 
-      const expectedEmail = authEmail("edrick");
+      const expectedEmail = authEmail(member.username);
       let authUserId = member.auth_user_id as string | null;
       if (authUserId) {
         // Make setup repeatable if the first attempt already linked the Auth user.
@@ -174,13 +173,13 @@ Deno.serve(async req => {
         const { error: resetError } = await admin.auth.admin.updateUserById(authUserId, {
           password: initialPassword,
           email_confirm: true,
-          user_metadata: { ...existingAuth.user.user_metadata, family_colony_username: "edrick", fc_must_change_password: true },
+          user_metadata: { ...existingAuth.user.user_metadata, family_colony_username: member.username, fc_must_change_password: true },
         });
         if (resetError) return json({ error: "developer_account_setup_failed" }, 409);
       } else {
         const { data: created, error: createError } = await admin.auth.admin.createUser({
           email: expectedEmail, password: initialPassword, email_confirm: true,
-          user_metadata: { family_colony_username: "edrick", fc_must_change_password: true },
+          user_metadata: { family_colony_username: member.username, fc_must_change_password: true },
         });
         if (createError || !created.user) return json({ error: "developer_account_setup_failed" }, 409);
         authUserId = created.user.id;
@@ -191,7 +190,7 @@ Deno.serve(async req => {
           return json({ error: "developer_account_link_failed" }, 500);
         }
       }
-      return json({ ok: true, username: "edrick", must_change_password: true });
+      return json({ ok: true, username: member.username, must_change_password: true });
     }
 
     if (action === "developer_change_password") {
@@ -203,7 +202,10 @@ Deno.serve(async req => {
       if (authError || !authData.user) return json({ error: "invalid_session" }, 401);
       const { data: member } = await admin.from("fc_members").select("username,role,status,auth_user_id")
         .eq("auth_user_id", authData.user.id).maybeSingle();
-      if (!member || member.username !== "edrick" || member.role !== "Developer" || member.status !== "Aktif" || member.auth_user_id !== authData.user.id) {
+      if (!member || String(member.username || "").toLowerCase() === "edrick" ||
+          String(member.role || "").toLowerCase() !== "developer" ||
+          !["aktif", "active"].includes(String(member.status || "").toLowerCase()) ||
+          member.auth_user_id !== authData.user.id) {
         return json({ error: "not_authorized" }, 403);
       }
       const { error: updateError } = await admin.auth.admin.updateUserById(authData.user.id, {
@@ -449,31 +451,15 @@ Deno.serve(async req => {
       const publicClient = createClient(url, anonKey, {
         auth: { autoRefreshToken: false, persistSession: false },
       });
-      // Verify the reserved Developer account link before password sign-in.
-      // This distinguishes a broken/missing account from a genuinely rejected password.
-      if (username === "edrick") {
-        const { data: developer, error: developerError } = await admin.from("fc_members")
-          .select("member_id,username,role,status,auth_user_id")
-          .eq("username", "edrick").maybeSingle();
-        if (developerError) return json({ error: "developer_member_lookup_failed" }, 500);
-        if (!developer || String(developer.role || "").trim().toLowerCase() !== "developer" ||
-            !["aktif", "active"].includes(String(developer.status || "").trim().toLowerCase())) {
-          return json({ error: "developer_member_not_eligible" }, 403);
-        }
-        if (!developer.auth_user_id) return json({ error: "developer_auth_account_missing" }, 409);
-        const { data: linkedAuth, error: linkedAuthError } = await admin.auth.admin.getUserById(developer.auth_user_id);
-        if (linkedAuthError || !linkedAuth.user) return json({ error: "developer_auth_account_missing" }, 409);
-        if (String(linkedAuth.user.email || "").toLowerCase() !== authEmail("edrick").toLowerCase()) {
-          return json({ error: "developer_auth_link_mismatch" }, 409);
-        }
-      }
+      // Admin Edrick and the separate Developer PIN account use independent member rows.
+      // All username/password member accounts use the same normal Supabase password flow.
 
       const { data: signedIn, error: signInError } = await publicClient.auth.signInWithPassword({
         email: authEmail(username),
         password,
       });
       if (signInError || !signedIn.user || !signedIn.session) {
-        return json({ error: username === "edrick" ? "developer_password_rejected" : "invalid_credentials" }, 401);
+        return json({ error: "invalid_credentials" }, 401);
       }
       const { data: member, error: memberError } = await admin.from("fc_members")
         .select("member_id,name,username,role,status")
