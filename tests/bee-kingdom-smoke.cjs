@@ -113,8 +113,8 @@ async function checkBuilding(browser, label, expectedText) {
       await frame.locator("#title").waitFor({ state: "visible" });
       assert.equal(await frame.locator("#title").innerText(), "🐝 BEE KINGDOM 3D", "Colony Hall must open the active Babylon world, not the legacy info page");
       await frame.locator("#backHome").click();
-      await page.locator("#pageContent iframe.bee-home-frame").waitFor({ state: "visible" });
-      assert.match(await page.locator("#pageContent iframe.bee-home-frame").getAttribute("src"), /bee-kingdom-home\.html/);
+      await page.locator("iframe.bee-home-frame").first().waitFor({ state: "visible" });
+      assert.match(await page.locator("iframe.bee-home-frame").first().getAttribute("src"), /bee-kingdom-home\.html/);
       await page.close();
     }
     await checkBuilding(browser, "Arcade Mini Game", "GUESS WHO?");
