@@ -17,8 +17,7 @@ assert.ok(homeSource.includes('data-render-mode="3d"'), "Android home must mount
 assert.ok(homeSource.includes('id="enterColony" data-open="Member Area"'), "Masuk Koloni must become a separate member-area action");
 assert.ok(!homeSource.includes('id="openBeeKingdom3D"'), "Only one 3D entry action should remain");
 assert.ok(homeSource.includes("'Masuk Koloni':'profile'"), "Masuk Koloni must open member profile, not duplicate the 3D world");
-assert.ok(appSource.includes('currentPage=session.role==="Developer"?"kingdom3d":"world"'), "Developer login must open the Babylon world directly");
-assert.ok(appSource.includes('case "kingdom3d":'), "Developer must have a dedicated 3D world route");
+assert.ok(appSource.includes('currentPage=session.role==="Developer"?"developer":"world"'), "Developer login must open the control center; Admin login opens the game home");
 assert.ok(appSource.includes('fc13RosterPanel()'), "Developer home must expose the existing member roster migration panel");
 assert.ok(appSource.includes('backdrop-filter:none!important'), "Login and app chrome must not blur or censor the top area");
 assert.ok(appSource.includes('grid-template-columns:minmax(0,1fr)'), "Mobile pages must use portrait single-column layout");
@@ -101,9 +100,8 @@ async function checkBuilding(browser, label, expectedText) {
     });
     await page.locator("#developerPinInput").fill("123456");
     await page.locator("#developerGate button.btn.primary").click();
-    await page.locator(".fc-world-stage iframe").waitFor({ state: "visible" });
-    assert.match(await page.locator("#pageContent").innerText(), /DUNIA 3D FAMILY COLONY/i);
-    await page.locator(`#sideNav button[onclick="navigate('developer')"]`).click();
+    await page.locator("#pageContent").getByText(/Developer Control Center/i).waitFor();
+    assert.match(await page.locator("#pageContent").innerText(), /Developer Control Center/i);
     await page.locator("#pageContent").getByText(/Royal Bee Kingdom Member Migration/i).waitFor();
     await page.close();
 
