@@ -109,7 +109,7 @@ async function checkBuilding(browser, label, expectedText) {
       // Enter through the same guest-navigation message used by the real home iframe.
       await frame.locator('[data-open="Komunitas"]').click();
       await page.locator("#workspace:not(.hidden)").waitFor();
-      await page.locator("#sideNav button[onclick="navigate('kingdom')"]").click();
+      await page.locator(`#sideNav button[onclick="navigate(\'kingdom\')"]`).click();
       const guestModules = [
         ["kingdom", "Selamat Datang di Koloni"],
         ["games", "GUESS WHO?"],
