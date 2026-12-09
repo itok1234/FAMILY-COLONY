@@ -99,7 +99,7 @@ async function checkBuilding(browser, label, expectedText) {
       };
     });
     await page.locator("#developerPinInput").fill("123456");
-    await page.locator("#developerGate button.btn.primary").click();
+    await page.locator("#developerGate button[onclick=\"developerLogin()\"]").click();
     await page.locator("#pageContent").getByText(/Developer Control Center/i).waitFor();
     assert.match(await page.locator("#pageContent").innerText(), /Developer Control Center/i);
     await page.locator("#pageContent").getByText(/Royal Bee Kingdom Member Migration/i).waitFor();
