@@ -132,3 +132,11 @@ The user asked to pause and mark the project at the current point. Preserve the 
 - This pass still uses procedural Babylon meshes. It is not a production humanoid GLB, rigged character animation, or proof of realistic human visual quality. The existing animated bee scene remains procedural; final pet model quality is still open.
 - No database, member accounts, Royal Koin Emas/Royal Koin Biru balances, production auth, or `main` branch was changed.
 - A workflow run for this commit has not yet been returned by the commit-run lookup. Browser validation, APK build, emulator screenshots, and physical Redmi Note 8 Pro validation remain pending. Do not call this APK ready or claim visual acceptance until those checks and a real screenshot are reviewed.
+
+
+## Living-world visual pass — 10 Dec 2026
+
+- Commit `1d045f8c5d4d1b2eb408ac4f378bd7d5962443fc` adds a lightweight animated environment pass to `app/src/main/assets/bee-kingdom-3d.js` on the integration branch.
+- Added 22 floating nectar motes, a softly pulsing palace beacon, and subtle motion on the two royal standards. These effects use local Babylon meshes/materials only; no external runtime or asset dependency was added.
+- Existing avatar, pet, house, scene routes, and member data paths were not replaced or migrated by this change. This is an incremental environment animation improvement, not acceptance of the final realistic humanoid GLB or final animated pet model.
+- Commit-run lookup for this exact SHA returned no workflow runs at the time of this note. Browser validation, APK build, emulator capture, and physical-device testing remain unverified. Do not offer a new APK or claim a new emulator screenshot until a workflow produces those artifacts.
