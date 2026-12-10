@@ -11,12 +11,17 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   stage-and-inspect:
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout integration branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          token: ${{ secrets.GITHUB_TOKEN }}
       - name: Download pinned humanoid and bee candidates
         shell: bash
         run: |
@@ -105,6 +110,36 @@ jobs:
           }, null, 2));
           console.log(fs.readFileSync('candidate-assets/inspection.json', 'utf8'));
           NODE
+      - name: Vendor validated GLB assets and Babylon glTF loader
+        shell: bash
+        run: |
+          set -euo pipefail
+          assets=app/src/main/assets
+          mkdir -p "$assets/models"
+          curl --fail --location --retry 3 --retry-delay 2 \
+            https://unpkg.com/babylonjs-loaders@7.54.3/babylonjs.loaders.min.js \
+            --output "$assets/babylonjs.loaders.min.js"
+          test -s "$assets/babylonjs.loaders.min.js"
+          grep -qi "GLTFFileLoader" "$assets/babylonjs.loaders.min.js"
+          cp candidate-assets/human_male_candidate.glb "$assets/models/human_male_candidate.glb"
+          cp candidate-assets/human_female_candidate.glb "$assets/models/human_female_candidate.glb"
+          cp candidate-assets/honey_bee_rigged_candidate.glb "$assets/models/honey_bee_rigged_candidate.glb"
+          cat > "$assets/models/SOURCES.txt" <<'EOF'
+          Human male: Tevy Casual Walker — https://tevy.dev/models/casual-walker — CC0 1.0.
+          Human female: Tevy Hiker — https://tevy.dev/models/hiker — CC0 1.0.
+          Rigged honey bee: vinish.dev — https://vinish.dev/free-3d-models/insects — CC BY 4.0.
+          Required attribution: Honey Bee by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0.
+          Note: the separate static Mint Honey Bee candidate is not shipped; it has no rig or animation.
+          EOF
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$assets/babylonjs.loaders.min.js" "$assets/models/human_male_candidate.glb" "$assets/models/human_female_candidate.glb" "$assets/models/honey_bee_rigged_candidate.glb" "$assets/models/SOURCES.txt"
+          if git diff --cached --quiet; then
+            echo "Validated model assets and loader already vendored."
+          else
+            git commit -m "feat: vendor rigged humanoid and bee assets for Bee Kingdom"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
       - name: Upload candidate package for visual and runtime review
         uses: actions/upload-artifact@v4
         with:
