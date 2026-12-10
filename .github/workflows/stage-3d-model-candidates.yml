@@ -63,6 +63,15 @@ jobs:
           Required credit: Honey Bee by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
           Purpose: candidate only; verify GLB skin and Idle/Walk/Fly clips, orientation, scale and visual fit before integration.
           EOF
+      - name: Download pinned CC0 stylized palace asset
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p candidate-assets
+          curl --fail --location --retry 3 --retry-delay 2 \
+            https://cdn.mint.gg/owned-artifacts/2eebe3d90b747793a5a6373c5bf977d85be2bf097b12a363bfe5142d8ca8b110 \
+            --output candidate-assets/cartoon_castle_cc0.glb
+          node -e "const f=require('fs'),b=f.readFileSync(process.argv[1]);if(b.toString('ascii',0,4)!=='glTF'||b.readUInt32LE(4)!==2||b.readUInt32LE(8)!==b.length)throw Error('Invalid castle GLB');const n=b.readUInt32LE(12),j=JSON.parse(b.toString('utf8',20,20+n).trim());if(!(j.meshes||[]).length)throw Error('Castle GLB has no meshes');console.log('CC0 castle GLB validated:',(j.meshes||[]).length,'mesh(es)')" candidate-assets/cartoon_castle_cc0.glb
       - name: Inspect GLB containers and rigged animation clips
         shell: bash
         run: |
@@ -124,16 +133,18 @@ jobs:
           cp candidate-assets/human_male_candidate.glb "$assets/models/human_male_candidate.glb"
           cp candidate-assets/human_female_candidate.glb "$assets/models/human_female_candidate.glb"
           cp candidate-assets/honey_bee_rigged_candidate.glb "$assets/models/honey_bee_rigged_candidate.glb"
+          cp candidate-assets/cartoon_castle_cc0.glb "$assets/models/cartoon_castle_cc0.glb"
           cat > "$assets/models/SOURCES.txt" <<'EOF'
           Human male: Tevy Casual Walker — https://tevy.dev/models/casual-walker — CC0 1.0.
           Human female: Tevy Hiker — https://tevy.dev/models/hiker — CC0 1.0.
+          Stylized cartoon castle: Mint — https://mint.gg/free-3d-models/cartoon-castle — CC0 1.0 Universal.
           Rigged honey bee: vinish.dev — https://vinish.dev/free-3d-models/insects — CC BY 4.0.
           Required attribution: Honey Bee by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0.
           Note: the separate static Mint Honey Bee candidate is not shipped; it has no rig or animation.
           EOF
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add "$assets/babylonjs.loaders.min.js" "$assets/models/human_male_candidate.glb" "$assets/models/human_female_candidate.glb" "$assets/models/honey_bee_rigged_candidate.glb" "$assets/models/SOURCES.txt"
+          git add "$assets/babylonjs.loaders.min.js" "$assets/models/cartoon_castle_cc0.glb" "$assets/models/human_male_candidate.glb" "$assets/models/human_female_candidate.glb" "$assets/models/honey_bee_rigged_candidate.glb" "$assets/models/SOURCES.txt"
           if git diff --cached --quiet; then
             echo "Validated model assets and loader already vendored."
           else
