@@ -107,7 +107,7 @@ Deno.serve(async req => {
       if (verifyError) return json({ error: "developer_pin_verification_failed" }, 500);
       if (!verified) return json({ error: "developer_pin_rejected" }, 401);
       const { data: member, error: memberError } = await admin.from("fc_members")
-        .select("member_id,name,username,role,status,auth_user_id").eq("role", "Developer").eq("username", "edrick").in("status", ["Aktif", "active"]).maybeSingle();
+        .select("member_id,name,username,role,status,auth_user_id").ilike("role", "developer").neq("username", "edrick").in("status", ["Aktif", "active"]).maybeSingle();
       if (memberError || !member || !member.username || !member.auth_user_id) {
         return json({ error: "developer_member_not_eligible" }, 403);
       }
@@ -464,7 +464,7 @@ Deno.serve(async req => {
       const { data: member, error: memberError } = await admin.from("fc_members")
         .select("member_id,name,username,role,status")
         .eq("auth_user_id", signedIn.user.id).maybeSingle();
-      if (memberError || !member || member.status !== "Aktif") {
+      if (memberError || !member || !["aktif", "active"].includes(String(member.status || "").toLowerCase())) {
         await publicClient.auth.signOut();
         return json({ error: "member_not_eligible" }, 403);
       }
