@@ -42,3 +42,11 @@ No database mutation, account reset, APK release, or merge to `main` is part of 
 - Build #1133 failed in the mini-game smoke test after the Guess Who arena was created, because the standalone test was exercising a hidden app workspace and then asserting that its canvas was visible. The preceding main app navigation smoke test passed. No APK was built by that run.
 - Test harness correction committed as `7df1d8625940a4db95c1ce9569f91440558c21bf`: the standalone arena test now reveals the workspace before asserting visibility. Build #1134 was automatically queued for this commit; its result must be checked before treating the correction as verified.
 - This test correction changes only test setup. It does not implement gameplay, add avatar/pet models, or change app/backend behavior.
+
+
+## Build #1134 verification — 10 Dec 2026
+
+- Workflow run `48476230994` completed with conclusion `success` on integration commit `7df1d8625940a4db95c1ce9569f91440558c21bf`.
+- The browser/navigation smoke tests passed, the Debug APK was built and verified, and the APK installed/launched on the Android 11 emulator.
+- Artifacts were published: `FAMILY-COLONY-BABYLON-3D-DEBUG-APK` (1,965,490 bytes) and `FAMILY-COLONY-ANDROID11-EMULATOR-EVIDENCE` (1,991,565 bytes). Both remain available until 10 Mar 2027.
+- This run validates the integration test harness and emulator build only. It does not validate physical Redmi Note 8 Pro installation, final humanoid/pet assets, complete mini-game rules, or the full social/store/backend requirements.
