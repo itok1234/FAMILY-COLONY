@@ -29,7 +29,7 @@ const { chromium } = require("playwright");
   assert.deepEqual(assetHealth,{humanoid:"loaded",bee:"loaded",palace:"loaded"},"All three production GLB assets must load, not procedural placeholders.");
   const decoderRequests=requests.filter(u=>u.includes("/decoders/"));
   for(const decoder of ["meshopt_decoder.js","babylon.ktx2Decoder.js","msc_basis_transcoder.js"]) assert.ok(decoderRequests.some(u=>u.includes(decoder)),"Packaged offline decoder must be requested: "+decoder);
-  assert.equal(requests.filter(u=>/cdn\\.babylonjs\\.com/.test(u)).length,0,"3D asset loading must not call the public Babylon CDN.");
+  assert.equal(requests.filter(u=>/cdn\.babylonjs\.com/.test(u)).length,0,"3D asset loading must not call the public Babylon CDN.");
   await page.waitForFunction(()=>window.FC3D.humanoidAssetLoaded===true,{timeout:20000});
   const humanoid=await page.evaluate(()=>({loaded:window.FC3D.humanoidAssetLoaded,animations:window.FC3D.humanoidAnimations,motion:window.FC3D.humanoidMotion}));
   assert.ok(humanoid.loaded,"A rigged humanoid GLB must load; procedural fallback alone is not accepted.");
