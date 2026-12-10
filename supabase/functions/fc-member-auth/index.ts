@@ -107,7 +107,7 @@ Deno.serve(async req => {
       if (verifyError) return json({ error: "developer_pin_verification_failed" }, 500);
       if (!verified) return json({ error: "developer_pin_rejected" }, 401);
       const { data: member, error: memberError } = await admin.from("fc_members")
-        .select("member_id,name,username,role,status,auth_user_id").eq("role", "Developer").neq("username", "edrick").in("status", ["Aktif", "active"]).maybeSingle();
+        .select("member_id,name,username,role,status,auth_user_id").eq("role", "Developer").eq("username", "edrick").in("status", ["Aktif", "active"]).maybeSingle();
       if (memberError || !member || !member.username || !member.auth_user_id) {
         return json({ error: "developer_member_not_eligible" }, 403);
       }
