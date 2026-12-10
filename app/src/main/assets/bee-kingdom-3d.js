@@ -238,8 +238,9 @@ try{
   // Three legs on each side; tapered segments give the bee a recognizable insect silhouette.
   for(let leg=0;leg<3;leg++){
    const z=.28-leg*.34,hipX=side*.22, kneeX=side*(.34+leg*.035),footX=side*(.43+leg*.04);
-   humanPart("petBeeLegUpper",()=>BABYLON.MeshBuilder.CreateCylinder("petBeeLegUpperMesh",{height:.27,diameterTop:.035,diameterBottom:.05,tessellation:8},scene),petRoot,[side*.28,-.19,z],[1,1,1],petStripeMat,[0,0,side*.72]);
-   humanPart("petBeeLegLower",()=>BABYLON.MeshBuilder.CreateCylinder("petBeeLegLowerMesh",{height:.23,diameterTop:.025,diameterBottom:.04,tessellation:8},scene),petRoot,[side*.39,-.37,z-.04],[1,1,1],petStripeMat,[0,0,-side*.28]);
+   const upper=humanPart("petBeeLegUpper",()=>BABYLON.MeshBuilder.CreateCylinder("petBeeLegUpperMesh",{height:.27,diameterTop:.035,diameterBottom:.05,tessellation:8},scene),petRoot,[side*.28,-.19,z],[1,1,1],petStripeMat,[0,0,side*.72]);
+   const lower=humanPart("petBeeLegLower",()=>BABYLON.MeshBuilder.CreateCylinder("petBeeLegLowerMesh",{height:.23,diameterTop:.025,diameterBottom:.04,tessellation:8},scene),petRoot,[side*.39,-.37,z-.04],[1,1,1],petStripeMat,[0,0,-side*.28]);
+   petLegs.push({upper,lower,side,phase:leg*Math.PI/1.5});
   }
   const w=humanPart("petBeeWing",()=>BABYLON.MeshBuilder.CreateSphere("petBeeWingMesh",{diameter:.55,segments:16},scene),petRoot,[side*.30,.32,-.04],[.72,.09,1.28],petWingMat,[side*.12,0,side*.24]);wings.push(w);
   const vein=humanPart("petBeeWingVein",()=>BABYLON.MeshBuilder.CreateCylinder("petBeeWingVeinMesh",{height:.48,diameter:.012,tessellation:8},scene),petRoot,[side*.34,.39,-.03],[1,1,1],petWingMat,[Math.PI/2,0,side*.18]);
