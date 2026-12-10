@@ -5,6 +5,8 @@ const fail=message=>{errorEl.style.display="block";errorEl.textContent=message;s
 if(!window.BABYLON){fail("Babylon.js lokal tidak termuat. Periksa aset APK.");return;}
 const canvas=document.getElementById("renderCanvas");
 let engine,scene,camera,avatar,interior=false,houseInterior=[],houseExterior=[],wings=[],move={x:0,y:0};
+const assetHealth={humanoid:"pending",bee:"pending",palace:"pending"};
+const reportAssetHealth=()=>{const ready=Object.values(assetHealth).filter(v=>v==="loaded").length;const failed=Object.values(assetHealth).filter(v=>v.startsWith("failed")).length;statusEl.textContent=`Aset 3D ${ready}/3 aktif${failed?` · ${failed} fallback`:""}`;};
 try{
  engine=new BABYLON.Engine(canvas,true,{preserveDrawingBuffer:true,stencil:true,adaptToDeviceRatio:true},true);
  scene=new BABYLON.Scene(engine);scene.clearColor=new BABYLON.Color4(.40,.72,.88,1);
@@ -192,7 +194,7 @@ try{
   humanoidMotion=motion;
  };
  const loadHumanoidAsset=async()=>{
-  if(!BABYLON.SceneLoader||!BABYLON.SceneLoader.IsPluginForExtensionAvailable(".glb")){statusEl.textContent="Avatar 3D bawaan aktif · loader GLB tidak tersedia";return;}
+  if(!BABYLON.SceneLoader||!BABYLON.SceneLoader.IsPluginForExtensionAvailable(".glb")){assetHealth.humanoid="failed: GLB loader unavailable";reportAssetHealth();return;}
   const gender=(localStorage.getItem("fc3dAvatarGender")||"male").toLowerCase()==="female"?"female":"male";
   const file=gender==="female"?"human_female_candidate.glb":"human_male_candidate.glb";
   try{
@@ -214,10 +216,10 @@ try{
    humanoidAssetLoaded=true;
    humanoidMotion="";
    setHumanoidMotion("idle");
-   statusEl.textContent="Avatar manusia 3D rigged aktif · "+gender;
+   assetHealth.humanoid="loaded";reportAssetHealth();
   }catch(error){
    console.error("Humanoid GLB load failed; procedural fallback retained",error);
-   statusEl.textContent="Avatar 3D bawaan aktif · model GLB gagal dimuat";
+   assetHealth.humanoid="failed: "+(error&&error.message?error.message:String(error));reportAssetHealth();
   }
  };
  loadHumanoidAsset();
@@ -254,8 +256,8 @@ try{
    // and must never be filtered by a guessed naming prefix.
    petRoot.getChildMeshes().forEach(m=>{if(!importedMeshes.has(m))m.setEnabled(false);});
    riggedBeeLoaded=true;
-   statusEl.textContent="Avatar 3D aktif · pet lebah rigged";
-  }catch(error){console.warn("Rigged bee candidate unavailable; procedural pet remains active",error);}
+   assetHealth.bee="loaded";reportAssetHealth();
+  }catch(error){assetHealth.bee="failed: "+(error&&error.message?error.message:String(error));console.warn("Rigged bee candidate unavailable; procedural pet remains active",error);reportAssetHealth();}
  })();
  const petLegs=[];
  const petBodyMat=mat("pet honey gold","#f2bd45"),petStripeMat=mat("pet charcoal stripes","#292d36"),petWingMat=mat("pet translucent wings","#dff6ff",.18),petEyeMat=mat("pet eyes","#18253a");
@@ -460,12 +462,12 @@ try{
    const blockout=/^(honeyCastle|castleRoof|castleGate|gateInset|gateKnob|castleWindow|castleWindowFrame|castleWindowMullion|castleFrontColumn|castleColumnCapital|castleCornice|castlePlinth|castleStep|tower-?\d|towerCap|palaceMasonryBand|palacePilaster|palaceParapet|royalStandard)/i;
    scene.meshes.forEach(m=>{if(blockout.test(m.name))m.setEnabled(false);});
    palaceAssetLoaded=true;
-   statusEl.textContent="Istana stylized 3D aktif · "+importedPalace.meshes.length+" mesh";
-  }catch(error){console.warn("Stylized palace GLB unavailable; blockout fallback retained",error);}
+   assetHealth.palace="loaded";reportAssetHealth();
+  }catch(error){assetHealth.palace="failed: "+(error&&error.message?error.message:String(error));console.warn("Stylized palace GLB unavailable; blockout fallback retained",error);reportAssetHealth();}
  })();
  engine.runRenderLoop(()=>{if(scene&&scene.activeCamera)scene.render();});
  window.addEventListener("resize",()=>{engine.resize();applyResponsiveCamera();});
- window.FC3D={engine,scene,camera,avatar,get interior(){return interior;},get objectCount(){return scene.meshes.length;},get humanoidAssetLoaded(){return humanoidAssetLoaded;},get humanoidAnimations(){return humanoidAnimationGroups.map(g=>g.name);},get humanoidMotion(){return humanoidMotion;},get petFlightRig(){return {wings:wings.length,articulatedLegs:petLegs.length,animated:true};},get riggedBeeLoaded(){return riggedBeeLoaded;},get riggedBeeAnimations(){return riggedBeeAnimations.map(a=>a.name);},get riggedBeeVisibleMeshes(){return riggedBeeRenderableMeshes.filter(m=>m.isEnabled()).length;},get riggedBeeMotion(){return riggedBeeMotion;}};
+ window.FC3D={engine,scene,camera,avatar,get interior(){return interior;},get objectCount(){return scene.meshes.length;},get humanoidAssetLoaded(){return humanoidAssetLoaded;},get humanoidAnimations(){return humanoidAnimationGroups.map(g=>g.name);},get humanoidMotion(){return humanoidMotion;},get petFlightRig(){return {wings:wings.length,articulatedLegs:petLegs.length,animated:true};},get riggedBeeLoaded(){return riggedBeeLoaded;},get riggedBeeAnimations(){return riggedBeeAnimations.map(a=>a.name);},get riggedBeeVisibleMeshes(){return riggedBeeRenderableMeshes.filter(m=>m.isEnabled()).length;},get riggedBeeMotion(){return riggedBeeMotion;},get palaceAssetLoaded(){return palaceAssetLoaded;},get assetHealth(){return {...assetHealth};}};
  statusEl.textContent="Dunia 3D aktif · "+scene.meshes.length+" objek";
 }catch(error){console.error(error);fail("Gagal memulai Babylon.js: "+error.message);}
 })();
