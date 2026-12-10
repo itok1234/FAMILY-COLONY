@@ -118,7 +118,8 @@ try{
  const interiorGlow=new BABYLON.PointLight("interiorWarmLight",new BABYLON.Vector3(8,2.45,-3),scene);interiorGlow.diffuse=new BABYLON.Color3(1,.78,.48);interiorGlow.intensity=.8;interiorGlow.range=9;interiorGlow.setEnabled(false);
 
  houseInterior.forEach(m=>m.setEnabled(false));
- // Human player avatar + personal bee companion. The player is human; bees are pets only.
+ // Human player avatar + anatomically structured bee companion.
+ // Keep all meshes grouped under roots so the existing movement, pet follow, wardrobe and RPG systems remain intact.
  avatar=new BABYLON.TransformNode("memberHumanAvatar3D",scene);
  const skinPalette=["#e8b58f","#c98762","#f0c9a5","#9c6248"];
  const hairPalette=["#30251f","#4b2d20","#202a3d","#9a6030"];
@@ -127,34 +128,55 @@ try{
  let look={skin:Math.max(0,Math.min(3,Number(savedLook.skin)||0)),hair:Math.max(0,Math.min(3,Number(savedLook.hair)||0)),outfit:Math.max(0,Math.min(3,Number(savedLook.outfit)||0))};
  const skinMat=mat("human avatar skin",skinPalette[look.skin]),hairMat=mat("human avatar hair",hairPalette[look.hair]),outfitMat=mat("human avatar outfit",outfitPalette[look.outfit]),shoeMat=mat("human avatar shoes","#202b3b"),eyeHumanMat=mat("human avatar eyes","#17243a"),lipMat=mat("human avatar smile","#9b514d");
  const humanPart=(name,shape,parent,pos,scale,material,rotation)=>{const m=shape();m.name=name;m.parent=parent;m.position.set(pos[0],pos[1],pos[2]);if(scale)m.scaling.set(scale[0],scale[1],scale[2]);if(rotation)m.rotation.set(rotation[0],rotation[1],rotation[2]);m.material=material;return m;};
- // Stylized, clearly human silhouette with head, neck, torso, articulated limbs and face.
- const torso=humanPart("humanTorso",()=>BABYLON.MeshBuilder.CreateCapsule("humanTorsoMesh",{height:1.22,radius:.39,tessellation:12,subdivisions:4},scene),avatar,[0,1.08,0],[.94,1,.66],outfitMat);
- humanPart("humanNeck",()=>BABYLON.MeshBuilder.CreateCylinder("humanNeckMesh",{height:.25,diameter:.28,tessellation:12},scene),avatar,[0,1.78,0],[1,1,1],skinMat);
- const humanHead=humanPart("humanHead",()=>BABYLON.MeshBuilder.CreateSphere("humanHeadMesh",{diameter:1,segments:20},scene),avatar,[0,2.22,.035],[.78,.91,.72],skinMat);
- humanPart("humanHairCap",()=>BABYLON.MeshBuilder.CreateSphere("humanHairCapMesh",{diameter:1,segments:16},scene),avatar,[0,2.58,-.055],[.81,.58,.75],hairMat);
+ // Torso uses shaped chest, waist and pelvis volumes rather than a stack of round primitives.
+ humanPart("humanPelvis",()=>BABYLON.MeshBuilder.CreateBox("humanPelvisMesh",{width:.72,height:.42,depth:.39},scene),avatar,[0,.91,0],[1,1,1],outfitMat);
+ humanPart("humanWaist",()=>BABYLON.MeshBuilder.CreateCylinder("humanWaistMesh",{height:.46,diameterTop:.57,diameterBottom:.68,tessellation:20},scene),avatar,[0,1.25,0],[1,1,.72],outfitMat);
+ humanPart("humanChest",()=>BABYLON.MeshBuilder.CreateCylinder("humanChestMesh",{height:.78,diameterTop:.78,diameterBottom:.58,tessellation:24},scene),avatar,[0,1.72,0],[1,1,.72],outfitMat);
+ humanPart("humanShoulderLeft",()=>BABYLON.MeshBuilder.CreateSphere("humanShoulderMesh",{diameter:.32,segments:16},scene),avatar,[-.43,1.98,0],[1,.9,.85],outfitMat);
+ humanPart("humanShoulderRight",()=>BABYLON.MeshBuilder.CreateSphere("humanShoulderMesh",{diameter:.32,segments:16},scene),avatar,[.43,1.98,0],[1,.9,.85],outfitMat);
+ humanPart("humanNeck",()=>BABYLON.MeshBuilder.CreateCylinder("humanNeckMesh",{height:.27,diameterTop:.22,diameterBottom:.27,tessellation:16},scene),avatar,[0,2.18,0],[1,1,1],skinMat);
+ const humanHead=humanPart("humanHead",()=>BABYLON.MeshBuilder.CreateSphere("humanHeadMesh",{diameter:1,segments:32},scene),avatar,[0,2.62,.035],[.69,.84,.65],skinMat);
+ // Hair cap, back hair and swept fringe frame a recognizably human face.
+ humanPart("humanHairBack",()=>BABYLON.MeshBuilder.CreateSphere("humanHairBackMesh",{diameter:1,segments:20},scene),avatar,[0,2.64,-.20],[.73,.91,.69],hairMat);
+ humanPart("humanHairCap",()=>BABYLON.MeshBuilder.CreateSphere("humanHairCapMesh",{diameter:1,segments:24},scene),avatar,[0,2.99,-.045],[.72,.48,.68],hairMat);
+ humanPart("humanFringe",()=>BABYLON.MeshBuilder.CreateSphere("humanFringeMesh",{diameter:.55,segments:16},scene),avatar,[.10,2.86,.40],[1.15,.34,.42],hairMat,[0,0,-.12]);
  for(const side of [-1,1]){
-  humanPart("humanHairSide",()=>BABYLON.MeshBuilder.CreateSphere("humanHairSideMesh",{diameter:.42,segments:10},scene),avatar,[side*.34,2.28,-.12],[.72,1.35,.8],hairMat);
-  humanPart("humanEar",()=>BABYLON.MeshBuilder.CreateSphere("humanEarMesh",{diameter:.2,segments:10},scene),avatar,[side*.39,2.2,.02],[.75,1,1],skinMat);
-  humanPart("humanEye",()=>BABYLON.MeshBuilder.CreateSphere("humanEyeMesh",{diameter:.105,segments:10},scene),avatar,[side*.17,2.28,.65],[1,1,.7],eyeHumanMat);
-  humanPart("humanArm",()=>BABYLON.MeshBuilder.CreateCapsule("humanArmMesh",{height:.92,radius:.15,tessellation:10,subdivisions:4},scene),avatar,[side*.49,1.17,.015],[1,1,1],outfitMat,[0,0,side*-.16]);
-  humanPart("humanHand",()=>BABYLON.MeshBuilder.CreateSphere("humanHandMesh",{diameter:.25,segments:10},scene),avatar,[side*.55,.68,.06],[1,1,1],skinMat);
-  humanPart("humanLeg",()=>BABYLON.MeshBuilder.CreateCapsule("humanLegMesh",{height:.8,radius:.17,tessellation:10,subdivisions:4},scene),avatar,[side*.2,.34,0],[1,1,1],outfitMat);
-  humanPart("humanShoe",()=>BABYLON.MeshBuilder.CreateBox("humanShoeMesh",{width:.38,height:.2,depth:.55},scene),avatar,[side*.2,.055,.12],[1,1,1],shoeMat);
+  humanPart("humanEar",()=>BABYLON.MeshBuilder.CreateSphere("humanEarMesh",{diameter:.19,segments:12},scene),avatar,[side*.34,2.59,.015],[.72,1,1],skinMat);
+  humanPart("humanEye",()=>BABYLON.MeshBuilder.CreateSphere("humanEyeMesh",{diameter:.09,segments:16},scene),avatar,[side*.145,2.67,.585],[1,.88,.55],eyeHumanMat);
+  humanPart("humanBrow",()=>BABYLON.MeshBuilder.CreateCylinder("humanBrowMesh",{height:.20,diameterTop:.035,diameterBottom:.055,tessellation:10},scene),avatar,[side*.15,2.80,.57],[1,1,1],[hairMat][0],[0,0,side*.18]);
+  humanPart("humanUpperArm",()=>BABYLON.MeshBuilder.CreateCylinder("humanUpperArmMesh",{height:.55,diameterTop:.19,diameterBottom:.25,tessellation:16},scene),avatar,[side*.53,1.66,0],[1,1,1],[outfitMat][0],[0,0,side*-.13]);
+  humanPart("humanForearm",()=>BABYLON.MeshBuilder.CreateCylinder("humanForearmMesh",{height:.48,diameterTop:.14,diameterBottom:.19,tessellation:16},scene),avatar,[side*.58,1.18,.025],[1,1,1],skinMat,[0,0,side*-.08]);
+  humanPart("humanPalm",()=>BABYLON.MeshBuilder.CreateBox("humanPalmMesh",{width:.20,height:.25,depth:.12},scene),avatar,[side*.60,.86,.045],[1,1,1],skinMat);
+  for(let f=0;f<4;f++)humanPart("humanFinger",()=>BABYLON.MeshBuilder.CreateCylinder("humanFingerMesh",{height:.13,diameterTop:.035,diameterBottom:.045,tessellation:8},scene),avatar,[side*(.525+f*.05),.68,.075],[1,1,1],skinMat,[0,0,side*.03]);
+  humanPart("humanThigh",()=>BABYLON.MeshBuilder.CreateCylinder("humanThighMesh",{height:.58,diameterTop:.29,diameterBottom:.23,tessellation:18},scene),avatar,[side*.20,.53,0],[1,1,1],outfitMat);
+  humanPart("humanKnee",()=>BABYLON.MeshBuilder.CreateSphere("humanKneeMesh",{diameter:.23,segments:14},scene),avatar,[side*.20,.23,.015],[.92,1,.9],outfitMat);
+  humanPart("humanCalf",()=>BABYLON.MeshBuilder.CreateCylinder("humanCalfMesh",{height:.43,diameterTop:.18,diameterBottom:.14,tessellation:16},scene),avatar,[side*.20,-.08,0],[1,1,1],outfitMat);
+  humanPart("humanShoe",()=>BABYLON.MeshBuilder.CreateBox("humanShoeMesh",{width:.29,height:.16,depth:.48},scene),avatar,[side*.20,-.36,.10],[1,1,1],shoeMat);
  }
- humanPart("humanNose",()=>BABYLON.MeshBuilder.CreateSphere("humanNoseMesh",{diameter:.12,segments:8},scene),avatar,[0,2.14,.69],[.8,1.25,.7],skinMat);
- const smile=humanPart("humanSmile",()=>BABYLON.MeshBuilder.CreateTorus("humanSmileMesh",{diameter:.2,thickness:.025,tessellation:16},scene),avatar,[0,2.02,.66],[1,.5,1],lipMat,[Math.PI/2,0,0]);
+ humanPart("humanNose",()=>BABYLON.MeshBuilder.CreateSphere("humanNoseMesh",{diameter:.105,segments:12},scene),avatar,[0,2.53,.62],[.72,1.2,.72],skinMat);
+ humanPart("humanSmile",()=>BABYLON.MeshBuilder.CreateTorus("humanSmileMesh",{diameter:.16,thickness:.018,tessellation:20},scene),avatar,[0,2.39,.59],[1,.42,1],lipMat,[Math.PI/2,0,0]);
  avatar.position.set(0,0,5.5);avatar.scaling.setAll(.92);
- // One companion bee per player. Its appearance can be cycled independently from its skill type.
+ // Bee pet: distinct head, thorax, striped abdomen, six articulated legs, antennae, stinger and paired veined wings.
  const petRoot=new BABYLON.TransformNode("personalBeePet",scene);
  const petBodyMat=mat("pet honey gold","#f2bd45"),petStripeMat=mat("pet charcoal stripes","#292d36"),petWingMat=mat("pet translucent wings","#dff6ff",.18),petEyeMat=mat("pet eyes","#18253a");
- const petBody=humanPart("petBeeBody",()=>BABYLON.MeshBuilder.CreateSphere("petBeeBodyMesh",{diameter:.64,segments:16},scene),petRoot,[0,0,0],[1,.78,1.2],petBodyMat);
- humanPart("petBeeHead",()=>BABYLON.MeshBuilder.CreateSphere("petBeeHeadMesh",{diameter:.43,segments:14},scene),petRoot,[0,.12,.36],[1,1,1],petBodyMat);
- for(const z of [-.12,.18])humanPart("petBeeStripe",()=>BABYLON.MeshBuilder.CreateTorus("petBeeStripeMesh",{diameter:.57,thickness:.085,tessellation:16},scene),petRoot,[0,0,z],[1,.78,1],petStripeMat,[Math.PI/2,0,0]);
+ const petHead=humanPart("petBeeHead",()=>BABYLON.MeshBuilder.CreateSphere("petBeeHeadMesh",{diameter:.38,segments:20},scene),petRoot,[0,.12,.48],[1,.94,.92],petBodyMat);
+ humanPart("petBeeThorax",()=>BABYLON.MeshBuilder.CreateSphere("petBeeThoraxMesh",{diameter:.43,segments:20},scene),petRoot,[0,0,.12],[1,.92,1],petBodyMat);
+ humanPart("petBeeAbdomen",()=>BABYLON.MeshBuilder.CreateSphere("petBeeAbdomenMesh",{diameter:.57,segments:24},scene),petRoot,[0,-.015,-.34],[.92,.82,1.28],petBodyMat);
+ for(const z of [-.22,-.48,-.70])humanPart("petBeeAbdomenStripe",()=>BABYLON.MeshBuilder.CreateTorus("petBeeStripeMesh",{diameter:.49,thickness:.055,tessellation:20},scene),petRoot,[0,0,z],[.94,.82,1.08],petStripeMat,[Math.PI/2,0,0]);
+ humanPart("petBeeStinger",()=>BABYLON.MeshBuilder.CreateCylinder("petBeeStingerMesh",{height:.22,diameterTop:0,diameterBottom:.10,tessellation:12},scene),petRoot,[0,-.02,-.79],[1,1,1],[petStripeMat][0],[Math.PI/2,0,0]);
  for(const side of [-1,1]){
-  const w=humanPart("petBeeWing",()=>BABYLON.MeshBuilder.CreateSphere("petBeeWingMesh",{diameter:.42,segments:10},scene),petRoot,[side*.31,.31,-.08],[.8,.12,1.35],petWingMat,[0,0,side*.2]);wings.push(w);
-  humanPart("petBeeEye",()=>BABYLON.MeshBuilder.CreateSphere("petBeeEyeMesh",{diameter:.07,segments:8},scene),petRoot,[side*.105,.18,.55],[1,1,.7],petEyeMat);
-  const antenna=humanPart("petBeeAntenna",()=>BABYLON.MeshBuilder.CreateCylinder("petBeeAntennaMesh",{height:.24,diameter:.025},scene),petRoot,[side*.1,.42,.38],[1,1,1],petStripeMat,[0,0,side*.25]);
-  humanPart("petBeeAntennaTip",()=>BABYLON.MeshBuilder.CreateSphere("petBeeAntennaTipMesh",{diameter:.09,segments:8},scene),petRoot,[side*.15,.55,.38],[1,1,1],petBodyMat);
+  const eye=humanPart("petBeeEye",()=>BABYLON.MeshBuilder.CreateSphere("petBeeEyeMesh",{diameter:.10,segments:12},scene),petRoot,[side*.14,.20,.77],[1,1,.75],petEyeMat);
+  humanPart("petBeeEyeGlint",()=>BABYLON.MeshBuilder.CreateSphere("petBeeEyeGlintMesh",{diameter:.035,segments:8},scene),petRoot,[side*.16,.23,.81],[1,1,.7],petWingMat);
+  humanPart("petBeeAntenna",()=>BABYLON.MeshBuilder.CreateCylinder("petBeeAntennaMesh",{height:.22,diameterTop:.018,diameterBottom:.028,tessellation:10},scene),petRoot,[side*.10,.40,.54],[1,1,1],petStripeMat,[0,0,side*.22]);
+  humanPart("petBeeAntennaTip",()=>BABYLON.MeshBuilder.CreateSphere("petBeeAntennaTipMesh",{diameter:.055,segments:8},scene),petRoot,[side*.15,.51,.54],[1,1,1],petBodyMat);
+  // Three legs on each side; tapered segments give the bee a recognizable insect silhouette.
+  for(let leg=0;leg<3;leg++){
+   const z=.28-leg*.34,hipX=side*.22, kneeX=side*(.34+leg*.035),footX=side*(.43+leg*.04);
+   humanPart("petBeeLegUpper",()=>BABYLON.MeshBuilder.CreateCylinder("petBeeLegUpperMesh",{height:.27,diameterTop:.035,diameterBottom:.05,tessellation:8},scene),petRoot,[side*.28,-.19,z],[1,1,1],petStripeMat,[0,0,side*.72]);
+   humanPart("petBeeLegLower",()=>BABYLON.MeshBuilder.CreateCylinder("petBeeLegLowerMesh",{height:.23,diameterTop:.025,diameterBottom:.04,tessellation:8},scene),petRoot,[side*.39,-.37,z-.04],[1,1,1],petStripeMat,[0,0,-side*.28]);
+  }
+  const w=humanPart("petBeeWing",()=>BABYLON.MeshBuilder.CreateSphere("petBeeWingMesh",{diameter:.55,segments:16},scene),petRoot,[side*.30,.32,-.04],[.72,.09,1.28],petWingMat,[side*.12,0,side*.24]);wings.push(w);
+  const vein=humanPart("petBeeWingVein",()=>BABYLON.MeshBuilder.CreateCylinder("petBeeWingVeinMesh",{height:.48,diameter:.012,tessellation:8},scene),petRoot,[side*.34,.39,-.03],[1,1,1],petWingMat,[Math.PI/2,0,side*.18]);
  }
  petRoot.position.set(1.15,1.8,6.15);
  const petTypes=[
