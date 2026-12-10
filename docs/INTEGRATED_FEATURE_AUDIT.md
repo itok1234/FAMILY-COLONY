@@ -112,3 +112,14 @@ The user asked to pause and mark the project at the current point. Preserve the 
 - This is a successful debug build and emulator smoke test, not proof of physical Redmi Note 8 Pro installation, production humanoid/animated bee assets, completed mini-game rules, or complete backend/store/social functionality.
 - The currency naming correction above is authoritative: **Royal Koin Emas** and **Royal Koin Biru** only. Do not use the stale Honey Coins wording in the earlier relationship proposal; item pricing and currency assignment remain pending inspection of the existing wallet/store implementation.
 - Next work remains additive on this integration branch: inspect the actual Royal Wallet/store schema and existing app routes, then implement/test isolated feature slices without touching `main` or mutating member balances/records.
+
+
+## Wallet/store schema inspection — 10 Dec 2026
+
+- Inspected the committed Supabase wallet foundation at `supabase/migrations/202611220001_family_colony_core.sql`.
+- The current schema exposes a single `fc_wallets.balance` integer/bigint balance per member and a single `fc_wallet_transactions` ledger with signed `amount`. It does not define separate Royal Koin Emas and Royal Koin Biru balances, currency identifiers, or per-currency ledger partitions.
+- The wallet write path is staff-only through `fc_admin_adjust_wallet`; authenticated members have read access to their own wallet and staff can read wallets. No safe member purchase/debit RPC or Store item catalogue is established by this migration.
+- Consequently, the names Royal Koin Emas and Royal Koin Biru remain the confirmed product terminology, but their separate storage/mapping and transaction semantics cannot be inferred from the current schema. Do not attach prices to either currency, debit balances, or add relationship-item purchases until the existing intended mapping is recovered and a backward-compatible design is reviewed.
+- No migration was applied and no wallet/member data was changed during this inspection.
+- The mini-game module remains visual-stage scaffolding: its Babylon scenes animate decorative meshes and allow selection highlighting; game rules, turns, scoring, matchmaking, and authoritative multiplayer state are not implemented by that module.
+- The production asset directory still contains no committed GLB files for the final male/female humanoid avatars or animated bee pet. Do not present primitive placeholder meshes or the static candidate as the approved shipping assets.
