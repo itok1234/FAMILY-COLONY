@@ -235,7 +235,7 @@ try{
    const bounds=beeRoot.getHierarchyBoundingVectors(true);
    const height=Math.max(.01,bounds.max.y-bounds.min.y);
    const beeScale=1.35/height;riggedBeeBaseScale=beeScale;
-   beeRoot.scaling.setAll(beeScale);
+   beeRoot.scaling.setAll(beeScale/(petRoot.scaling.x||1));
    beeRoot.position.y=-bounds.min.y*beeScale;
    beeRoot.computeWorldMatrix(true);
    const renderables=importedBee.meshes.filter(m=>m.getTotalVertices&&m.getTotalVertices()>0);
