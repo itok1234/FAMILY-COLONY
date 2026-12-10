@@ -62,6 +62,9 @@ jobs:
           test -s app/src/main/assets/bee-kingdom-3d.html
           test -s app/src/main/assets/bee-kingdom-3d.js
           test -s app/src/main/assets/babylon.js
+          test -s app/src/main/assets/babylonjs.loaders.min.js
+          test -s app/src/main/assets/models/human_male_candidate.glb
+          test -s app/src/main/assets/models/human_female_candidate.glb
           grep -q "BABYLON" app/src/main/assets/babylon.js
           test -s tests/bee-kingdom-smoke.cjs
           test -s tests/babylon-bee-kingdom-3d.cjs
@@ -72,6 +75,14 @@ jobs:
           test -s node_modules/babylonjs/babylon.js
           cp node_modules/babylonjs/babylon.js app/src/main/assets/babylon.js
           test -s app/src/main/assets/babylon.js
+          npm install --no-save babylonjs-loaders@7.54.3
+          cp node_modules/babylonjs-loaders/babylonjs.loaders.min.js app/src/main/assets/babylonjs.loaders.min.js
+          test -s app/src/main/assets/babylonjs.loaders.min.js
+          mkdir -p app/src/main/assets/models
+          curl --fail --location --retry 3 https://tevy.dev/models/casual-walker/v1/lod0.glb --output app/src/main/assets/models/human_male_candidate.glb
+          curl --fail --location --retry 3 https://tevy.dev/models/hiker/v1/lod0.glb --output app/src/main/assets/models/human_female_candidate.glb
+          echo "60f7fec2c35fc46b848d99da4c67f43213eea6d8464aa05ac683ffacf2a576d7  app/src/main/assets/models/human_male_candidate.glb" | sha256sum --check
+          echo "b9501891adfc528f7c5d33271a71b4cdb183371b30353892eb239ceb0e3d33fd  app/src/main/assets/models/human_female_candidate.glb" | sha256sum --check
           npx playwright install --with-deps chromium
       - name: Validate all embedded HTML and JavaScript
         shell: bash
