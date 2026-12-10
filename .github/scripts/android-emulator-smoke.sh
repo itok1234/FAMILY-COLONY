@@ -28,7 +28,7 @@ adb exec-out screencap -p > "$SCREENSHOT"
 # Also exercise the dedicated Babylon scene entry after confirming the real launcher opens the home.
 adb shell am force-stop "$PACKAGE"
 adb shell am start -W -n "$PACKAGE/com.cdl.familycolonyv5d.MainActivity" --ez fc_test_scene true
-sleep 10
+sleep 30
 adb exec-out screencap -p > "$WORLD_SCREENSHOT"
 adb logcat -d -s FCWebView:V '*:S' > "$ARTIFACTS/fc-webview.log" || true
 adb logcat -d > "$ARTIFACTS/android-full.log" || true
@@ -36,6 +36,14 @@ adb shell dumpsys webviewupdate > "$ARTIFACTS/webview-provider.txt" 2>&1 || true
 cat "$ARTIFACTS/fc-webview.log"
 if ! grep -q "PAGE_FINISHED file:///android_asset/index.html" "$ARTIFACTS/fc-webview.log"; then
   echo "ERROR: launcher did not finish loading the FAMILY COLONY home page"
+  exit 1
+fi
+if ! grep -q "PAGE_FINISHED file:///android_asset/bee-kingdom-3d.html" "$ARTIFACTS/fc-webview.log"; then
+  echo "ERROR: dedicated Babylon 3D scene did not finish loading on Android"
+  exit 1
+fi
+if [ "$(wc -c < "$WORLD_SCREENSHOT")" -lt 50000 ]; then
+  echo "ERROR: dedicated 3D scene screenshot is suspiciously small/blank"
   exit 1
 fi
 if ! grep -q "Babylon.js v" "$ARTIFACTS/fc-webview.log"; then
