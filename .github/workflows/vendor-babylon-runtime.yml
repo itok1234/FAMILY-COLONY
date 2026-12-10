@@ -1,0 +1,52 @@
+name: Vendor Babylon.js runtime
+
+on:
+  push:
+    branches:
+      - feature/babylon-bee-kingdom-3d
+    paths:
+      - .github/workflows/vendor-babylon-runtime.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  vendor-runtime:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout development branch
+        uses: actions/checkout@v4
+        with:
+          ref: feature/babylon-bee-kingdom-3d
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Download pinned Babylon.js UMD runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p app/src/main/assets
+          url="https://unpkg.com/babylonjs@7.54.3/babylon.js"
+          curl --fail --location --retry 3 --output app/src/main/assets/babylon.js "$url"
+          test -s app/src/main/assets/babylon.js
+          grep -q "BABYLON" app/src/main/assets/babylon.js
+          bytes=$(wc -c < app/src/main/assets/babylon.js)
+          echo "Babylon.js bytes: $bytes"
+          if [ "$bytes" -lt 1000000 ]; then
+            echo "Downloaded runtime is unexpectedly small" >&2
+            exit 1
+          fi
+
+      - name: Commit vendored runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- app/src/main/assets/babylon.js; then
+            echo "Pinned Babylon.js runtime already current."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app/src/main/assets/babylon.js
+          git commit -m "build: vendor Babylon.js runtime for offline Android world"
+          git push origin HEAD:feature/babylon-bee-kingdom-3d
