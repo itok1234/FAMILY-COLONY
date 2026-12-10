@@ -118,32 +118,71 @@ try{
  const interiorGlow=new BABYLON.PointLight("interiorWarmLight",new BABYLON.Vector3(8,2.45,-3),scene);interiorGlow.diffuse=new BABYLON.Color3(1,.78,.48);interiorGlow.intensity=.8;interiorGlow.range=9;interiorGlow.setEnabled(false);
 
  houseInterior.forEach(m=>m.setEnabled(false));
- // Stylized bee avatar built from meshes; all parts follow one root.
- avatar=new BABYLON.TransformNode("memberAvatar3D",scene);
- const body=BABYLON.MeshBuilder.CreateSphere("avatarBody",{diameter:1.25,segments:16},scene);body.parent=avatar;body.position.y=.95;body.scaling.z=1.25;body.material=gold;
- const head=BABYLON.MeshBuilder.CreateSphere("avatarHead",{diameter:.85,segments:16},scene);head.parent=avatar;head.position.set(0,1.75,.12);head.material=gold;
- const stripeMat=mat("beeStripe","#252b36");for(const z of [-.28,.25]){const stripe=BABYLON.MeshBuilder.CreateBox("beeStripe",{width:1.05,height:.16,depth:.9},scene);stripe.parent=avatar;stripe.position.set(0,.9,z);stripe.material=stripeMat;}
- const eyeMat=mat("eyes","#17243a");for(const x of [-.18,.18]){const eye=BABYLON.MeshBuilder.CreateSphere("eye",{diameter:.09},scene);eye.parent=avatar;eye.position.set(x,1.82,.49);eye.material=eyeMat;}
- const wingMat=mat("wings","#e5f6ff",.2);for(const x of [-.68,.68]){const wing=BABYLON.MeshBuilder.CreateSphere("wing",{diameter:.65},scene);wing.parent=avatar;wing.position.set(x,1.35,-.22);wing.scaling.set(.55,.15,1);wing.material=wingMat;wings.push(wing);}
- avatar.position.set(0,0,5.5);avatar.scaling.setAll(.88);
- // A crown and antennae make the player bee distinct from a plain sphere.
- const crownBase=BABYLON.MeshBuilder.CreateCylinder("avatarCrownBase",{diameter:.62,height:.12,tessellation:16},scene);crownBase.parent=avatar;crownBase.position.set(0,2.2,.1);crownBase.material=castleGold;
- for(let i=0;i<3;i++){const point=BABYLON.MeshBuilder.CreateCylinder("avatarCrownPoint",{diameterTop:0,diameterBottom:.16,height:.42,tessellation:6},scene);point.parent=avatar;point.position.set((i-1)*.22,2.45,.1);point.material=gold;}
- for(const x of [-.16,.16]){const antenna=BABYLON.MeshBuilder.CreateCylinder("avatarAntenna",{diameter:.045,height:.38},scene);antenna.parent=avatar;antenna.position.set(x,2.18,.2);antenna.rotation.z=x<0?-.28:.28;antenna.material=stripeMat;const tip=BABYLON.MeshBuilder.CreateSphere("avatarAntennaTip",{diameter:.13,segments:8},scene);tip.parent=avatar;tip.position.set(x*1.3,2.38,.2);tip.material=gold;}
- // Character silhouette pass: articulated arms, legs, gloves and boots improve readability at mobile scale.
- const suitMat=mat("royal avatar tunic","#174578"),bootMat=mat("avatar boots","#252b36"),gloveMat=mat("avatar gloves","#f4dfb0"),cheekMat=mat("avatar cheeks","#e98e72");
+ // Human player avatar + personal bee companion. The player is human; bees are pets only.
+ avatar=new BABYLON.TransformNode("memberHumanAvatar3D",scene);
+ const skinPalette=["#e8b58f","#c98762","#f0c9a5","#9c6248"];
+ const hairPalette=["#30251f","#4b2d20","#202a3d","#9a6030"];
+ const outfitPalette=["#174578","#7b3151","#23634e","#493b78"];
+ const savedLook=(()=>{try{return JSON.parse(localStorage.getItem("fc3dHumanLook")||"{}");}catch(e){return {};}})();
+ let look={skin:Math.max(0,Math.min(3,Number(savedLook.skin)||0)),hair:Math.max(0,Math.min(3,Number(savedLook.hair)||0)),outfit:Math.max(0,Math.min(3,Number(savedLook.outfit)||0))};
+ const skinMat=mat("human avatar skin",skinPalette[look.skin]),hairMat=mat("human avatar hair",hairPalette[look.hair]),outfitMat=mat("human avatar outfit",outfitPalette[look.outfit]),shoeMat=mat("human avatar shoes","#202b3b"),eyeHumanMat=mat("human avatar eyes","#17243a"),lipMat=mat("human avatar smile","#9b514d");
+ const humanPart=(name,shape,parent,pos,scale,material,rotation)=>{const m=shape();m.name=name;m.parent=parent;m.position.set(pos[0],pos[1],pos[2]);if(scale)m.scaling.set(scale[0],scale[1],scale[2]);if(rotation)m.rotation.set(rotation[0],rotation[1],rotation[2]);m.material=material;return m;};
+ // Stylized, clearly human silhouette with head, neck, torso, articulated limbs and face.
+ const torso=humanPart("humanTorso",()=>BABYLON.MeshBuilder.CreateCapsule("humanTorsoMesh",{height:1.22,radius:.39,tessellation:12,subdivisions:4},scene),avatar,[0,1.08,0],[.94,1,.66],outfitMat);
+ humanPart("humanNeck",()=>BABYLON.MeshBuilder.CreateCylinder("humanNeckMesh",{height:.25,diameter:.28,tessellation:12},scene),avatar,[0,1.78,0],[1,1,1],skinMat);
+ const humanHead=humanPart("humanHead",()=>BABYLON.MeshBuilder.CreateSphere("humanHeadMesh",{diameter:1,segments:20},scene),avatar,[0,2.22,.035],[.78,.91,.72],skinMat);
+ humanPart("humanHairCap",()=>BABYLON.MeshBuilder.CreateSphere("humanHairCapMesh",{diameter:1,segments:16},scene),avatar,[0,2.58,-.055],[.81,.58,.75],hairMat);
  for(const side of [-1,1]){
-  const upperArm=BABYLON.MeshBuilder.CreateCapsule("avatarUpperArm",{height:.78,radius:.17,tessellation:10,subdivisions:4},scene);upperArm.parent=avatar;upperArm.position.set(side*.62,1.18,.08);upperArm.rotation.z=side*-.38;upperArm.material=suitMat;
-  const glove=BABYLON.MeshBuilder.CreateSphere("avatarGlove",{diameter:.32,segments:10},scene);glove.parent=avatar;glove.position.set(side*.78,.82,.13);glove.material=gloveMat;
-  const leg=BABYLON.MeshBuilder.CreateCapsule("avatarLeg",{height:.62,radius:.16,tessellation:10,subdivisions:4},scene);leg.parent=avatar;leg.position.set(side*.28,.28,.02);leg.material=suitMat;
-  const boot=BABYLON.MeshBuilder.CreateSphere("avatarBoot",{diameter:.42,segments:10},scene);boot.parent=avatar;boot.position.set(side*.3,.08,.16);boot.scaling.set(1,.58,1.25);boot.material=bootMat;
-  const cheek=BABYLON.MeshBuilder.CreateSphere("avatarCheek",{diameter:.16,segments:8},scene);cheek.parent=avatar;cheek.position.set(side*.29,1.65,.43);cheek.material=cheekMat;
+  humanPart("humanHairSide",()=>BABYLON.MeshBuilder.CreateSphere("humanHairSideMesh",{diameter:.42,segments:10},scene),avatar,[side*.34,2.28,-.12],[.72,1.35,.8],hairMat);
+  humanPart("humanEar",()=>BABYLON.MeshBuilder.CreateSphere("humanEarMesh",{diameter:.2,segments:10},scene),avatar,[side*.39,2.2,.02],[.75,1,1],skinMat);
+  humanPart("humanEye",()=>BABYLON.MeshBuilder.CreateSphere("humanEyeMesh",{diameter:.105,segments:10},scene),avatar,[side*.17,2.28,.65],[1,1,.7],eyeHumanMat);
+  humanPart("humanArm",()=>BABYLON.MeshBuilder.CreateCapsule("humanArmMesh",{height:.92,radius:.15,tessellation:10,subdivisions:4},scene),avatar,[side*.49,1.17,.015],[1,1,1],outfitMat,[0,0,side*-.16]);
+  humanPart("humanHand",()=>BABYLON.MeshBuilder.CreateSphere("humanHandMesh",{diameter:.25,segments:10},scene),avatar,[side*.55,.68,.06],[1,1,1],skinMat);
+  humanPart("humanLeg",()=>BABYLON.MeshBuilder.CreateCapsule("humanLegMesh",{height:.8,radius:.17,tessellation:10,subdivisions:4},scene),avatar,[side*.2,.34,0],[1,1,1],outfitMat);
+  humanPart("humanShoe",()=>BABYLON.MeshBuilder.CreateBox("humanShoeMesh",{width:.38,height:.2,depth:.55},scene),avatar,[side*.2,.055,.12],[1,1,1],shoeMat);
  }
- const tunic=BABYLON.MeshBuilder.CreateSphere("avatarRoyalTunic",{diameter:1.18,segments:16},scene);tunic.parent=avatar;tunic.position.set(0,.91,.02);tunic.scaling.set(.91,.72,.78);tunic.material=suitMat;
- const smile=BABYLON.MeshBuilder.CreateTorus("avatarSmile",{diameter:.24,thickness:.035,tessellation:16},scene);smile.parent=avatar;smile.position.set(0,1.57,.49);smile.rotation.x=Math.PI/2;smile.material=stripeMat;
-
-
-
+ humanPart("humanNose",()=>BABYLON.MeshBuilder.CreateSphere("humanNoseMesh",{diameter:.12,segments:8},scene),avatar,[0,2.14,.69],[.8,1.25,.7],skinMat);
+ const smile=humanPart("humanSmile",()=>BABYLON.MeshBuilder.CreateTorus("humanSmileMesh",{diameter:.2,thickness:.025,tessellation:16},scene),avatar,[0,2.02,.66],[1,.5,1],lipMat,[Math.PI/2,0,0]);
+ avatar.position.set(0,0,5.5);avatar.scaling.setAll(.92);
+ // One companion bee per player. Its appearance can be cycled independently from its skill type.
+ const petRoot=new BABYLON.TransformNode("personalBeePet",scene);
+ const petBodyMat=mat("pet honey gold","#f2bd45"),petStripeMat=mat("pet charcoal stripes","#292d36"),petWingMat=mat("pet translucent wings","#dff6ff",.18),petEyeMat=mat("pet eyes","#18253a");
+ const petBody=humanPart("petBeeBody",()=>BABYLON.MeshBuilder.CreateSphere("petBeeBodyMesh",{diameter:.64,segments:16},scene),petRoot,[0,0,0],[1,.78,1.2],petBodyMat);
+ humanPart("petBeeHead",()=>BABYLON.MeshBuilder.CreateSphere("petBeeHeadMesh",{diameter:.43,segments:14},scene),petRoot,[0,.12,.36],[1,1,1],petBodyMat);
+ for(const z of [-.12,.18])humanPart("petBeeStripe",()=>BABYLON.MeshBuilder.CreateTorus("petBeeStripeMesh",{diameter:.57,thickness:.085,tessellation:16},scene),petRoot,[0,0,z],[1,.78,1],petStripeMat,[Math.PI/2,0,0]);
+ for(const side of [-1,1]){
+  const w=humanPart("petBeeWing",()=>BABYLON.MeshBuilder.CreateSphere("petBeeWingMesh",{diameter:.42,segments:10},scene),petRoot,[side*.31,.31,-.08],[.8,.12,1.35],petWingMat,[0,0,side*.2]);wings.push(w);
+  humanPart("petBeeEye",()=>BABYLON.MeshBuilder.CreateSphere("petBeeEyeMesh",{diameter:.07,segments:8},scene),petRoot,[side*.105,.18,.55],[1,1,.7],petEyeMat);
+  const antenna=humanPart("petBeeAntenna",()=>BABYLON.MeshBuilder.CreateCylinder("petBeeAntennaMesh",{height:.24,diameter:.025},scene),petRoot,[side*.1,.42,.38],[1,1,1],petStripeMat,[0,0,side*.25]);
+  humanPart("petBeeAntennaTip",()=>BABYLON.MeshBuilder.CreateSphere("petBeeAntennaTipMesh",{diameter:.09,segments:8},scene),petRoot,[side*.15,.55,.38],[1,1,1],petBodyMat);
+ }
+ petRoot.position.set(1.15,1.8,6.15);
+ const petTypes=[
+  {id:"royal",name:"Royal Bee",buff:"Bonus EXP +10%",color:"#f2bd45"},
+  {id:"swift",name:"Speed Bee",buff:"Kecepatan +8%",color:"#64c9ef"},
+  {id:"guardian",name:"Guardian Bee",buff:"Perlindungan +8%",color:"#9b9fe9"},
+  {id:"lucky",name:"Lucky Bee",buff:"Peluang hadiah +5%",color:"#79cf91"},
+  {id:"melody",name:"Music Bee",buff:"Bonus aktivitas musik +10%",color:"#e99ac4"},
+  {id:"explorer",name:"Explorer Bee",buff:"Bonus eksplorasi +10%",color:"#d6b77b"}
+ ];
+ let petIndex=0,petStyle=0,petWingStyle=0;
+ const petPanel=document.createElement("div");petPanel.id="petPanel";petPanel.innerHTML='<b>🐝 PET PENDAMPING</b><strong id="petName">Royal Bee</strong><small id="petBuff">Bonus EXP +10%</small><div><button id="petTypeBtn" type="button">GANTI PET</button><button id="petLookBtn" type="button">WARNA</button><button id="petWingBtn" type="button">SAYAP</button></div><small id="petSaved">Pet aktif mengikuti avatar</small>';
+ document.getElementById("hud").appendChild(petPanel);
+ const refreshPet=()=>{const p=petTypes[petIndex];document.getElementById("petName").textContent=p.name;document.getElementById("petBuff").textContent=p.buff;petBodyMat.diffuseColor=BABYLON.Color3.FromHexString(p.color);petBodyMat.emissiveColor=BABYLON.Color3.FromHexString(p.color).scale(.08);petWingMat.alpha=.78;petRoot.scaling.setAll(1+petStyle*.08);wings.forEach((w,i)=>{w.scaling.x=petWingStyle===0?.8:1.2;w.scaling.z=petWingStyle===0?1.35:.85;});try{localStorage.setItem("fc3dBeePet",JSON.stringify({petIndex,petStyle,petWingStyle}));}catch(e){}};
+ try{const p=JSON.parse(localStorage.getItem("fc3dBeePet")||"{}");petIndex=Math.max(0,Math.min(petTypes.length-1,Number(p.petIndex)||0));petStyle=Math.max(0,Math.min(2,Number(p.petStyle)||0));petWingStyle=Math.max(0,Math.min(1,Number(p.petWingStyle)||0));}catch(e){}
+ document.getElementById("petTypeBtn").addEventListener("click",()=>{petIndex=(petIndex+1)%petTypes.length;refreshPet();});
+ document.getElementById("petLookBtn").addEventListener("click",()=>{petStyle=(petStyle+1)%3;refreshPet();});
+ document.getElementById("petWingBtn").addEventListener("click",()=>{petWingStyle=(petWingStyle+1)%2;refreshPet();});
+ refreshPet();
+ document.getElementById("petSaved").textContent="Skill pet aktif · visual tersimpan di perangkat";
+ // Lightweight avatar wardrobe controls, saved locally without touching member/auth data.
+ const wardrobe=document.createElement("div");wardrobe.id="avatarPanel";wardrobe.innerHTML='<b>✦ AVATAR MANUSIA</b><button id="skinBtn" type="button">KULIT</button><button id="hairBtn" type="button">RAMBUT</button><button id="outfitBtn" type="button">PAKAIAN</button>';
+ document.getElementById("hud").appendChild(wardrobe);
+ const saveLook=()=>{skinMat.diffuseColor=BABYLON.Color3.FromHexString(skinPalette[look.skin]);hairMat.diffuseColor=BABYLON.Color3.FromHexString(hairPalette[look.hair]);outfitMat.diffuseColor=BABYLON.Color3.FromHexString(outfitPalette[look.outfit]);try{localStorage.setItem("fc3dHumanLook",JSON.stringify(look));}catch(e){}};
+ document.getElementById("skinBtn").addEventListener("click",()=>{look.skin=(look.skin+1)%skinPalette.length;saveLook();});
+ document.getElementById("hairBtn").addEventListener("click",()=>{look.hair=(look.hair+1)%hairPalette.length;saveLook();});
+ document.getElementById("outfitBtn").addEventListener("click",()=>{look.outfit=(look.outfit+1)%outfitPalette.length;saveLook();});
+ saveLook();
  // Premium environment detail pass: layered stonework, royal banners, garden beds and tiled paths.
  const detailGold=mat("ornamental polished gold","#f1ca70",.34),stoneLight=mat("limestone highlights","#ead8ad"),stoneDark=mat("limestone seams","#8e744e"),bannerBlue=mat("royal banner blue","#173d78"),bannerRed=mat("royal banner burgundy","#8e3546"),flowerPink=mat("flower petals rose","#e88da7"),flowerIvory=mat("flower petals ivory","#fff0c2"),flowerCenter=mat("flower centers","#f7c94d"),hedge=mat("clipped emerald hedge","#286b42");
  // Palace layered cornices, corner pilasters and battlements make its silhouette less primitive.
