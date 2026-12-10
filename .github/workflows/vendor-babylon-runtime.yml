@@ -1,5 +1,7 @@
 name: Vendor Babylon.js runtime
 
+# Keep this workflow path-triggered so runtime delivery is revalidated on changes.
+
 on:
   push:
     branches:
