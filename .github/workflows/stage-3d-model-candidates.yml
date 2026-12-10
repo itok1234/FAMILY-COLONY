@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/babylon-bee-kingdom-3d
+      - integration/family-colony-seven-track
     paths:
       - .github/workflows/stage-3d-model-candidates.yml
   workflow_dispatch:
@@ -52,7 +53,6 @@ jobs:
         run: |
           node <<'NODE'
           const fs = require('fs');
-          const path = require('path');
           function inspect(file) {
             const b = fs.readFileSync(file);
             if (b.toString('ascii', 0, 4) !== 'glTF') throw new Error(file + ': invalid GLB magic');
