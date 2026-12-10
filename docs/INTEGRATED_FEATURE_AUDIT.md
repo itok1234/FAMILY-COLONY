@@ -65,7 +65,7 @@ The user asked to pause and mark the project at the current point. Preserve the 
 - Other proposed store cosmetics: **Liontin Dua Sarang** (paired honeycomb pendants), **Jejak Nektar** (two golden light trails meeting), and **Bunga Madu Berpasangan** (paired blossoms).
 - Relationship creation must require invitation and explicit acceptance by both members. Either member can remove/end the link; do not imply marriage or legal status.
 - Symbols are optional cosmetic inventory items, not access permissions or proof of legal relationship. Display only with both members' consent and provide privacy/visibility controls.
-- The user wants these items purchasable in the Store at affordable prices, not premium-priced like WePlay. Pricing target to be proposed in the ordinary earnable in-app currency (e.g. Honey Coins), with low-cost tiers; no real-money pricing or premium-only gating. Exact amounts and currency mapping must be checked against the existing wallet/store schema before implementation.
+- The user wants these items purchasable in the Store at affordable prices, not premium-priced like WePlay. Pricing target to be proposed in the ordinary earnable in-app currency (e.g. Honey Coins), using the agreed **Royal Koin Emas** and **Royal Koin Biru** names; no Honey Coins. Exact balance mapping and low-cost amounts must be checked against the existing wallet/store schema before implementation.
 - This is a product design requirement only at this checkpoint. No database, wallet, store, or member data has been changed for it.
 
 
@@ -140,3 +140,14 @@ The user asked to pause and mark the project at the current point. Preserve the 
 - Added 22 floating nectar motes, a softly pulsing palace beacon, and subtle motion on the two royal standards. These effects use local Babylon meshes/materials only; no external runtime or asset dependency was added.
 - Existing avatar, pet, house, scene routes, and member data paths were not replaced or migrated by this change. This is an incremental environment animation improvement, not acceptance of the final realistic humanoid GLB or final animated pet model.
 - Commit-run lookup for this exact SHA returned no workflow runs at the time of this note. Browser validation, APK build, emulator capture, and physical-device testing remain unverified. Do not offer a new APK or claim a new emulator screenshot until a workflow produces those artifacts.
+
+
+## Emulator and avatar integration update — 10 Dec 2026
+
+- Debug workflow run #1147 (48497188817) completed successfully on commit dcfbd8e84d3ce739c533e2faaeb12833bedd635c: all browser/navigation tests, Debug APK verification, and Android 11 emulator install/launch passed.
+- Emulator evidence artifact: FAMILY-COLONY-ANDROID11-EMULATOR-EVIDENCE (2,071,541 bytes). It contains the actual Android 11 home and world screenshots plus runtime logs.
+- The world screenshot confirms the locally packaged rigged male humanoid GLB loaded and the scene reported “3D rigged aktif · male”. This is an improvement over the previous primitive-only avatar. The kingdom architecture and landscape are still visibly low-poly/procedural and do not yet meet the premium target.
+- Follow-up commit ae1e2732860abbb8649947001ad5b952ec4289b9 adjusts portrait camera radius and moves the animated bee companion toward the avatar's shoulder for better visibility. Debug run #1148 (48498401570) and signed Release run #86 (48498401581) are running against this commit; their results and new emulator screenshots must be inspected before accepting the adjustment.
+- Physical Redmi Note 8 Pro install/performance remains untested. Android 11 emulator success is not physical-device acceptance.
+- Mini-games remain 3D visual stages, not complete playable multiplayer games. Store, two-currency wallet ledger, server-backed house/member/social progression, and production animated bee GLB still require implementation and regression coverage.
+- No database, account, role, wallet, or member records were changed. No merge to main was performed.
