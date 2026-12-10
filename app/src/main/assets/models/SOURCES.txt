@@ -1,5 +1,6 @@
 Human male: Tevy Casual Walker — https://tevy.dev/models/casual-walker — CC0 1.0.
 Human female: Tevy Hiker — https://tevy.dev/models/hiker — CC0 1.0.
+Stylized cartoon castle: Mint — https://mint.gg/free-3d-models/cartoon-castle — CC0 1.0 Universal.
 Rigged honey bee: vinish.dev — https://vinish.dev/free-3d-models/insects — CC BY 4.0.
 Required attribution: Honey Bee by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0.
 Note: the separate static Mint Honey Bee candidate is not shipped; it has no rig or animation.
