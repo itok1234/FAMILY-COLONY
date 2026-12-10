@@ -1,6 +1,7 @@
 # Integrated feature audit — 10 Dec 2026
 
-Branch: `feature/babylon-bee-kingdom-3d`
+Base audit: `feature/babylon-bee-kingdom-3d`  
+Active integration: `integration/family-colony-seven-track`
 
 ## Verified from source
 
