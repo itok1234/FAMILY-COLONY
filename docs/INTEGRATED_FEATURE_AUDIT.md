@@ -67,3 +67,30 @@ The user asked to pause and mark the project at the current point. Preserve the 
 - Symbols are optional cosmetic inventory items, not access permissions or proof of legal relationship. Display only with both members' consent and provide privacy/visibility controls.
 - The user wants these items purchasable in the Store at affordable prices, not premium-priced like WePlay. Pricing target to be proposed in the ordinary earnable in-app currency (e.g. Honey Coins), with low-cost tiers; no real-money pricing or premium-only gating. Exact amounts and currency mapping must be checked against the existing wallet/store schema before implementation.
 - This is a product design requirement only at this checkpoint. No database, wallet, store, or member data has been changed for it.
+
+
+## Integrated execution update — relationship symbols added to the same delivery
+
+- The user approved adding the relationship-symbol feature to the ongoing FAMILY COLONY work and explicitly asked that it be combined so it can be developed alongside the other modules. This is an additive requirement on the existing integration branch, not a separate app or a reason to restart the project.
+- Relationship cosmetics are now part of the integrated scope alongside avatar/character, clothing/accessories, inventory, Store/wallet, member profile, and social interaction work.
+- Avatar attachment presentation:
+  - **Lencana Sayap Kembar:** small floating paired-wing emblem above/near the avatar shoulder or nameplate; keep face and silhouette unobstructed. When both linked members are nearby, allow a restrained joined-glow effect.
+  - **Liontin Dua Sarang:** wearable 3D necklace/pendant on the avatar chest attachment point.
+  - **Jejak Nektar:** paired golden footstep/trail particle effect while walking together; quality-scaled and performance-safe.
+  - **Bunga Madu Berpasangan:** small wearable hair/clothing accessory using the avatar's accessory attachment points.
+- The visuals shown in the concept images are references only. They are not shipped assets or proof of implementation. Final versions must be integrated as real runtime 3D accessories/effects that follow the rig/attachment points of the approved humanoid avatar models.
+- Add one relationship feature slice to the same integration plan:
+  1. Store item definitions and ordinary earnable-currency price mapping, after inspecting the existing wallet/store schema; proposed amounts remain provisional and must not be hardcoded before schema review.
+  2. Inventory ownership/equip/unequip and avatar preview; only one compatible relationship cosmetic/effect slot as appropriate, with safe defaults and low-end device quality settings.
+  3. Member-to-member invitation, explicit acceptance, pending/accepted/ended states, and removal by either participant.
+  4. Server-side authorization and persistence; do not treat a client-side flag as proof of a relationship. Preserve member IDs, roles, wallet balances, and existing records.
+  5. Mutual-consent display and privacy controls; neither participant is forced to display the symbol. It is cosmetic only, never an access grant, rank, marriage declaration, or legal-status claim.
+  6. Regression coverage for invitation/acceptance/rejection/removal, privacy visibility, duplicate purchase/grant handling, inventory equip/unequip, and two-avatar proximity effects.
+- Parallel integration tracks are to share this scope rather than build isolated demos: (A) avatar/rig/accessory attachment and pet assets; (B) Store, Inventory, and wallet ledger; (C) member profile/social invitation and relationship state; (D) backend authorization/persistence and idempotency; (E) Bee Kingdom 3D world and proximity/effect rendering; (F) mini-game gameplay; (G) login/roles, existing modules, and regression/device compatibility. Integrate through the existing branch and agreed interfaces; do not merge to `main` without explicit approval.
+- Keep the relationship feature behind a safe feature flag until the required backend, avatar, store, and privacy tests pass. Do not mutate production wallet/member data as part of the design step.
+
+## Workflow status update — 10 Dec 2026
+
+- Release workflow run `48478717187` (Build #77) completed successfully: signed Release APK verification and Android 11 emulator install/launch passed. This is emulator evidence only, not physical Redmi Note 8 Pro proof or final product acceptance.
+- Debug workflow run `48478722172` (Build #1136) failed during the Babylon 3D browser smoke test before APK build. The main Bee Kingdom navigation smoke test passed; the 3D test then threw `ReferenceError: arenaLabelText is not defined` at `tests/babylon-bee-kingdom-3d.cjs:70`. The APK build and emulator steps were skipped. This is a test-harness failure to fix, not evidence that the relationship feature or full game implementation is complete.
+- Next immediate engineering action: correct the undefined test variable using the intended stage-label assertion, rerun the debug smoke/build, then continue the combined module work. Do not claim the failed debug run produced a new APK.
