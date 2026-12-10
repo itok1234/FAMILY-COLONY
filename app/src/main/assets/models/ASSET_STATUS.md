@@ -12,3 +12,8 @@ The human GLBs declare EXT_meshopt_compression and KHR_texture_basisu. Babylon's
 The static Mint bee candidate is intentionally excluded from the shipped model directory because it has no skeleton or animation clips.
 
 Status: structurally inspected; not yet visually accepted on Android hardware.
+
+
+## Offline decoder packaging
+
+The male/female humanoid GLBs require both `EXT_meshopt_compression` and `KHR_texture_basisu`. Android debug and release workflows now vendor the Meshopt decoder, Babylon KTX2 decoder, Basis transcoder JS/WASM, UASTC WASM variants, and Zstd WASM into `assets/decoders/`. The 3D runtime points Babylon's decoder configuration at these packaged local assets. A successful build alone is not visual acceptance: offline model-load health and Android emulator logs must confirm all three GLBs load.
