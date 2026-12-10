@@ -56,6 +56,11 @@ const { chromium } = require("playwright");
   for(const [kind,fixture] of cases){
    await games.evaluate(({kind,fixture})=>{
     const root=document.getElementById("pageContent");
+    // The smoke test intentionally bypasses login; expose the app workspace
+    // so visibility checks measure the Babylon arena, not a hidden shell.
+    root.closest("#workspace")?.classList.remove("hidden");
+    root.classList.remove("hidden");
+    root.removeAttribute("hidden");
     root.innerHTML=fixture;
     window.FC_MINIGAMES_3D.rescan();
    },{kind,fixture});
