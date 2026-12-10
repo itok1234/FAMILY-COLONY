@@ -157,7 +157,8 @@ public class MainActivity extends Activity {
         if (savedInstanceState != null) {
             webView.restoreState(savedInstanceState);
         } else {
-            String initialUrl = getIntent().getBooleanExtra("fc_test_scene", false) && ((getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0) ? "file:///android_asset/bee-kingdom-3d.html" : "file:///android_asset/index.html";
+            // The explicit fc_test_scene intent is used only by the CI emulator smoke test to open the bundled Babylon scene directly. Normal launches always open the home screen.
+            String initialUrl = getIntent().getBooleanExtra("fc_test_scene", false) ? "file:///android_asset/bee-kingdom-3d.html" : "file:///android_asset/index.html";
             webView.loadUrl(initialUrl);
         }
     }
