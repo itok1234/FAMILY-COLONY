@@ -34,3 +34,11 @@ No database mutation, account reset, APK release, or merge to `main` is part of 
 - Its commit step did **not** commit the downloaded file: the log says `Pinned Babylon.js runtime already current.`, because `git diff --quiet` ignores untracked files. GitHub's assets directory still does not list `babylon.js`. Therefore the green workflow was a false-positive for runtime delivery; the Android world still cannot be considered offline-ready.
 - Corrected `.github/workflows/vendor-babylon-runtime.yml` in commit `7aceffc2f91f5172f57c6d1f47f68794f349f843`: it now checks that the runtime is tracked before treating it as current and uses `git add -f` so ignored/untracked runtime assets are committed.
 - Acceptance remains blocked until a subsequent run proves that `app/src/main/assets/babylon.js` exists in the branch. No APK or device validation is claimed.
+
+## Integration branch verification — 10 Dec 2026
+
+- The candidate model directory currently contains only this manifest/README; there are no committed production GLB binaries for the male avatar, female avatar, or bee pet.
+- The current mini-game Babylon module mounts decorative arena meshes and camera controls. Pointer selection only enlarges a picked mesh and changes a status label; it does not implement round rules, turn ownership, timer/state transitions, scoring, matchmaking, or multiplayer synchronization. The arenas must therefore remain classified as visual scaffolding.
+- Build #1133 failed in the mini-game smoke test after the Guess Who arena was created, because the standalone test was exercising a hidden app workspace and then asserting that its canvas was visible. The preceding main app navigation smoke test passed. No APK was built by that run.
+- Test harness correction committed as `7df1d8625940a4db95c1ce9569f91440558c21bf`: the standalone arena test now reveals the workspace before asserting visibility. Build #1134 was automatically queued for this commit; its result must be checked before treating the correction as verified.
+- This test correction changes only test setup. It does not implement gameplay, add avatar/pet models, or change app/backend behavior.
