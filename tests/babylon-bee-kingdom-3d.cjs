@@ -48,13 +48,13 @@ const { chromium } = require("playwright");
   await games.waitForFunction(()=>typeof window.FC_MINIGAMES_3D!=="undefined",{timeout:15000});
   await games.evaluate(()=>{startGuestSession();enterApp();navigate("games");});
   const cases=[
-   ["guess","guessWhoStart()","GUESS WHO"],
-   ["bomb","royalBombLobby()","ROYAL BOMB"],
-   ["murder","rmLobby()","ROYAL MURDER"],
-   ["dice","rdLobby()","ROYAL DICE"]
+   ["guess","guessWhoStart","GUESS WHO"],
+   ["bomb","royalBombLobby","ROYAL BOMB"],
+   ["murder","rmLobby","ROYAL MURDER"],
+   ["dice","rdLobby","ROYAL DICE"]
   ];
   for(const [kind,action,label] of cases){
-   await games.evaluate(action=>{(0,eval)(action)},action);
+   await games.evaluate(name=>{if(typeof window[name]!=="function")throw new Error("Missing game entry point: "+name);window[name]()},action);
    await games.waitForFunction(kind=>window.FC_MINIGAMES_3D.activeGames.some(x=>x.type===kind&&x.engine&&x.canvas&&x.meshes>=8),kind,{timeout:12000});
    const result=await games.evaluate(kind=>window.FC_MINIGAMES_3D.activeGames.find(x=>x.type===kind),kind);
    assert.ok(result&&result.meshes>=8,"Each "+label+" screen must contain a populated Babylon 3D scene");
