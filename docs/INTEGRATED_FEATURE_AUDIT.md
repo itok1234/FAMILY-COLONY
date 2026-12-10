@@ -102,3 +102,13 @@ The user asked to pause and mark the project at the current point. Preserve the 
 - These names supersede the illustrative placeholder “Honey Coins” used in the earlier relationship-symbol proposal. Do not introduce Honey Coins as a third currency or rename either Royal Koin.
 - Store prices, relationship-symbol prices, rewards, wallet display, and transaction records must use the existing agreed Royal Koin Emas / Royal Koin Biru model. Before assigning any item to either currency or setting amounts, inspect the existing Royal Wallet schema and prior agreed mapping; do not guess which currency is used for which purchase.
 - Preserve all existing wallet balances and ledger history. No currency conversion, renaming, reset, or balance mutation is authorized by this clarification.
+
+
+## Debug Build #1137 verification — 10 Dec 2026
+
+- Fixed the undefined `arenaLabelText` test reference in commit `f5d6b7df7059ed0182ec0575f3e6b6fd3f3d0ec3`. The smoke assertion now reads the rendered `.fc3d-label` element directly.
+- Workflow run `48481011457` (Debug #1137) completed successfully on that commit. Tracked Android source validation, embedded HTML/JavaScript validation, Bee Kingdom browser/navigation smoke tests, Debug APK build and verification, and Android 11 emulator install/launch all passed.
+- Artifacts: `FAMILY-COLONY-BABYLON-3D-DEBUG-APK` (1,965,507 bytes; SHA-256 `d38b2f97983c464b912896c305ac8ecdaae3b59b8d7c57412448fe541c3e8ae3`) and `FAMILY-COLONY-ANDROID11-EMULATOR-EVIDENCE` (1,991,967 bytes). Artifact expiry: 10 Mar 2027.
+- This is a successful debug build and emulator smoke test, not proof of physical Redmi Note 8 Pro installation, production humanoid/animated bee assets, completed mini-game rules, or complete backend/store/social functionality.
+- The currency naming correction above is authoritative: **Royal Koin Emas** and **Royal Koin Biru** only. Do not use the stale Honey Coins wording in the earlier relationship proposal; item pricing and currency assignment remain pending inspection of the existing wallet/store implementation.
+- Next work remains additive on this integration branch: inspect the actual Royal Wallet/store schema and existing app routes, then implement/test isolated feature slices without touching `main` or mutating member balances/records.
