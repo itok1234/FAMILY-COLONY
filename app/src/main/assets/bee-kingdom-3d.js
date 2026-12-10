@@ -228,19 +228,24 @@ try{
   try{
    const importedBee=await BABYLON.SceneLoader.ImportMeshAsync(null,"./models/","honey_bee_rigged_candidate.glb",scene);
    const beeRoot=new BABYLON.TransformNode("riggedBeeRoot",scene);
+   const importedMeshes=new Set(importedBee.meshes);
    importedBee.meshes.filter(m=>m.parent===null).forEach(m=>{m.parent=beeRoot;});
    beeRoot.parent=petRoot;
+   beeRoot.computeWorldMatrix(true);
+   const bounds=beeRoot.getHierarchyBoundingVectors(true);
+   const height=Math.max(.01,bounds.max.y-bounds.min.y);
+   const beeScale=1.35/height;
+   beeRoot.scaling.setAll(beeScale);
+   beeRoot.position.y=-bounds.min.y*beeScale;
+   beeRoot.computeWorldMatrix(true);
    const renderables=importedBee.meshes.filter(m=>m.getTotalVertices&&m.getTotalVertices()>0);
    if(!renderables.length)throw new Error("Rigged bee has no renderable mesh");
-   const bounds=renderables.map(m=>m.getBoundingInfo().boundingBox);
-   const minY=Math.min(...bounds.map(b=>b.minimumWorld.y)),maxY=Math.max(...bounds.map(b=>b.maximumWorld.y));
-   const height=Math.max(.01,maxY-minY);
-   beeRoot.scaling.setAll(1.35/height);
-   beeRoot.position.y=-minY*1.35/height;
    riggedBeeAnimations=importedBee.animationGroups||[];
    const idle=riggedBeeAnimations.find(a=>/idle/i.test(a.name));
    if(idle)idle.start(true);
-   petRoot.getChildMeshes().forEach(m=>{if(!m.name.startsWith("riggedBee"))m.setEnabled(false);});
+   // Hide only the procedural fallback. Imported GLB mesh names are authored by the model
+   // and must never be filtered by a guessed naming prefix.
+   petRoot.getChildMeshes().forEach(m=>{if(!importedMeshes.has(m))m.setEnabled(false);});
    riggedBeeLoaded=true;
    statusEl.textContent="Avatar 3D aktif · pet lebah rigged";
   }catch(error){console.warn("Rigged bee candidate unavailable; procedural pet remains active",error);}
