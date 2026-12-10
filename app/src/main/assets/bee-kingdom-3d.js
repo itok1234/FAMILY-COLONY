@@ -330,6 +330,10 @@ try{
  // Lightweight avatar wardrobe controls, saved locally without touching member/auth data.
  const wardrobe=document.createElement("div");wardrobe.id="avatarPanel";wardrobe.innerHTML='<b>✦ AVATAR MANUSIA</b><button id="genderBtn" type="button">GENDER</button><button id="skinBtn" type="button">KULIT</button><button id="hairBtn" type="button">RAMBUT</button><button id="outfitBtn" type="button">PAKAIAN</button>';
  document.getElementById("hud").appendChild(wardrobe);
+ // Keep exploration unobstructed: avatar and pet editors start collapsed and can be reopened on demand.
+ const panelToggle=document.getElementById("togglePanels");
+ document.body.classList.add("panels-collapsed");
+ panelToggle.addEventListener("click",()=>{const collapsed=document.body.classList.toggle("panels-collapsed");panelToggle.textContent=collapsed?"EDIT AVATAR & PET":"TUTUP PANEL";panelToggle.setAttribute("aria-expanded",String(!collapsed));});
  document.getElementById("genderBtn").addEventListener("click",()=>{const next=(localStorage.getItem("fc3dAvatarGender")||"male")==="male"?"female":"male";localStorage.setItem("fc3dAvatarGender",next);location.reload();});
  const saveLook=()=>{
   const skinColor=BABYLON.Color3.FromHexString(skinPalette[look.skin]),hairColor=BABYLON.Color3.FromHexString(hairPalette[look.hair]),outfitColor=BABYLON.Color3.FromHexString(outfitPalette[look.outfit]);
