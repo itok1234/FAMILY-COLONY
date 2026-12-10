@@ -158,23 +158,52 @@ try{
  }
  petRoot.position.set(1.15,1.8,6.15);
  const petTypes=[
-  {id:"royal",name:"Royal Bee",buff:"Bonus EXP +10%",color:"#f2bd45"},
-  {id:"swift",name:"Speed Bee",buff:"Kecepatan +8%",color:"#64c9ef"},
-  {id:"guardian",name:"Guardian Bee",buff:"Perlindungan +8%",color:"#9b9fe9"},
-  {id:"lucky",name:"Lucky Bee",buff:"Peluang hadiah +5%",color:"#79cf91"},
-  {id:"melody",name:"Music Bee",buff:"Bonus aktivitas musik +10%",color:"#e99ac4"},
-  {id:"explorer",name:"Explorer Bee",buff:"Bonus eksplorasi +10%",color:"#d6b77b"}
+  {id:"royal",name:"Royal Bee",buff:"Bonus EXP +10%",skill:"Royal Radiance",skillDesc:"Aura kerajaan · bonus EXP sementara",color:"#f2bd45"},
+  {id:"swift",name:"Speed Bee",buff:"Kecepatan +8%",skill:"Sonic Flutter",skillDesc:"Sayap cepat · dorongan gerak sementara",color:"#64c9ef"},
+  {id:"guardian",name:"Guardian Bee",buff:"Perlindungan +8%",skill:"Honey Shield",skillDesc:"Perisai madu · efek perlindungan visual",color:"#9b9fe9"},
+  {id:"lucky",name:"Lucky Bee",buff:"Peluang hadiah +5%",skill:"Golden Fortune",skillDesc:"Kilau keberuntungan · bonus hadiah konsep",color:"#79cf91"},
+  {id:"melody",name:"Music Bee",buff:"Bonus aktivitas musik +10%",skill:"Melody Pulse",skillDesc:"Gelombang nada · efek musik sementara",color:"#e99ac4"},
+  {id:"explorer",name:"Explorer Bee",buff:"Bonus eksplorasi +10%",skill:"Trail Seeker",skillDesc:"Jejak penjelajah · sorot eksplorasi",color:"#d6b77b"}
  ];
- let petIndex=0,petStyle=0,petWingStyle=0;
- const petPanel=document.createElement("div");petPanel.id="petPanel";petPanel.innerHTML='<b>🐝 PET PENDAMPING</b><strong id="petName">Royal Bee</strong><small id="petBuff">Bonus EXP +10%</small><div><button id="petTypeBtn" type="button">GANTI PET</button><button id="petLookBtn" type="button">WARNA</button><button id="petWingBtn" type="button">SAYAP</button></div><small id="petSaved">Pet aktif mengikuti avatar</small>';
+ const petProgress={xp:0,level:1};
+ let petIndex=0,petStyle=0,petWingStyle=0,skillReadyAt=0,skillUntil=0,lastPetSave=0;
+ const petPanel=document.createElement("div");petPanel.id="petPanel";petPanel.innerHTML='<b>🐝 BEE COMPANION</b><strong id="petName">Royal Bee · Lv.1</strong><small id="petStage">LARVA BEE</small><div class="petXpTrack"><i id="petXpFill"></i></div><small id="petXpText">0 / 100 XP</small><small id="petBuff">Bonus EXP +10%</small><small id="petSkillText">Skill terkunci · buka di Lv.3</small><div><button id="petSkillBtn" type="button" disabled>SKILL 🔒</button><button id="petTypeBtn" type="button">JENIS</button></div><div><button id="petLookBtn" type="button">WARNA</button><button id="petWingBtn" type="button">SAYAP</button></div><small id="petSaved">Jelajahi dunia untuk mendapat XP</small>';
  document.getElementById("hud").appendChild(petPanel);
- const refreshPet=()=>{const p=petTypes[petIndex];document.getElementById("petName").textContent=p.name;document.getElementById("petBuff").textContent=p.buff;petBodyMat.diffuseColor=BABYLON.Color3.FromHexString(p.color);petBodyMat.emissiveColor=BABYLON.Color3.FromHexString(p.color).scale(.08);petWingMat.alpha=.78;petRoot.scaling.setAll(1+petStyle*.08);wings.forEach((w,i)=>{w.scaling.x=petWingStyle===0?.8:1.2;w.scaling.z=petWingStyle===0?1.35:.85;});try{localStorage.setItem("fc3dBeePet",JSON.stringify({petIndex,petStyle,petWingStyle}));}catch(e){}};
- try{const p=JSON.parse(localStorage.getItem("fc3dBeePet")||"{}");petIndex=Math.max(0,Math.min(petTypes.length-1,Number(p.petIndex)||0));petStyle=Math.max(0,Math.min(2,Number(p.petStyle)||0));petWingStyle=Math.max(0,Math.min(1,Number(p.petWingStyle)||0));}catch(e){}
+ const petAuraMat=mat("pet evolution aura","#ffe28a",.72);
+ const petAura=BABYLON.MeshBuilder.CreateSphere("petEvolutionAura",{diameter:1.55,segments:12},scene);petAura.parent=petRoot;petAura.position.y=.05;petAura.scaling.set(1,1.15,1);petAura.material=petAuraMat;petAura.isVisible=false;
+ const crownMat=mat("royal bee crown","#ffdc76",.22);
+ const petCrown=BABYLON.MeshBuilder.CreateTorus("royalBeeCrown",{diameter:.56,thickness:.09,tessellation:16},scene);petCrown.parent=petRoot;petCrown.position.set(0,.48,.08);petCrown.rotation.x=Math.PI/2;petCrown.material=crownMat;petCrown.setEnabled(false);
+ const crownPoints=[];for(let i=0;i<3;i++){const jewel=BABYLON.MeshBuilder.CreateSphere("royalBeeCrownJewel"+i,{diameter:.13,segments:8},scene);jewel.parent=petRoot;jewel.position.set((i-1)*.18,.62,.08);jewel.material=crownMat;jewel.setEnabled(false);crownPoints.push(jewel);}
+ const xpForLevel=level=>Math.floor(75*level+25*Math.pow(level-1,1.35));
+ const levelFromXp=xp=>{let level=1,remaining=xp;while(level<50&&remaining>=xpForLevel(level)){remaining-=xpForLevel(level);level++;}return {level,into:remaining,need:xpForLevel(level)};};
+ const stageForLevel=level=>level>=15?2:level>=5?1:0;
+ const stageNames=["LARVA BEE","YOUNG BEE","ROYAL BEE"];
+ const skillUnlock=level=>level>=15?3:level>=8?2:level>=3?1:0;
+ const savePet=()=>{try{localStorage.setItem("fc3dBeePet",JSON.stringify({petIndex,petStyle,petWingStyle,xp:petProgress.xp}));}catch(e){}};
+ const refreshPet=()=>{
+  const p=petTypes[petIndex],state=levelFromXp(petProgress.xp),stage=stageForLevel(state.level),unlocked=skillUnlock(state.level);
+  petProgress.level=state.level;
+  document.getElementById("petName").textContent=p.name+" · Lv."+state.level;
+  document.getElementById("petStage").textContent=stageNames[stage]+(stage===2?" ✦ EVOLVED":"");
+  document.getElementById("petXpText").textContent=state.into+" / "+state.need+" XP";
+  document.getElementById("petXpFill").style.width=(100*state.into/state.need)+"%";
+  document.getElementById("petBuff").textContent="Pasif: "+p.buff;
+  document.getElementById("petSkillText").textContent=unlocked===0?"Skill terbuka di Lv.3":unlocked===1?p.skill+" · Lv.3":unlocked===2?p.skill+"+ · Lv.8":p.skill+" EX · Lv.15";
+  const skillBtn=document.getElementById("petSkillBtn");skillBtn.disabled=unlocked===0||Date.now()<skillReadyAt;skillBtn.textContent=unlocked===0?"SKILL 🔒":Date.now()<skillReadyAt?"PULIH "+Math.ceil((skillReadyAt-Date.now())/1000)+"s":"AKTIFKAN SKILL";
+  petBodyMat.diffuseColor=BABYLON.Color3.FromHexString(p.color);petBodyMat.emissiveColor=BABYLON.Color3.FromHexString(p.color).scale(stage===2?.2:.08);
+  petWingMat.alpha=.78;petRoot.scaling.setAll((1+petStyle*.08)*(stage===0?.84:stage===1?1.03:1.22));
+  wings.forEach(w=>{w.scaling.x=(petWingStyle===0?.8:1.2)*(stage===2?1.18:1);w.scaling.z=(petWingStyle===0?1.35:.85)*(stage===2?1.16:1);});
+  petCrown.setEnabled(stage===2);crownPoints.forEach(m=>m.setEnabled(stage===2));
+  petAura.isVisible=stage===2||Date.now()<skillUntil;
+  try{savePet();}catch(e){}
+ };
+ try{const p=JSON.parse(localStorage.getItem("fc3dBeePet")||"{}");petIndex=Math.max(0,Math.min(petTypes.length-1,Number(p.petIndex)||0));petStyle=Math.max(0,Math.min(2,Number(p.petStyle)||0));petWingStyle=Math.max(0,Math.min(1,Number(p.petWingStyle)||0));petProgress.xp=Math.max(0,Math.floor(Number(p.xp)||0));}catch(e){}
  document.getElementById("petTypeBtn").addEventListener("click",()=>{petIndex=(petIndex+1)%petTypes.length;refreshPet();});
  document.getElementById("petLookBtn").addEventListener("click",()=>{petStyle=(petStyle+1)%3;refreshPet();});
  document.getElementById("petWingBtn").addEventListener("click",()=>{petWingStyle=(petWingStyle+1)%2;refreshPet();});
+ document.getElementById("petSkillBtn").addEventListener("click",()=>{const state=levelFromXp(petProgress.xp);if(state.level<3||Date.now()<skillReadyAt)return;skillUntil=Date.now()+6500;skillReadyAt=Date.now()+30000;petAura.isVisible=true;document.getElementById("petSaved").textContent=petTypes[petIndex].skill+" diaktifkan!";refreshPet();});
  refreshPet();
- document.getElementById("petSaved").textContent="Skill pet aktif · visual tersimpan di perangkat";
+ document.getElementById("petSaved").textContent="Jelajahi dunia 3D untuk menaikkan level pet";
  // Lightweight avatar wardrobe controls, saved locally without touching member/auth data.
  const wardrobe=document.createElement("div");wardrobe.id="avatarPanel";wardrobe.innerHTML='<b>✦ AVATAR MANUSIA</b><button id="skinBtn" type="button">KULIT</button><button id="hairBtn" type="button">RAMBUT</button><button id="outfitBtn" type="button">PAKAIAN</button>';
  document.getElementById("hud").appendChild(wardrobe);
@@ -237,7 +266,7 @@ try{
  const beacon=BABYLON.MeshBuilder.CreateSphere("kingdomBeacon",{diameter:.6},scene);beacon.position.set(0,5.05,-12);beacon.material=gold;
  const shadows=new BABYLON.ShadowGenerator(1024,sun);shadows.useBlurExponentialShadowMap=true;shadows.blurKernel=16;[palace,house,houseRoof,door,avatar.getChildMeshes()[0],...scene.meshes.filter(m=>m.name.startsWith("treeTrunk"))].forEach(m=>shadows.addShadowCaster(m));
  ground.receiveShadows=true;platform.receiveShadows=true;road.receiveShadows=true;cross.receiveShadows=true;
- scene.onBeforeRenderObservable.add(()=>{const dt=Math.min(engine.getDeltaTime()/1000,.05);if(!interior&&(Math.abs(move.x)+Math.abs(move.y)>.02)){const forward=new BABYLON.Vector3(Math.sin(camera.alpha),0,Math.cos(camera.alpha));const right=new BABYLON.Vector3(forward.z,0,-forward.x);const dir=forward.scale(-move.y).add(right.scale(move.x));if(dir.lengthSquared()>.001){dir.normalize();avatar.position.addInPlace(dir.scale(dt*4.2));avatar.rotation.y=Math.atan2(dir.x,dir.z);}}const t=performance.now()*.001;wings.forEach((wing,i)=>{wing.rotation.z=Math.sin(t*15+i*Math.PI)*.42;});const petOffset=new BABYLON.Vector3(Math.sin(t*1.2)*.18,1.85+Math.sin(t*3)*.12,-1.05);const petTarget=avatar.position.add(petOffset);petRoot.position=BABYLON.Vector3.Lerp(petRoot.position,petTarget,Math.min(1,dt*5));petRoot.rotation.y=avatar.rotation.y+Math.sin(t*1.1)*.18;if(Math.abs(move.x)+Math.abs(move.y)>.02){avatar.position.y=.035+Math.abs(Math.sin(t*8))*.045;}else{avatar.position.y=Math.sin(t*1.4)*.012;}});
+ scene.onBeforeRenderObservable.add(()=>{const dt=Math.min(engine.getDeltaTime()/1000,.05);const before=avatar.position.clone();if(!interior&&(Math.abs(move.x)+Math.abs(move.y)>.02)){const forward=new BABYLON.Vector3(Math.sin(camera.alpha),0,Math.cos(camera.alpha));const right=new BABYLON.Vector3(forward.z,0,-forward.x);const dir=forward.scale(-move.y).add(right.scale(move.x));if(dir.lengthSquared()>.001){dir.normalize();avatar.position.addInPlace(dir.scale(dt*4.2));avatar.rotation.y=Math.atan2(dir.x,dir.z);}}const distance=BABYLON.Vector3.Distance(before,avatar.position);if(distance>.001){petProgress.xp+=distance*2.2;const now=Date.now();if(now-lastPetSave>2500){lastPetSave=now;refreshPet();}}const t=performance.now()*.001;wings.forEach((wing,i)=>{wing.rotation.z=Math.sin(t*15+i*Math.PI)*.42;});const petOffset=new BABYLON.Vector3(Math.sin(t*1.2)*.18,1.85+Math.sin(t*3)*.12,-1.05);const petTarget=avatar.position.add(petOffset);petRoot.position=BABYLON.Vector3.Lerp(petRoot.position,petTarget,Math.min(1,dt*5));petRoot.rotation.y=avatar.rotation.y+Math.sin(t*1.1)*.18;if(Math.abs(move.x)+Math.abs(move.y)>.02){avatar.position.y=.035+Math.abs(Math.sin(t*8))*.045;}else{avatar.position.y=Math.sin(t*1.4)*.012;}if(Date.now()<skillUntil){petAura.isVisible=true;petAura.scaling.setAll(1.35+Math.sin(t*7)*.12);}else if(stageForLevel(petProgress.level||1)<2){petAura.isVisible=false;}if(Date.now()<skillReadyAt&&Math.floor(Date.now()/1000)!==Math.floor((Date.now()-dt*1000)/1000))document.getElementById("petSkillBtn").textContent="PULIH "+Math.ceil((skillReadyAt-Date.now())/1000)+"s";});
  document.getElementById("enterHouse").addEventListener("click",()=>{interior=!interior;houseExterior.forEach(m=>m.setEnabled(!interior));houseInterior.forEach(m=>m.setEnabled(interior));interiorGlow.setEnabled(interior);if(interior){avatar.position.set(8,0,-3);camera.setTarget(new BABYLON.Vector3(8,1,-3));camera.radius=11;document.getElementById("enterHouse").textContent="KELUAR RUMAH";statusEl.textContent="Di dalam Rumah Anggota";}else{avatar.position.set(0,0,5.5);camera.alpha=Math.PI/2;camera.setTarget(new BABYLON.Vector3(0,1.8,-1.8));camera.radius=25;document.getElementById("enterHouse").textContent="MASUK RUMAH";statusEl.textContent="Unity Empire · Bee Kingdom";}});
  document.getElementById("resetCamera").addEventListener("click",()=>{camera.alpha=Math.PI/2;camera.beta=1.18;applyResponsiveCamera();});
  const joy=document.getElementById("joystick"),stick=document.getElementById("stick");let pointer=null;
