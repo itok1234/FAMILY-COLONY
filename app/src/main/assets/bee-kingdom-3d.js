@@ -182,7 +182,7 @@ try{
  avatar.position.set(0,.15,5.5);avatar.scaling.setAll(.92);
  // Load the inspected, locally packaged rigged humanoid. Keep the procedural model as a safe fallback.
  const proceduralAvatarMeshes=avatar.getChildMeshes(false);
- let humanoidAnimationGroups=[],humanoidMotion="idle",humanoidAssetLoaded=false;
+ let humanoidAnimationGroups=[],humanoidMotion="idle",humanoidAssetLoaded=false,humanoidModelRoot=null;
  const setHumanoidMotion=(motion)=>{
   if(!humanoidAssetLoaded||humanoidMotion===motion)return;
   const target=humanoidAnimationGroups.find(g=>g.name.toLowerCase().includes(motion))||humanoidAnimationGroups[0];
@@ -206,7 +206,7 @@ try{
    const factor=2.95/height;
    modelRoot.scaling.setAll(factor);
    modelRoot.position.y=-bounds.min.y*factor;
-   modelRoot.parent=avatar;
+   modelRoot.parent=avatar;humanoidModelRoot=modelRoot;
    proceduralAvatarMeshes.forEach(m=>m.setEnabled(false));
    relationshipRoot.setEnabled(true);
    humanoidAnimationGroups=imported.animationGroups||[];
@@ -331,7 +331,24 @@ try{
  const wardrobe=document.createElement("div");wardrobe.id="avatarPanel";wardrobe.innerHTML='<b>✦ AVATAR MANUSIA</b><button id="genderBtn" type="button">GENDER</button><button id="skinBtn" type="button">KULIT</button><button id="hairBtn" type="button">RAMBUT</button><button id="outfitBtn" type="button">PAKAIAN</button>';
  document.getElementById("hud").appendChild(wardrobe);
  document.getElementById("genderBtn").addEventListener("click",()=>{const next=(localStorage.getItem("fc3dAvatarGender")||"male")==="male"?"female":"male";localStorage.setItem("fc3dAvatarGender",next);location.reload();});
- const saveLook=()=>{skinMat.diffuseColor=BABYLON.Color3.FromHexString(skinPalette[look.skin]);hairMat.diffuseColor=BABYLON.Color3.FromHexString(hairPalette[look.hair]);outfitMat.diffuseColor=BABYLON.Color3.FromHexString(outfitPalette[look.outfit]);try{localStorage.setItem("fc3dHumanLook",JSON.stringify(look));}catch(e){}};
+ const saveLook=()=>{
+  const skinColor=BABYLON.Color3.FromHexString(skinPalette[look.skin]),hairColor=BABYLON.Color3.FromHexString(hairPalette[look.hair]),outfitColor=BABYLON.Color3.FromHexString(outfitPalette[look.outfit]);
+  skinMat.diffuseColor=skinColor;hairMat.diffuseColor=hairColor;outfitMat.diffuseColor=outfitColor;
+  // Apply wardrobe choices to the imported rigged GLB too; the procedural fallback is hidden after a successful import.
+  if(humanoidModelRoot)humanoidModelRoot.getChildMeshes(false).forEach(mesh=>{
+   const label=(mesh.name+" "+(mesh.material?.name||"")).toLowerCase();
+   const color=/skin|face|body|hand|arm|leg|foot|neck/i.test(label)?skinColor:/hair|brow|beard/i.test(label)?hairColor:/cloth|shirt|jacket|pants|trouser|dress|outfit|shoe/i.test(label)?outfitColor:null;
+   if(!color||!mesh.material)return;
+   const material=mesh.material.clone(mesh.material.name+"_"+mesh.name+"_wardrobe");
+   if(material.diffuseColor)material.diffuseColor=color.clone();
+   if(material.albedoColor)material.albedoColor=color.clone();
+   mesh.material=material;
+  });
+  document.getElementById("skinBtn").textContent="KULIT "+(look.skin+1)+"/"+skinPalette.length;
+  document.getElementById("hairBtn").textContent="RAMBUT "+(look.hair+1)+"/"+hairPalette.length;
+  document.getElementById("outfitBtn").textContent="PAKAIAN "+(look.outfit+1)+"/"+outfitPalette.length;
+  try{localStorage.setItem("fc3dHumanLook",JSON.stringify(look));}catch(e){}
+ };
  document.getElementById("skinBtn").addEventListener("click",()=>{look.skin=(look.skin+1)%skinPalette.length;saveLook();});
  document.getElementById("hairBtn").addEventListener("click",()=>{look.hair=(look.hair+1)%hairPalette.length;saveLook();});
  document.getElementById("outfitBtn").addEventListener("click",()=>{look.outfit=(look.outfit+1)%outfitPalette.length;saveLook();});
@@ -400,7 +417,15 @@ try{
  }
  const beaconBase=beacon.scaling.clone();
  const animatedStandards=scene.meshes.filter(m=>m.name==="royalStandard");
- scene.onBeforeRenderObservable.add(()=>{const dt=Math.min(engine.getDeltaTime()/1000,.05);const before=avatar.position.clone();if(!interior&&(Math.abs(move.x)+Math.abs(move.y)>.02)){const forward=new BABYLON.Vector3(Math.sin(camera.alpha),0,Math.cos(camera.alpha));const right=new BABYLON.Vector3(forward.z,0,-forward.x);const dir=forward.scale(-move.y).add(right.scale(move.x));if(dir.lengthSquared()>.001){dir.normalize();avatar.position.addInPlace(dir.scale(dt*4.2));avatar.rotation.y=Math.atan2(dir.x,dir.z);}}setHumanoidMotion((Math.abs(move.x)+Math.abs(move.y)>.02)?"walk":"idle");const distance=BABYLON.Vector3.Distance(before,avatar.position);if(distance>.001){petProgress.xp+=distance*2.2;const now=Date.now();if(now-lastPetSave>2500){lastPetSave=now;refreshPet();}}const t=performance.now()*.001;beacon.scaling.setAll(1+Math.sin(t*2.1)*.12);nectarMotes.forEach((m,i)=>{m.mesh.position.x=m.baseX+Math.sin(t*.65+m.phase)*.34;m.mesh.position.y=m.baseY+Math.sin(t*1.35+m.phase)*.22;m.mesh.position.z+=Math.sin(t*.45+m.phase)*.0008;});animatedStandards.forEach((flag,i)=>{flag.rotation.z=Math.sin(t*1.4+i)*.035;});wings.forEach((wing,i)=>{wing.rotation.z=Math.sin(t*22+i*Math.PI)*.58;wing.rotation.x=Math.sin(t*22+i*Math.PI)*.12;});
+ scene.onBeforeRenderObservable.add(()=>{const dt=Math.min(engine.getDeltaTime()/1000,.05);const before=avatar.position.clone();if(!interior&&(Math.abs(move.x)+Math.abs(move.y)>.02)){const forward=new BABYLON.Vector3(Math.sin(camera.alpha),0,Math.cos(camera.alpha));const right=new BABYLON.Vector3(forward.z,0,-forward.x);const dir=forward.scale(-move.y).add(right.scale(move.x));if(dir.lengthSquared()>.001){
+ dir.normalize();const step=dir.scale(dt*4.2);
+ const obstacles=scene.meshes.filter(m=>/^(honeyCastle|castleGate|castleFrontColumn|castleStep|treeTrunk|treeCrown|memberHouse|houseDoor|housePorch|royalPond|royalHedge|palacePilaster)/i.test(m.name));
+ const blocked=(x,z)=>obstacles.some(m=>{m.computeWorldMatrix(true);const b=m.getBoundingInfo().boundingBox;return x>.0+b.minimumWorld.x-.42&&x<b.maximumWorld.x+.42&&z>b.minimumWorld.z-.42&&z<b.maximumWorld.z+.42;});
+ const nx=avatar.position.x+step.x,nz=avatar.position.z+step.z;
+ if(!blocked(nx,avatar.position.z))avatar.position.x=nx;
+ if(!blocked(avatar.position.x,nz))avatar.position.z=nz;
+ avatar.rotation.y=Math.atan2(dir.x,dir.z);
+}}setHumanoidMotion((Math.abs(move.x)+Math.abs(move.y)>.02)?"walk":"idle");const distance=BABYLON.Vector3.Distance(before,avatar.position);if(distance>.001){petProgress.xp+=distance*2.2;const now=Date.now();if(now-lastPetSave>2500){lastPetSave=now;refreshPet();}}const t=performance.now()*.001;beacon.scaling.setAll(1+Math.sin(t*2.1)*.12);nectarMotes.forEach((m,i)=>{m.mesh.position.x=m.baseX+Math.sin(t*.65+m.phase)*.34;m.mesh.position.y=m.baseY+Math.sin(t*1.35+m.phase)*.22;m.mesh.position.z+=Math.sin(t*.45+m.phase)*.0008;});animatedStandards.forEach((flag,i)=>{flag.rotation.z=Math.sin(t*1.4+i)*.035;});wings.forEach((wing,i)=>{wing.rotation.z=Math.sin(t*22+i*Math.PI)*.58;wing.rotation.x=Math.sin(t*22+i*Math.PI)*.12;});
  petLegs.forEach((leg,i)=>{const swing=Math.sin(t*8+leg.phase+(leg.side<0?Math.PI:0))*.12;leg.upper.rotation.z=leg.side*(.72+swing);leg.lower.rotation.z=leg.side*(-.28-swing*.7);});
  petHead.rotation.x=Math.sin(t*2.1)*.035;petHead.rotation.y=Math.sin(t*1.4)*.06;
  const petMoving=Math.abs(move.x)+Math.abs(move.y)>.02;const desiredBeeMotion=petMoving?"fly":"idle";if(riggedBeeLoaded&&desiredBeeMotion!==riggedBeeMotion){const nextBee=riggedBeeAnimations.find(a=>a.name.toLowerCase().includes(desiredBeeMotion));if(nextBee){riggedBeeAnimations.forEach(a=>{if(a!==nextBee)a.stop();});nextBee.start(true);riggedBeeMotion=desiredBeeMotion;}}const petOffset=new BABYLON.Vector3(.92+Math.sin(t*1.2)*.16,1.92+Math.sin(t*3)*.12,.12);const petTarget=avatar.position.add(petOffset);petRoot.position=BABYLON.Vector3.Lerp(petRoot.position,petTarget,Math.min(1,dt*5));petRoot.position.y+=Math.sin(t*5.2)*.035;petRoot.rotation.y=avatar.rotation.y+Math.sin(t*1.1)*.18;if(Math.abs(move.x)+Math.abs(move.y)>.02){avatar.position.y=.035+Math.abs(Math.sin(t*8))*.045;}else{avatar.position.y=Math.sin(t*1.4)*.012;}if(Date.now()<skillUntil){petAura.isVisible=true;petAura.scaling.setAll(1.35+Math.sin(t*7)*.12);}else if(stageForLevel(petProgress.level||1)<2){petAura.isVisible=false;}const skillButton=document.getElementById("petSkillBtn");if(Date.now()<skillReadyAt){skillButton.disabled=true;if(Math.floor(Date.now()/1000)!==Math.floor((Date.now()-dt*1000)/1000))skillButton.textContent="PULIH "+Math.ceil((skillReadyAt-Date.now())/1000)+"s";}else if(skillButton.disabled&&petProgress.level>=3){skillButton.disabled=false;skillButton.textContent="AKTIFKAN SKILL";}});
