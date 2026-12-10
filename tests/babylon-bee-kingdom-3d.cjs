@@ -15,7 +15,7 @@ const { chromium } = require("playwright");
   await homeFrame.locator("iframe.world-3d-frame").waitFor({state:"visible"});
   await homeFrame.frameLocator("iframe.world-3d-frame").locator("#renderCanvas").waitFor({state:"visible"});
   const embeddedHud=homeFrame.frameLocator("iframe.world-3d-frame");
-  const embeddedPanels=await embeddedHud.evaluate(()=>({pet:getComputedStyle(document.querySelector("#petPanel")).display,avatar:getComputedStyle(document.querySelector("#avatarPanel")).display}));
+  const embeddedPanels=await embeddedHud.locator("body").evaluate(()=>({pet:getComputedStyle(document.querySelector("#petPanel")).display,avatar:getComputedStyle(document.querySelector("#avatarPanel")).display}));
   assert.equal(embeddedPanels.pet,"none","Pet progression/editor panel must not cover the home kingdom viewport.");
   assert.equal(embeddedPanels.avatar,"none","Avatar customization controls must not cover the home kingdom viewport.");
   assert.equal(await homeFrame.locator(".world").getAttribute("data-render-mode"),"3d","Home must return to the active Babylon 3D renderer");
