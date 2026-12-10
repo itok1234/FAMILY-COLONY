@@ -223,11 +223,11 @@ try{
  loadHumanoidAsset();
  // Bee pet: distinct head, thorax, striped abdomen, six articulated legs, antennae, stinger and paired veined wings.
  const petRoot=new BABYLON.TransformNode("personalBeePet",scene);
- let riggedBeeLoaded=false,riggedBeeAnimations=[],riggedBeeMotion="",riggedBeeRenderableMeshes=[];
+ let riggedBeeLoaded=false,riggedBeeAnimations=[],riggedBeeMotion="",riggedBeeRenderableMeshes=[],riggedBeeRoot=null;
  (async()=>{
   try{
    const importedBee=await BABYLON.SceneLoader.ImportMeshAsync(null,"./models/","honey_bee_rigged_candidate.glb",scene);
-   const beeRoot=new BABYLON.TransformNode("riggedBeeRoot",scene);
+   const beeRoot=new BABYLON.TransformNode("riggedBeeRoot",scene);riggedBeeRoot=beeRoot;
    const importedMeshes=new Set(importedBee.meshes);
    importedBee.meshes.filter(m=>m.parent===null).forEach(m=>{m.parent=beeRoot;});
    beeRoot.parent=petRoot;
@@ -240,7 +240,7 @@ try{
    beeRoot.computeWorldMatrix(true);
    const renderables=importedBee.meshes.filter(m=>m.getTotalVertices&&m.getTotalVertices()>0);
    if(!renderables.length)throw new Error("Rigged bee has no renderable mesh");
-   riggedBeeRenderableMeshes=renderables;
+   riggedBeeRenderableMeshes=renderables;renderables.forEach(m=>{m.setEnabled(true);m.isVisible=true;m.visibility=1;});
    riggedBeeAnimations=importedBee.animationGroups||[];
    const idle=riggedBeeAnimations.find(a=>/idle/i.test(a.name));
    if(idle){idle.start(true);riggedBeeMotion="idle";}
@@ -308,7 +308,7 @@ try{
   document.getElementById("petSkillText").textContent=unlocked===0?"Skill terbuka di Lv.3":unlocked===1?p.skill+" · Lv.3":unlocked===2?p.skill+"+ · Lv.8":p.skill+" EX · Lv.15";
   const skillBtn=document.getElementById("petSkillBtn");skillBtn.disabled=unlocked===0||Date.now()<skillReadyAt;skillBtn.textContent=unlocked===0?"SKILL 🔒":Date.now()<skillReadyAt?"PULIH "+Math.ceil((skillReadyAt-Date.now())/1000)+"s":"AKTIFKAN SKILL";
   petBodyMat.diffuseColor=BABYLON.Color3.FromHexString(p.color);petBodyMat.emissiveColor=BABYLON.Color3.FromHexString(p.color).scale(stage===2?.2:.08);
-  petWingMat.alpha=.78;petRoot.scaling.setAll((1+petStyle*.08)*(stage===0?.84:stage===1?1.03:1.22));
+  petWingMat.alpha=.78;petRoot.scaling.setAll((1+petStyle*.08)*(stage===0?.84:stage===1?1.03:1.22));if(riggedBeeRoot){const parentScale=petRoot.scaling.x||1;riggedBeeRoot.scaling.setAll((1.35/Math.max(.01,riggedBeeRoot.getHierarchyBoundingVectors(true).max.y-riggedBeeRoot.getHierarchyBoundingVectors(true).min.y))/parentScale);}
   wings.forEach(w=>{w.scaling.x=(petWingStyle===0?.8:1.2)*(stage===2?1.18:1);w.scaling.z=(petWingStyle===0?1.35:.85)*(stage===2?1.16:1);});
   petCrown.setEnabled(stage===2);crownPoints.forEach(m=>m.setEnabled(stage===2));
   petAura.isVisible=stage===2||Date.now()<skillUntil;
