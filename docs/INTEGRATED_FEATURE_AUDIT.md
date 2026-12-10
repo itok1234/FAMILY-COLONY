@@ -26,3 +26,11 @@ Branch: `feature/babylon-bee-kingdom-3d`
 6. Add end-to-end regression tests for guest/member/Developer boundaries, existing member login, one-time gift idempotency, house permissions, pet XP/rewards, chat, music, games, wallet, and low-memory Android behavior.
 
 No database mutation, account reset, APK release, or merge to `main` is part of this audit step.
+
+
+## Runtime verification update — 10 Dec 2026
+
+- Workflow run `48467971470` completed green and downloaded Babylon.js 7.54.3 (6,794,120 bytes).
+- Its commit step did **not** commit the downloaded file: the log says `Pinned Babylon.js runtime already current.`, because `git diff --quiet` ignores untracked files. GitHub's assets directory still does not list `babylon.js`. Therefore the green workflow was a false-positive for runtime delivery; the Android world still cannot be considered offline-ready.
+- Corrected `.github/workflows/vendor-babylon-runtime.yml` in commit `7aceffc2f91f5172f57c6d1f47f68794f349f843`: it now checks that the runtime is tracked before treating it as current and uses `git add -f` so ignored/untracked runtime assets are committed.
+- Acceptance remains blocked until a subsequent run proves that `app/src/main/assets/babylon.js` exists in the branch. No APK or device validation is claimed.
