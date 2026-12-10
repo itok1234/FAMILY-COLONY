@@ -222,7 +222,8 @@ try{
  };
  loadHumanoidAsset();
  // Bee pet: distinct head, thorax, striped abdomen, six articulated legs, antennae, stinger and paired veined wings.
- const petRoot=new BABYLON.TransformNode("personalBeePet",scene);\n const petLegs=[];
+ const petRoot=new BABYLON.TransformNode("personalBeePet",scene);
+ const petLegs=[];
  const petBodyMat=mat("pet honey gold","#f2bd45"),petStripeMat=mat("pet charcoal stripes","#292d36"),petWingMat=mat("pet translucent wings","#dff6ff",.18),petEyeMat=mat("pet eyes","#18253a");
  const petHead=humanPart("petBeeHead",()=>BABYLON.MeshBuilder.CreateSphere("petBeeHeadMesh",{diameter:.38,segments:20},scene),petRoot,[0,.12,.48],[1,.94,.92],petBodyMat);
  humanPart("petBeeThorax",()=>BABYLON.MeshBuilder.CreateSphere("petBeeThoraxMesh",{diameter:.43,segments:20},scene),petRoot,[0,0,.12],[1,.92,1],petBodyMat);
