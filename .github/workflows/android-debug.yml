@@ -61,6 +61,8 @@ jobs:
           test -s app/src/main/assets/bee-kingdom-home-reference.html
           test -s app/src/main/assets/bee-kingdom-3d.html
           test -s app/src/main/assets/bee-kingdom-3d.js
+          test -s app/src/main/assets/babylon.js
+          grep -q "BABYLON" app/src/main/assets/babylon.js
           test -s tests/bee-kingdom-smoke.cjs
           test -s tests/babylon-bee-kingdom-3d.cjs
           echo "Source, agreed Bee Kingdom reference, active home, and smoke tests are present."
