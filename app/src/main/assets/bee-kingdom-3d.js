@@ -223,7 +223,7 @@ try{
  loadHumanoidAsset();
  // Bee pet: distinct head, thorax, striped abdomen, six articulated legs, antennae, stinger and paired veined wings.
  const petRoot=new BABYLON.TransformNode("personalBeePet",scene);
- let riggedBeeLoaded=false,riggedBeeAnimations=[],riggedBeeMotion="";
+ let riggedBeeLoaded=false,riggedBeeAnimations=[],riggedBeeMotion="",riggedBeeRenderableMeshes=[];
  (async()=>{
   try{
    const importedBee=await BABYLON.SceneLoader.ImportMeshAsync(null,"./models/","honey_bee_rigged_candidate.glb",scene);
@@ -240,6 +240,7 @@ try{
    beeRoot.computeWorldMatrix(true);
    const renderables=importedBee.meshes.filter(m=>m.getTotalVertices&&m.getTotalVertices()>0);
    if(!renderables.length)throw new Error("Rigged bee has no renderable mesh");
+   riggedBeeRenderableMeshes=renderables;
    riggedBeeAnimations=importedBee.animationGroups||[];
    const idle=riggedBeeAnimations.find(a=>/idle/i.test(a.name));
    if(idle){idle.start(true);riggedBeeMotion="idle";}
@@ -406,7 +407,7 @@ try{
  function updateJoy(e){const r=joy.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.max(1,Math.hypot(dx,dy)),scale=Math.min(1,42/len),x=dx*scale,y=dy*scale;stick.style.transform="translate("+x+"px,"+y+"px)";move={x:x/42,y:y/42};}
  engine.runRenderLoop(()=>{if(scene&&scene.activeCamera)scene.render();});
  window.addEventListener("resize",()=>{engine.resize();applyResponsiveCamera();});
- window.FC3D={engine,scene,camera,avatar,get interior(){return interior;},get objectCount(){return scene.meshes.length;},get humanoidAssetLoaded(){return humanoidAssetLoaded;},get humanoidAnimations(){return humanoidAnimationGroups.map(g=>g.name);},get humanoidMotion(){return humanoidMotion;},get petFlightRig(){return {wings:wings.length,articulatedLegs:petLegs.length,animated:true};},get riggedBeeLoaded(){return riggedBeeLoaded;},get riggedBeeAnimations(){return riggedBeeAnimations.map(a=>a.name);},get riggedBeeVisibleMeshes(){return scene.meshes.filter(m=>m.getTotalVertices&&m.getTotalVertices()>0&&m.isEnabled()&&m.name!==""&&m.parent&&m.parent.name!=="personalBeePet"&&m.getHierarchyBoundingVectors).filter(m=>m.name.toLowerCase().includes("bee")||m.parent.name==="riggedBeeRoot").length;},get riggedBeeMotion(){return riggedBeeMotion;}};
+ window.FC3D={engine,scene,camera,avatar,get interior(){return interior;},get objectCount(){return scene.meshes.length;},get humanoidAssetLoaded(){return humanoidAssetLoaded;},get humanoidAnimations(){return humanoidAnimationGroups.map(g=>g.name);},get humanoidMotion(){return humanoidMotion;},get petFlightRig(){return {wings:wings.length,articulatedLegs:petLegs.length,animated:true};},get riggedBeeLoaded(){return riggedBeeLoaded;},get riggedBeeAnimations(){return riggedBeeAnimations.map(a=>a.name);},get riggedBeeVisibleMeshes(){return riggedBeeRenderableMeshes.filter(m=>m.isEnabled()).length;},get riggedBeeMotion(){return riggedBeeMotion;}};
  statusEl.textContent="Dunia 3D aktif · "+scene.meshes.length+" objek";
 }catch(error){console.error(error);fail("Gagal memulai Babylon.js: "+error.message);}
 })();
