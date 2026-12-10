@@ -19,8 +19,9 @@ This folder is reserved for locally packaged production GLB assets. Runtime load
 
 ## Candidate sources researched (not yet imported)
 
-- Tevy Casual Walker, CC0 1.0, 56-bone humanoid, idle/walk/wave/look-around: https://tevy.dev/models/casual-walker
-- Mint Honey Bee, CC0 1.0, static GLB; wing animation/rigging still required: https://mint.gg/free-3d-models/honey-bee
+- Tevy Casual Walker (male-presenting), CC0 1.0, 56-bone humanoid, idle/walk/wave/look-around: https://tevy.dev/models/casual-walker
+- Tevy Hiker (female-presenting), CC0 1.0, 56-bone humanoid, idle/walk/wave/look-around: https://tevy.dev/models/hiker
+- Mint Honey Bee, CC0 1.0, realistic static GLB with embedded textures; it has no skeleton or animation, so it is appearance reference only until wing/flight rigging is completed: https://mint.gg/free-3d-models/honey-bee
 - TuriaArt 3d-gen-TU, MakeHuman-based CC0 human generator: https://github.com/TuriaArt/3d-gen-TU
 
-These are research candidates only. No model is considered integrated until its actual binary is committed here and passes the inspection gates above.
+These are research candidates only. The GitHub Actions workflow `stage-3d-model-candidates.yml` downloads pinned candidate binaries into a temporary CI artifact and checks GLB 2.0 structure, humanoid skins, and idle/walk clips. The bee is explicitly rejected for shipping in its current static form. No model is considered integrated until its actual binary is reviewed, committed here, loaded locally in Babylon.js, and passes the inspection gates above.
