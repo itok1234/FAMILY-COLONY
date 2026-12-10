@@ -436,6 +436,28 @@ try{
  joy.addEventListener("pointermove",e=>{if(pointer===e.pointerId)updateJoy(e);});
  const release=e=>{if(pointer===e.pointerId){pointer=null;move={x:0,y:0};stick.style.transform="translate(0,0)";}};joy.addEventListener("pointerup",release);joy.addEventListener("pointercancel",release);
  function updateJoy(e){const r=joy.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.max(1,Math.hypot(dx,dy)),scale=Math.min(1,42/len),x=dx*scale,y=dy*scale;stick.style.transform="translate("+x+"px,"+y+"px)";move={x:x/42,y:y/42};}
+ // Replace the blockout palace with a real stylized GLB landmark. Keep the old meshes as a safe fallback if loading fails.
+ let palaceAssetLoaded=false,palaceAssetRoot=null;
+ (async()=>{
+  try{
+   const importedPalace=await BABYLON.SceneLoader.ImportMeshAsync(null,"./models/","cartoon_castle_cc0.glb",scene);
+   const root=new BABYLON.TransformNode("familyColonyCartoonPalaceRoot",scene);
+   const nodes=[...(importedPalace.transformNodes||[]),...(importedPalace.meshes||[])];
+   nodes.filter(n=>!n.parent&&n!==scene).forEach(n=>{n.parent=root;});
+   root.computeWorldMatrix(true);
+   const bounds=root.getHierarchyBoundingVectors(true);
+   const height=Math.max(.01,bounds.max.y-bounds.min.y);
+   const scale=7.2/height;
+   root.scaling.setAll(scale);
+   root.position.set(0,-bounds.min.y*scale,-12);
+   palaceAssetRoot=root;
+   // Hide only the handmade palace blockout and its attached decorative pieces.
+   const blockout=/^(honeyCastle|castleRoof|castleGate|gateInset|gateKnob|castleWindow|castleWindowFrame|castleWindowMullion|castleFrontColumn|castleColumnCapital|castleCornice|castlePlinth|castleStep|tower-?\d|towerCap|palaceMasonryBand|palacePilaster|palaceParapet|royalStandard)/i;
+   scene.meshes.forEach(m=>{if(blockout.test(m.name))m.setEnabled(false);});
+   palaceAssetLoaded=true;
+   statusEl.textContent="Istana stylized 3D aktif · "+importedPalace.meshes.length+" mesh";
+  }catch(error){console.warn("Stylized palace GLB unavailable; blockout fallback retained",error);}
+ })();
  engine.runRenderLoop(()=>{if(scene&&scene.activeCamera)scene.render();});
  window.addEventListener("resize",()=>{engine.resize();applyResponsiveCamera();});
  window.FC3D={engine,scene,camera,avatar,get interior(){return interior;},get objectCount(){return scene.meshes.length;},get humanoidAssetLoaded(){return humanoidAssetLoaded;},get humanoidAnimations(){return humanoidAnimationGroups.map(g=>g.name);},get humanoidMotion(){return humanoidMotion;},get petFlightRig(){return {wings:wings.length,articulatedLegs:petLegs.length,animated:true};},get riggedBeeLoaded(){return riggedBeeLoaded;},get riggedBeeAnimations(){return riggedBeeAnimations.map(a=>a.name);},get riggedBeeVisibleMeshes(){return riggedBeeRenderableMeshes.filter(m=>m.isEnabled()).length;},get riggedBeeMotion(){return riggedBeeMotion;}};
