@@ -41,23 +41,27 @@ const { chromium } = require("playwright");
   assert.ok(framing.x>.2&&framing.x<.8&&framing.y>.15&&framing.y<.85,"Bee avatar must be framed inside the central visible area: "+JSON.stringify(framing));
   await page.screenshot({path:"artifacts/babylon-bee-kingdom-3d.png"});
   assert.deepEqual(errors,[],"Browser runtime must not emit uncaught errors");
-  // Verify each legacy mini game mounts its own live Babylon.js arena while retaining its existing game UI.
+  // Verify each 3D arena mount independently of member-owned question/account data.
+  // Navigation and game entry routes are covered by bee-kingdom-smoke.cjs.
   const games=await browser.newPage({viewport:{width:390,height:844}});
   const gameErrors=[];games.on("pageerror",e=>gameErrors.push(e.message));
   await games.goto("http://127.0.0.1:4173/app/src/main/assets/index.html",{waitUntil:"domcontentloaded"});
   await games.waitForFunction(()=>typeof window.FC_MINIGAMES_3D!=="undefined",{timeout:15000});
-  await games.evaluate(()=>{startGuestSession();enterApp();navigate("games");});
   const cases=[
-   ["guess","guessWhoStart","GUESS WHO"],
-   ["bomb","royalBombLobby","ROYAL BOMB"],
-   ["murder","rmLobby","ROYAL MURDER"],
-   ["dice","rdLobby","ROYAL DICE"]
+   ["guess","<div class='game-question'><h2>Guess Who test arena</h2></div>"],
+   ["bomb","<div class='rb-shell'><h2>Royal Bomb test arena</h2></div>"],
+   ["murder","<div class='rm-shell'><h2>Royal Murder test arena</h2></div>"],
+   ["dice","<div class='rd-shell'><h2>Royal Dice test arena</h2></div>"]
   ];
-  for(const [kind,action,label] of cases){
-   await games.evaluate(name=>{if(typeof window[name]!=="function")throw new Error("Missing game entry point: "+name);window[name]()},action);
+  for(const [kind,fixture] of cases){
+   await games.evaluate(({kind,fixture})=>{
+    const root=document.getElementById("pageContent");
+    root.innerHTML=fixture;
+    window.FC_MINIGAMES_3D.rescan();
+   },{kind,fixture});
    await games.waitForFunction(kind=>window.FC_MINIGAMES_3D.activeGames.some(x=>x.type===kind&&x.engine&&x.canvas&&x.meshes>=8),kind,{timeout:12000});
    const result=await games.evaluate(kind=>window.FC_MINIGAMES_3D.activeGames.find(x=>x.type===kind),kind);
-   assert.ok(result&&result.meshes>=8,"Each "+label+" screen must contain a populated Babylon 3D scene");
+   assert.ok(result&&result.meshes>=8,"Each "+kind+" screen must contain a populated Babylon 3D scene");
    const arena=games.locator("#pageContent .fc3d-mini-stage");
    await arena.waitFor({state:"visible",timeout:5000});
    assert.equal(await arena.locator("canvas").count(),1,"Only one active 3D arena should be mounted per game screen");
