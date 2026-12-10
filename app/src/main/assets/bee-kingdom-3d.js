@@ -229,7 +229,10 @@ try{
    const importedBee=await BABYLON.SceneLoader.ImportMeshAsync(null,"./models/","honey_bee_rigged_candidate.glb",scene);
    const beeRoot=new BABYLON.TransformNode("riggedBeeRoot",scene);riggedBeeRoot=beeRoot;
    const importedMeshes=new Set(importedBee.meshes);
-   importedBee.meshes.filter(m=>m.parent===null).forEach(m=>{m.parent=beeRoot;});
+   // GLB hierarchies commonly place renderable meshes below a root TransformNode.
+   // Attach every unparented transform/mesh root, not only unparented meshes.
+   const beeNodes=[...(importedBee.transformNodes||[]),...(importedBee.meshes||[])];
+   beeNodes.filter(n=>!n.parent&&n!==scene).forEach(n=>{n.parent=beeRoot;});
    beeRoot.parent=petRoot;
    beeRoot.computeWorldMatrix(true);
    const bounds=beeRoot.getHierarchyBoundingVectors(true);
