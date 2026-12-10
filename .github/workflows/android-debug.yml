@@ -74,6 +74,22 @@ jobs:
           test -s app/src/main/assets/babylon.js
           npm install --no-save babylonjs-loaders@7.54.3
           cp node_modules/babylonjs-loaders/babylonjs.loaders.min.js app/src/main/assets/babylonjs.loaders.min.js
+          mkdir -p app/src/main/assets/decoders/ktx2Transcoders/1
+          DECODERS="app/src/main/assets/decoders"
+          curl --fail --location --retry 3 https://cdn.babylonjs.com/meshopt_decoder.js --output "$DECODERS/meshopt_decoder.js"
+          curl --fail --location --retry 3 https://cdn.babylonjs.com/babylon.ktx2Decoder.js --output "$DECODERS/babylon.ktx2Decoder.js"
+          curl --fail --location --retry 3 https://cdn.babylonjs.com/ktx2Transcoders/1/msc_basis_transcoder.js --output "$DECODERS/ktx2Transcoders/1/msc_basis_transcoder.js"
+          curl --fail --location --retry 3 https://cdn.babylonjs.com/ktx2Transcoders/1/msc_basis_transcoder.wasm --output "$DECODERS/ktx2Transcoders/1/msc_basis_transcoder.wasm"
+          curl --fail --location --retry 3 https://cdn.babylonjs.com/ktx2Transcoders/1/uastc_astc.wasm --output "$DECODERS/ktx2Transcoders/1/uastc_astc.wasm"
+          curl --fail --location --retry 3 https://cdn.babylonjs.com/ktx2Transcoders/1/uastc_bc7.wasm --output "$DECODERS/ktx2Transcoders/1/uastc_bc7.wasm"
+          curl --fail --location --retry 3 https://cdn.babylonjs.com/ktx2Transcoders/1/uastc_rgba8_unorm_v2.wasm --output "$DECODERS/ktx2Transcoders/1/uastc_rgba8_unorm_v2.wasm"
+          curl --fail --location --retry 3 https://cdn.babylonjs.com/ktx2Transcoders/1/uastc_rgba8_srgb_v2.wasm --output "$DECODERS/ktx2Transcoders/1/uastc_rgba8_srgb_v2.wasm"
+          curl --fail --location --retry 3 https://cdn.babylonjs.com/zstddec.wasm --output "$DECODERS/zstddec.wasm"
+          for asset in "$DECODERS/meshopt_decoder.js" "$DECODERS/babylon.ktx2Decoder.js" "$DECODERS/ktx2Transcoders/1/msc_basis_transcoder.js" "$DECODERS/ktx2Transcoders/1/msc_basis_transcoder.wasm" "$DECODERS/ktx2Transcoders/1/uastc_astc.wasm" "$DECODERS/ktx2Transcoders/1/uastc_bc7.wasm" "$DECODERS/ktx2Transcoders/1/uastc_rgba8_unorm_v2.wasm" "$DECODERS/ktx2Transcoders/1/uastc_rgba8_srgb_v2.wasm" "$DECODERS/zstddec.wasm"; do
+            test -s "$asset"
+          done
+          echo "Vendored offline GLB decoders:"
+          du -h "$DECODERS/meshopt_decoder.js" "$DECODERS/babylon.ktx2Decoder.js" "$DECODERS/ktx2Transcoders/1/"* "$DECODERS/zstddec.wasm"
           test -s app/src/main/assets/babylonjs.loaders.min.js
           mkdir -p app/src/main/assets/models
           curl --fail --location --retry 3 https://tevy.dev/models/casual-walker/v1/lod0.glb --output app/src/main/assets/models/human_male_candidate.glb
