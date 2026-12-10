@@ -436,6 +436,7 @@ try{
  joy.addEventListener("pointermove",e=>{if(pointer===e.pointerId)updateJoy(e);});
  const release=e=>{if(pointer===e.pointerId){pointer=null;move={x:0,y:0};stick.style.transform="translate(0,0)";}};joy.addEventListener("pointerup",release);joy.addEventListener("pointercancel",release);
  function updateJoy(e){const r=joy.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.max(1,Math.hypot(dx,dy)),scale=Math.min(1,42/len),x=dx*scale,y=dy*scale;stick.style.transform="translate("+x+"px,"+y+"px)";move={x:x/42,y:y/42};}
+ // Release integration checkpoint: castle GLB is vendored locally; no runtime network dependency.
  // Replace the blockout palace with a real stylized GLB landmark. Keep the old meshes as a safe fallback if loading fails.
  let palaceAssetLoaded=false,palaceAssetRoot=null;
  (async()=>{
