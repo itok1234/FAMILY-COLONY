@@ -15,11 +15,13 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import androidx.webkit.WebViewAssetLoader;
 import android.widget.Toast;
 import android.view.View;
 
 public class MainActivity extends Activity {
     private WebView webView;
+    private WebViewAssetLoader assetLoader;
     private ValueCallback<Uri[]> filePathCallback;
     private static final int FILE_CHOOSER_REQUEST = 4107;
     private static final int MICROPHONE_PERMISSION_REQUEST = 4108;
@@ -30,6 +32,11 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         getWindow().setStatusBarColor(android.graphics.Color.rgb(7, 16, 30));
         getWindow().setNavigationBarColor(android.graphics.Color.rgb(7, 16, 30));
+
+        assetLoader = new WebViewAssetLoader.Builder()
+                .setDomain("appassets.androidplatform.net")
+                .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
+                .build();
 
         webView = new WebView(this);
         webView.setBackgroundColor(android.graphics.Color.rgb(6, 22, 56));
@@ -55,6 +62,11 @@ public class MainActivity extends Activity {
 
         webView.setWebViewClient(new WebViewClient() {
             @Override
+            public android.webkit.WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                return assetLoader.shouldInterceptRequest(request.getUrl());
+            }
+
+            @Override
             public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
                 Log.i("FCWebView", "PAGE_START " + url);
             }
@@ -62,7 +74,7 @@ public class MainActivity extends Activity {
             @Override
             public void onPageFinished(WebView view, String url) {
                 Log.i("FCWebView", "PAGE_FINISHED " + url);
-                if ("file:///android_asset/index.html".equals(url)) {
+                if ("https://appassets.androidplatform.net/assets/index.html".equals(url)) {
                     Log.i("FCWebView", "EVAL_REQUESTED");
                     view.post(() -> {
                         view.requestLayout();
@@ -85,7 +97,8 @@ public class MainActivity extends Activity {
                 if (!request.isForMainFrame()) return false;
                 Uri uri = request.getUrl();
                 String scheme = uri.getScheme() == null ? "" : uri.getScheme();
-                if ("file".equalsIgnoreCase(scheme) || "about".equalsIgnoreCase(scheme)) {
+                if ("file".equalsIgnoreCase(scheme) || "about".equalsIgnoreCase(scheme) ||
+                        "appassets.androidplatform.net".equalsIgnoreCase(uri.getHost())) {
                     return false;
                 }
                 if ("https".equalsIgnoreCase(scheme) || "http".equalsIgnoreCase(scheme)) {
@@ -158,7 +171,7 @@ public class MainActivity extends Activity {
             webView.restoreState(savedInstanceState);
         } else {
             // The explicit fc_test_scene intent is used only by the CI emulator smoke test to open the bundled Babylon scene directly. Normal launches always open the home screen.
-            String initialUrl = getIntent().getBooleanExtra("fc_test_scene", false) ? "file:///android_asset/bee-kingdom-3d.html" : "file:///android_asset/index.html";
+            String initialUrl = getIntent().getBooleanExtra("fc_test_scene", false) ? "https://appassets.androidplatform.net/assets/bee-kingdom-3d.html" : "https://appassets.androidplatform.net/assets/index.html";
             webView.loadUrl(initialUrl);
         }
     }
