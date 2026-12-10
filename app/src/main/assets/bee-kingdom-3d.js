@@ -22,7 +22,7 @@ try{
 const canvas=document.getElementById("renderCanvas");
 let engine,scene,camera,avatar,interior=false,houseInterior=[],houseExterior=[],wings=[],move={x:0,y:0};
 const assetHealth={humanoid:"pending",bee:"pending",palace:"pending"};
-const reportAssetHealth=()=>{const ready=Object.values(assetHealth).filter(v=>v==="loaded").length;const failed=Object.values(assetHealth).filter(v=>v.startsWith("failed")).length;statusEl.textContent=`Aset 3D ${ready}/3 aktif${failed?` · ${failed} fallback`:""}`;};
+const reportAssetHealth=()=>{const ready=Object.values(assetHealth).filter(v=>v==="loaded").length;const failed=Object.values(assetHealth).filter(v=>v.startsWith("failed")).length;statusEl.textContent=`Aset 3D ${ready}/3 aktif${failed?` · ${failed} fallback`:""}`;console.info("FC3D_ASSET_STATUS "+JSON.stringify(assetHealth));};
 try{
  engine=new BABYLON.Engine(canvas,true,{preserveDrawingBuffer:true,stencil:true,adaptToDeviceRatio:true},true);
  scene=new BABYLON.Scene(engine);scene.clearColor=new BABYLON.Color4(.40,.72,.88,1);
