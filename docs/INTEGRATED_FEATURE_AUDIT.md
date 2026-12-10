@@ -51,3 +51,19 @@ No database mutation, account reset, APK release, or merge to `main` is part of 
 - The browser/navigation smoke tests passed, the Debug APK was built and verified, and the APK installed/launched on the Android 11 emulator.
 - Artifacts were published: `FAMILY-COLONY-BABYLON-3D-DEBUG-APK` (1,965,490 bytes) and `FAMILY-COLONY-ANDROID11-EMULATOR-EVIDENCE` (1,991,565 bytes). Both remain available until 10 Mar 2027.
 - This run validates the integration test harness and emulator build only. It does not validate physical Redmi Note 8 Pro installation, final humanoid/pet assets, complete mini-game rules, or the full social/store/backend requirements.
+
+
+## User checkpoint — 10 Dec 2026
+
+The user asked to pause and mark the project at the current point. Preserve the current integration state and all prior decisions; do not reset, discard, or merge into `main`. Current build evidence and known gaps above remain in force.
+
+## New product requirement: relationship symbols (proposal, not implemented)
+
+- Add an optional, mutual-consent relationship-symbol feature for members, inspired by the social expression of paired accessories but visually original to FAMILY COLONY — Bee Kingdom.
+- Do not copy WePlay's rope/tie or ring symbols.
+- Primary proposed symbol: **Lencana Sayap Kembar** — two facing golden bee wings with a small glowing honey crystal at the center; the paired emblem may emit a joined glow when both linked members are together.
+- Other proposed store cosmetics: **Liontin Dua Sarang** (paired honeycomb pendants), **Jejak Nektar** (two golden light trails meeting), and **Bunga Madu Berpasangan** (paired blossoms).
+- Relationship creation must require invitation and explicit acceptance by both members. Either member can remove/end the link; do not imply marriage or legal status.
+- Symbols are optional cosmetic inventory items, not access permissions or proof of legal relationship. Display only with both members' consent and provide privacy/visibility controls.
+- The user wants these items purchasable in the Store at affordable prices, not premium-priced like WePlay. Pricing target to be proposed in the ordinary earnable in-app currency (e.g. Honey Coins), with low-cost tiers; no real-money pricing or premium-only gating. Exact amounts and currency mapping must be checked against the existing wallet/store schema before implementation.
+- This is a product design requirement only at this checkpoint. No database, wallet, store, or member data has been changed for it.
