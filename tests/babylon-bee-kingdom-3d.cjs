@@ -26,6 +26,8 @@ const { chromium } = require("playwright");
   assert.ok(humanoid.animations.some(x=>x.toLowerCase().includes("idle")),"Humanoid idle animation must be imported.");
   assert.ok(humanoid.animations.some(x=>x.toLowerCase().includes("walk")),"Humanoid walk animation must be imported.");
   assert.equal(humanoid.motion,"idle","Humanoid must begin in its idle animation.");
+  const petRig=await page.evaluate(()=>window.FC3D.petFlightRig);
+  assert.deepEqual(petRig,{wings:2,articulatedLegs:6,animated:true},"Bee companion must have two animated wings and six articulated legs.");
   const initial=await page.evaluate(()=>({objects:window.FC3D.objectCount,canvas:!!document.querySelector("#renderCanvas"),engine:!!window.FC3D.engine,scene:!!window.FC3D.scene,webgl:!!window.FC3D.engine._gl}));
   assert.ok(initial.canvas&&initial.engine&&initial.scene&&initial.webgl,"Babylon must create a real WebGL scene and canvas");
   assert.ok(initial.objects>=45,"3D kingdom must contain a populated scene, not a blank canvas");
@@ -46,6 +48,13 @@ const { chromium } = require("playwright");
   const framing=await page.evaluate(()=>{const s=window.FC3D.scene,c=window.FC3D.camera,a=window.FC3D.avatar;const p=BABYLON.Vector3.Project(a.position.add(new BABYLON.Vector3(0,1.2,0)),BABYLON.Matrix.Identity(),s.getTransformMatrix(),c.viewport.toGlobal(s.getEngine().getRenderWidth(),s.getEngine().getRenderHeight()));return {x:p.x/s.getEngine().getRenderWidth(),y:p.y/s.getEngine().getRenderHeight()};});
   assert.ok(framing.x>.2&&framing.x<.8&&framing.y>.15&&framing.y<.85,"Bee avatar must be framed inside the central visible area: "+JSON.stringify(framing));
   await page.screenshot({path:"artifacts/babylon-bee-kingdom-3d.png"});
+  const female=await browser.newPage({viewport:{width:412,height:915},deviceScaleFactor:1});
+  await female.addInitScript(()=>localStorage.setItem("fc3dAvatarGender","female"));
+  await female.goto("http://127.0.0.1:4173/app/src/main/assets/bee-kingdom-3d.html",{waitUntil:"load"});
+  await female.waitForFunction(()=>window.FC3D?.humanoidAssetLoaded===true,{timeout:20000});
+  const femaleLoaded=await female.evaluate(()=>({loaded:window.FC3D.humanoidAssetLoaded,gender:document.querySelector("#status").innerText.toLowerCase()}));
+  assert.ok(femaleLoaded.loaded&&femaleLoaded.gender.includes("female"),"Female rigged humanoid GLB must load from the local asset bundle.");
+  await female.close();
   assert.deepEqual(errors,[],"Browser runtime must not emit uncaught errors");
   // Verify each 3D arena mount independently of member-owned question/account data.
   // Navigation and game entry routes are covered by bee-kingdom-smoke.cjs.
