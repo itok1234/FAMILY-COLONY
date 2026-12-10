@@ -233,13 +233,16 @@ try{
    // Attach every unparented transform/mesh root, not only unparented meshes.
    const beeNodes=[...(importedBee.transformNodes||[]),...(importedBee.meshes||[])];
    beeNodes.filter(n=>!n.parent&&n!==scene).forEach(n=>{n.parent=beeRoot;});
-   beeRoot.parent=petRoot;
+   // Normalize the imported GLB while its root is still at the scene origin.
+   // Measuring after parenting to the moving petRoot included the pet's world offset
+   // in the bounds and could push the bee far below the camera.
    beeRoot.computeWorldMatrix(true);
    const bounds=beeRoot.getHierarchyBoundingVectors(true);
    const height=Math.max(.01,bounds.max.y-bounds.min.y);
    const beeScale=1.35/height;riggedBeeBaseScale=beeScale;
-   beeRoot.scaling.setAll(beeScale/(petRoot.scaling.x||1));
+   beeRoot.scaling.setAll(beeScale);
    beeRoot.position.y=-bounds.min.y*beeScale;
+   beeRoot.parent=petRoot;
    beeRoot.computeWorldMatrix(true);
    const renderables=importedBee.meshes.filter(m=>m.getTotalVertices&&m.getTotalVertices()>0);
    if(!renderables.length)throw new Error("Rigged bee has no renderable mesh");
