@@ -1,0 +1,94 @@
+name: Stage candidate humanoid and bee GLB assets
+
+on:
+  push:
+    branches:
+      - feature/babylon-bee-kingdom-3d
+    paths:
+      - .github/workflows/stage-3d-model-candidates.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  stage-and-inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download pinned CC0 candidates
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p candidate-assets
+          curl --fail --location --retry 3 --retry-delay 2 \
+            https://tevy.dev/models/casual-walker/v1/lod0.glb \
+            --output candidate-assets/human_male_candidate.glb
+          curl --fail --location --retry 3 --retry-delay 2 \
+            https://tevy.dev/models/hiker/v1/lod0.glb \
+            --output candidate-assets/human_female_candidate.glb
+          curl --fail --location --retry 3 --retry-delay 2 \
+            https://cdn.mint.gg/owned-artifacts/76d944b71feb4c3ace6949ca2be8d4dc32cecad1aa1427bc7ba63d59b1b231d3 \
+            --output candidate-assets/bee_static_candidate.glb
+          sha256sum candidate-assets/*.glb | tee candidate-assets/SHA256SUMS.txt
+          cat > candidate-assets/SOURCES.txt <<'EOF'
+          human_male_candidate.glb
+          Source: https://tevy.dev/models/casual-walker
+          License: CC0 1.0
+          Purpose: candidate only; 56-bone humanoid with idle/walk/wave/look_around clips.
+
+          human_female_candidate.glb
+          Source: https://tevy.dev/models/hiker
+          License: CC0 1.0
+          Purpose: candidate only; 56-bone humanoid with idle/walk/wave/look_around clips.
+
+          bee_static_candidate.glb
+          Source: https://mint.gg/free-3d-models/honey-bee
+          License: CC0 1.0
+          Purpose: appearance reference only; static mesh, no skeleton or animation.
+          Do not ship this bee as the final pet until a wing/flight rig is added and tested.
+          EOF
+      - name: Inspect GLB containers and humanoid rigs
+        shell: bash
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const path = require('path');
+          function inspect(file) {
+            const b = fs.readFileSync(file);
+            if (b.toString('ascii', 0, 4) !== 'glTF') throw new Error(file + ': invalid GLB magic');
+            if (b.readUInt32LE(4) !== 2) throw new Error(file + ': expected glTF 2.0');
+            if (b.readUInt32LE(8) !== b.length) throw new Error(file + ': GLB length mismatch');
+            const jsonLength = b.readUInt32LE(12);
+            if (b.toString('ascii', 16, 20) !== 'JSON') throw new Error(file + ': JSON chunk missing');
+            const doc = JSON.parse(b.toString('utf8', 20, 20 + jsonLength).trim());
+            return {
+              file, bytes: b.length,
+              meshes: (doc.meshes || []).length,
+              nodes: (doc.nodes || []).length,
+              skins: (doc.skins || []).length,
+              animations: (doc.animations || []).map(a => a.name || '(unnamed)'),
+              materials: (doc.materials || []).length,
+              textures: (doc.textures || []).length
+            };
+          }
+          const male = inspect('candidate-assets/human_male_candidate.glb');
+          const female = inspect('candidate-assets/human_female_candidate.glb');
+          const bee = inspect('candidate-assets/bee_static_candidate.glb');
+          for (const human of [male, female]) {
+            if (!human.skins) throw new Error(human.file + ': humanoid skin missing');
+            const names = human.animations.map(x => x.toLowerCase());
+            if (!names.some(x => x.includes('idle')) || !names.some(x => x.includes('walk'))) {
+              throw new Error(human.file + ': idle/walk clips missing');
+            }
+          }
+          if (!bee.meshes) throw new Error('Bee mesh missing');
+          fs.writeFileSync('candidate-assets/inspection.json', JSON.stringify({male, female, bee, beeFinalStatus: 'REJECTED_FOR_SHIPPING_STATIC_NO_RIG'}, null, 2));
+          console.log(fs.readFileSync('candidate-assets/inspection.json', 'utf8'));
+          NODE
+      - name: Upload candidate package for visual and runtime review
+        uses: actions/upload-artifact@v4
+        with:
+          name: bee-kingdom-glb-candidates
+          path: candidate-assets/
+          if-no-files-found: error
+          retention-days: 14
