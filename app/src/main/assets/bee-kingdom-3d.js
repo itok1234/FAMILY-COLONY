@@ -200,13 +200,13 @@ try{
    const modelRoot=new BABYLON.TransformNode("riggedHumanoidAssetRoot",scene);
    const roots=[...(imported.transformNodes||[]),...(imported.meshes||[])].filter(n=>!n.parent&&n!==scene);
    roots.forEach(n=>{n.parent=modelRoot;});
-   modelRoot.parent=avatar;
    modelRoot.computeWorldMatrix(true);
    const bounds=modelRoot.getHierarchyBoundingVectors(true);
    const height=Math.max(.001,bounds.max.y-bounds.min.y);
    const factor=2.95/height;
    modelRoot.scaling.setAll(factor);
    modelRoot.position.y=-bounds.min.y*factor;
+   modelRoot.parent=avatar;
    proceduralAvatarMeshes.forEach(m=>m.setEnabled(false));
    relationshipRoot.setEnabled(true);
    humanoidAnimationGroups=imported.animationGroups||[];
@@ -292,8 +292,9 @@ try{
  refreshPet();
  document.getElementById("petSaved").textContent="Jelajahi dunia 3D untuk menaikkan level pet";
  // Lightweight avatar wardrobe controls, saved locally without touching member/auth data.
- const wardrobe=document.createElement("div");wardrobe.id="avatarPanel";wardrobe.innerHTML='<b>✦ AVATAR MANUSIA</b><button id="skinBtn" type="button">KULIT</button><button id="hairBtn" type="button">RAMBUT</button><button id="outfitBtn" type="button">PAKAIAN</button>';
+ const wardrobe=document.createElement("div");wardrobe.id="avatarPanel";wardrobe.innerHTML='<b>✦ AVATAR MANUSIA</b><button id="genderBtn" type="button">GENDER</button><button id="skinBtn" type="button">KULIT</button><button id="hairBtn" type="button">RAMBUT</button><button id="outfitBtn" type="button">PAKAIAN</button>';
  document.getElementById("hud").appendChild(wardrobe);
+ document.getElementById("genderBtn").addEventListener("click",()=>{const next=(localStorage.getItem("fc3dAvatarGender")||"male")==="male"?"female":"male";localStorage.setItem("fc3dAvatarGender",next);location.reload();});
  const saveLook=()=>{skinMat.diffuseColor=BABYLON.Color3.FromHexString(skinPalette[look.skin]);hairMat.diffuseColor=BABYLON.Color3.FromHexString(hairPalette[look.hair]);outfitMat.diffuseColor=BABYLON.Color3.FromHexString(outfitPalette[look.outfit]);try{localStorage.setItem("fc3dHumanLook",JSON.stringify(look));}catch(e){}};
  document.getElementById("skinBtn").addEventListener("click",()=>{look.skin=(look.skin+1)%skinPalette.length;saveLook();});
  document.getElementById("hairBtn").addEventListener("click",()=>{look.hair=(look.hair+1)%hairPalette.length;saveLook();});
