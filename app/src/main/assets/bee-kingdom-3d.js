@@ -180,6 +180,47 @@ try{
  relationshipCrystal.material.emissiveColor=new BABYLON.Color3(.45,.27,.06);
 
  avatar.position.set(0,.15,5.5);avatar.scaling.setAll(.92);
+ // Load the inspected, locally packaged rigged humanoid. Keep the procedural model as a safe fallback.
+ const proceduralAvatarMeshes=avatar.getChildMeshes(false);
+ let humanoidAnimationGroups=[],humanoidMotion="idle",humanoidAssetLoaded=false;
+ const setHumanoidMotion=(motion)=>{
+  if(!humanoidAssetLoaded||humanoidMotion===motion)return;
+  const target=humanoidAnimationGroups.find(g=>g.name.toLowerCase().includes(motion))||humanoidAnimationGroups[0];
+  if(!target)return;
+  humanoidAnimationGroups.forEach(g=>{if(g!==target)g.stop();});
+  if(!target.isPlaying)target.start(true);
+  humanoidMotion=motion;
+ };
+ const loadHumanoidAsset=async()=>{
+  if(!BABYLON.SceneLoader||!BABYLON.SceneLoader.IsPluginForExtensionAvailable(".glb")){statusEl.textContent="Avatar 3D bawaan aktif · loader GLB tidak tersedia";return;}
+  const gender=(localStorage.getItem("fc3dAvatarGender")||"male").toLowerCase()==="female"?"female":"male";
+  const file=gender==="female"?"human_female_candidate.glb":"human_male_candidate.glb";
+  try{
+   const imported=await BABYLON.SceneLoader.ImportMeshAsync(null,"./models/",file,scene);
+   const modelRoot=new BABYLON.TransformNode("riggedHumanoidAssetRoot",scene);
+   const roots=[...(imported.transformNodes||[]),...(imported.meshes||[])].filter(n=>!n.parent&&n!==scene);
+   roots.forEach(n=>{n.parent=modelRoot;});
+   modelRoot.parent=avatar;
+   modelRoot.computeWorldMatrix(true);
+   const bounds=modelRoot.getHierarchyBoundingVectors(true);
+   const height=Math.max(.001,bounds.max.y-bounds.min.y);
+   const factor=2.95/height;
+   modelRoot.scaling.setAll(factor);
+   modelRoot.position.y=-bounds.min.y*factor;
+   proceduralAvatarMeshes.forEach(m=>m.setEnabled(false));
+   relationshipRoot.setEnabled(true);
+   humanoidAnimationGroups=imported.animationGroups||[];
+   humanoidAnimationGroups.forEach(g=>{g.stop();g.speedRatio=1;});
+   humanoidAssetLoaded=true;
+   humanoidMotion="";
+   setHumanoidMotion("idle");
+   statusEl.textContent="Avatar manusia 3D rigged aktif · "+gender;
+  }catch(error){
+   console.error("Humanoid GLB load failed; procedural fallback retained",error);
+   statusEl.textContent="Avatar 3D bawaan aktif · model GLB gagal dimuat";
+  }
+ };
+ loadHumanoidAsset();
  // Bee pet: distinct head, thorax, striped abdomen, six articulated legs, antennae, stinger and paired veined wings.
  const petRoot=new BABYLON.TransformNode("personalBeePet",scene);
  const petBodyMat=mat("pet honey gold","#f2bd45"),petStripeMat=mat("pet charcoal stripes","#292d36"),petWingMat=mat("pet translucent wings","#dff6ff",.18),petEyeMat=mat("pet eyes","#18253a");
