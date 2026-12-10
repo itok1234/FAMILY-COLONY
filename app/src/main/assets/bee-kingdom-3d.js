@@ -3,6 +3,22 @@
 const statusEl=document.getElementById("status"), errorEl=document.getElementById("error");
 const fail=message=>{errorEl.style.display="block";errorEl.textContent=message;statusEl.textContent="3D tidak dapat dimulai";};
 if(!window.BABYLON){fail("Babylon.js lokal tidak termuat. Periksa aset APK.");return;}
+// GLB assets require Meshopt + KTX2. Resolve every decoder from the APK, never the public CDN.
+try{
+ if(BABYLON.MeshoptCompression)BABYLON.MeshoptCompression.Configuration.decoder.url="./decoders/meshopt_decoder.js";
+ if(BABYLON.KhronosTextureContainer2)BABYLON.KhronosTextureContainer2.URLConfig={
+  jsDecoderModule:"./decoders/babylon.ktx2Decoder.js",
+  wasmUASTCToASTC:"./decoders/ktx2Transcoders/1/uastc_astc.wasm",
+  wasmUASTCToBC7:"./decoders/ktx2Transcoders/1/uastc_bc7.wasm",
+  wasmUASTCToR8_UNORM:null,
+  wasmUASTCToRG8_UNORM:null,
+  wasmUASTCToRGBA_UNORM:"./decoders/ktx2Transcoders/1/uastc_rgba8_unorm_v2.wasm",
+  wasmUASTCToRGBA_SRGB:"./decoders/ktx2Transcoders/1/uastc_rgba8_srgb_v2.wasm",
+  jsMSCTranscoder:"./decoders/ktx2Transcoders/1/msc_basis_transcoder.js",
+  wasmMSCTranscoder:"./decoders/ktx2Transcoders/1/msc_basis_transcoder.wasm",
+  wasmZSTDDecoder:"./decoders/zstddec.wasm"
+ };
+}catch(decoderConfigError){console.error("Offline decoder configuration failed",decoderConfigError);}
 const canvas=document.getElementById("renderCanvas");
 let engine,scene,camera,avatar,interior=false,houseInterior=[],houseExterior=[],wings=[],move={x:0,y:0};
 const assetHealth={humanoid:"pending",bee:"pending",palace:"pending"};
