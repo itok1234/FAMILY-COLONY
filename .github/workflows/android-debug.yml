@@ -78,6 +78,9 @@ jobs:
           mkdir -p app/src/main/assets/models
           curl --fail --location --retry 3 https://tevy.dev/models/casual-walker/v1/lod0.glb --output app/src/main/assets/models/human_male_candidate.glb
           curl --fail --location --retry 3 https://tevy.dev/models/hiker/v1/lod0.glb --output app/src/main/assets/models/human_female_candidate.glb
+          curl --fail --location --retry 3 https://vinish-models.pages.dev/insects/honey-bee.glb --output app/src/main/assets/models/honey_bee_rigged_candidate.glb
+          echo "b79f0f7022d87de76fb2e8a78578624effc6e493bf89c1e4a54fa1341246581e  app/src/main/assets/models/honey_bee_rigged_candidate.glb" | sha256sum --check
+          printf '%s\\n' 'Honey Bee by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0' > app/src/main/assets/models/THIRD_PARTY_CREDITS.txt
           echo "60f7fec2c35fc46b848d99da4c67f43213eea6d8464aa05ac683ffacf2a576d7  app/src/main/assets/models/human_male_candidate.glb" | sha256sum --check
           echo "b9501891adfc528f7c5d33271a71b4cdb183371b30353892eb239ceb0e3d33fd  app/src/main/assets/models/human_female_candidate.glb" | sha256sum --check
           npx playwright install --with-deps chromium
