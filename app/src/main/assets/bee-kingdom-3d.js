@@ -155,6 +155,30 @@ try{
  }
  humanPart("humanNose",()=>BABYLON.MeshBuilder.CreateSphere("humanNoseMesh",{diameter:.105,segments:12},scene),avatar,[0,2.53,.62],[.72,1.2,.72],skinMat);
  humanPart("humanSmile",()=>BABYLON.MeshBuilder.CreateTorus("humanSmileMesh",{diameter:.16,thickness:.018,tessellation:20},scene),avatar,[0,2.39,.59],[1,.42,1],lipMat,[Math.PI/2,0,0]);
+ // Bee Kingdom character finish: layered collar, tailored seams, belt hardware and expressive eye details.
+ const clothTrim=mat("avatar royal tailoring trim","#e7c16b",.42),clothLight=mat("avatar collar ivory","#f4e8c9"),irisMat=mat("avatar warm iris","#8a633b");
+ humanPart("avatarLeftCollar",()=>BABYLON.MeshBuilder.CreateBox("avatarLeftCollarMesh",{width:.22,height:.27,depth:.10},scene),avatar,[-.16,2.02,.285],[1,1,1],clothLight,[0,0,-.48]);
+ humanPart("avatarRightCollar",()=>BABYLON.MeshBuilder.CreateBox("avatarRightCollarMesh",{width:.22,height:.27,depth:.10},scene),avatar,[.16,2.02,.285],[1,1,1],clothLight,[0,0,.48]);
+ humanPart("avatarRoyalPlacket",()=>BABYLON.MeshBuilder.CreateBox("avatarRoyalPlacketMesh",{width:.055,height:.55,depth:.035},scene),avatar,[0,1.72,.292],[1,1,1],clothTrim);
+ for(let y=1.48;y<1.95;y+=.19)humanPart("avatarGoldButton",()=>BABYLON.MeshBuilder.CreateSphere("avatarGoldButtonMesh",{diameter:.065,segments:10},scene),avatar,[0,y,.32],[1,1,.45],clothTrim);
+ humanPart("avatarBelt",()=>BABYLON.MeshBuilder.CreateBox("avatarBeltMesh",{width:.72,height:.095,depth:.405},scene),avatar,[0,1.02,.015],[1,1,1],shoeMat);
+ humanPart("avatarBeltClasp",()=>BABYLON.MeshBuilder.CreateBox("avatarBeltClaspMesh",{width:.14,height:.13,depth:.045},scene),avatar,[0,1.02,.235],[1,1,1],clothTrim);
+ for(const side of [-1,1]){
+  humanPart("humanIris",()=>BABYLON.MeshBuilder.CreateSphere("humanIrisMesh",{diameter:.047,segments:12},scene),avatar,[side*.145,2.67,.632],[1,1,.45],irisMat);
+  humanPart("humanEyeCatchlight",()=>BABYLON.MeshBuilder.CreateSphere("humanEyeCatchlightMesh",{diameter:.018,segments:8},scene),avatar,[side*.155,2.69,.65],[1,1,.4],clothLight);
+  humanPart("avatarCuff",()=>BABYLON.MeshBuilder.CreateTorus("avatarCuffMesh",{diameter:.22,thickness:.035,tessellation:16},scene),avatar,[side*.58,1.0,.025],[1,1,.8],clothTrim,[Math.PI/2,0,0]);
+ }
+ // Original paired-wing relationship emblem: a wearable Bee Kingdom cosmetic, not a rope or ring.
+ const relationshipRoot=new BABYLON.TransformNode("relationshipTwinWings",scene);relationshipRoot.parent=avatar;relationshipRoot.position.set(0,2.18,-.42);
+ const emblemGold=mat("relationship emblem gold","#f4cf78",.3),emblemGlow=mat("relationship honey crystal","#ffdf8a",.22);
+ for(const side of [-1,1]){
+  const wing=humanPart("relationshipGoldenWing",()=>BABYLON.MeshBuilder.CreateSphere("relationshipGoldenWingMesh",{diameter:.42,segments:18},scene),relationshipRoot,[side*.20,.08,0],[.72,.13,1.18],emblemGold,[0,0,side*-.34]);
+  wing.rotation.y=side*.18;
+  humanPart("relationshipWingEtching",()=>BABYLON.MeshBuilder.CreateCylinder("relationshipWingEtchingMesh",{height:.27,diameter:.018,tessellation:8},scene),relationshipRoot,[side*.22,.10,.025],[1,1,1],clothLight,[Math.PI/2,0,side*.34]);
+ }
+ const relationshipCrystal=humanPart("relationshipHoneyCrystal",()=>BABYLON.MeshBuilder.CreatePolyhedron("relationshipHoneyCrystalMesh",{type:1,size:.16},scene),relationshipRoot,[0,.10,.12],[1,1,1],emblemGlow,[0,0,Math.PI/4]);
+ relationshipCrystal.material.emissiveColor=new BABYLON.Color3(.45,.27,.06);
+
  avatar.position.set(0,.15,5.5);avatar.scaling.setAll(.92);
  // Bee pet: distinct head, thorax, striped abdomen, six articulated legs, antennae, stinger and paired veined wings.
  const petRoot=new BABYLON.TransformNode("personalBeePet",scene);
