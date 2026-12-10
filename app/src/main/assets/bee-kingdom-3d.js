@@ -223,6 +223,28 @@ try{
  loadHumanoidAsset();
  // Bee pet: distinct head, thorax, striped abdomen, six articulated legs, antennae, stinger and paired veined wings.
  const petRoot=new BABYLON.TransformNode("personalBeePet",scene);
+ let riggedBeeLoaded=false,riggedBeeAnimations=[];
+ (async()=>{
+  try{
+   const importedBee=await BABYLON.SceneLoader.ImportMeshAsync(null,"./models/","honey_bee_rigged_candidate.glb",scene);
+   const beeRoot=new BABYLON.TransformNode("riggedBeeRoot",scene);
+   importedBee.meshes.filter(m=>m.parent===null).forEach(m=>{m.parent=beeRoot;});
+   beeRoot.parent=petRoot;
+   const renderables=importedBee.meshes.filter(m=>m.getTotalVertices&&m.getTotalVertices()>0);
+   if(!renderables.length)throw new Error("Rigged bee has no renderable mesh");
+   const bounds=renderables.map(m=>m.getBoundingInfo().boundingBox);
+   const minY=Math.min(...bounds.map(b=>b.minimumWorld.y)),maxY=Math.max(...bounds.map(b=>b.maximumWorld.y));
+   const height=Math.max(.01,maxY-minY);
+   beeRoot.scaling.setAll(1.35/height);
+   beeRoot.position.y=-minY*1.35/height;
+   riggedBeeAnimations=importedBee.animationGroups||[];
+   const idle=riggedBeeAnimations.find(a=>/idle/i.test(a.name));
+   if(idle)idle.start(true);
+   petRoot.getChildMeshes().forEach(m=>{if(!m.name.startsWith("riggedBee"))m.setEnabled(false);});
+   riggedBeeLoaded=true;
+   statusEl.textContent="Avatar 3D aktif · pet lebah rigged";
+  }catch(error){console.warn("Rigged bee candidate unavailable; procedural pet remains active",error);}
+ })();
  const petLegs=[];
  const petBodyMat=mat("pet honey gold","#f2bd45"),petStripeMat=mat("pet charcoal stripes","#292d36"),petWingMat=mat("pet translucent wings","#dff6ff",.18),petEyeMat=mat("pet eyes","#18253a");
  const petHead=humanPart("petBeeHead",()=>BABYLON.MeshBuilder.CreateSphere("petBeeHeadMesh",{diameter:.38,segments:20},scene),petRoot,[0,.12,.48],[1,.94,.92],petBodyMat);
