@@ -50,6 +50,12 @@ if ! grep -q "Babylon.js v" "$ARTIFACTS/fc-webview.log"; then
   echo "ERROR: Babylon.js WebGL runtime was not observed in Android WebView logs"
   exit 1
 fi
+for asset in humanoid bee palace; do
+  if ! grep -q "\\"$asset\\":\\"loaded\\"" "$ARTIFACTS/fc-webview.log"; then
+    echo "ERROR: Android WebView did not confirm $asset GLB loaded; inspect FC3D_ASSET_STATUS logs"
+    exit 1
+  fi
+done
 if ! grep -q "PAGE_FINISHED" "$ARTIFACTS/fc-webview.log"; then
   echo "WARNING: WebView PAGE_FINISHED callback missing; screenshot and full logs retained"
 fi
