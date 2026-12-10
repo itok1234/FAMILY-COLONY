@@ -94,3 +94,11 @@ The user asked to pause and mark the project at the current point. Preserve the 
 - Release workflow run `48478717187` (Build #77) completed successfully: signed Release APK verification and Android 11 emulator install/launch passed. This is emulator evidence only, not physical Redmi Note 8 Pro proof or final product acceptance.
 - Debug workflow run `48478722172` (Build #1136) failed during the Babylon 3D browser smoke test before APK build. The main Bee Kingdom navigation smoke test passed; the 3D test then threw `ReferenceError: arenaLabelText is not defined` at `tests/babylon-bee-kingdom-3d.cjs:70`. The APK build and emulator steps were skipped. This is a test-harness failure to fix, not evidence that the relationship feature or full game implementation is complete.
 - Next immediate engineering action: correct the undefined test variable using the intended stage-label assertion, rerun the debug smoke/build, then continue the combined module work. Do not claim the failed debug run produced a new APK.
+
+
+## Currency naming correction — user-confirmed terminology
+
+- The previously agreed FAMILY COLONY currency names are **Royal Koin Emas** and **Royal Koin Biru**.
+- These names supersede the illustrative placeholder “Honey Coins” used in the earlier relationship-symbol proposal. Do not introduce Honey Coins as a third currency or rename either Royal Koin.
+- Store prices, relationship-symbol prices, rewards, wallet display, and transaction records must use the existing agreed Royal Koin Emas / Royal Koin Biru model. Before assigning any item to either currency or setting amounts, inspect the existing Royal Wallet schema and prior agreed mapping; do not guess which currency is used for which purchase.
+- Preserve all existing wallet balances and ledger history. No currency conversion, renaming, reset, or balance mutation is authorized by this clarification.
