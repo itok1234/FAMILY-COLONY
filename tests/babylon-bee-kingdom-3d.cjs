@@ -67,7 +67,7 @@ const { chromium } = require("playwright");
    await games.waitForFunction(kind=>window.FC_MINIGAMES_3D.activeGames.some(x=>x.type===kind&&x.engine&&x.canvas&&x.meshes>=8),kind,{timeout:12000});
    const result=await games.evaluate(kind=>window.FC_MINIGAMES_3D.activeGames.find(x=>x.type===kind),kind);
    assert.ok(result&&result.meshes>=8,"Each "+kind+" screen must contain a populated Babylon 3D scene");
-   assert.match(await arenaLabelText(games),/3D VISUAL STAGE/,"The Babylon layer must be clearly identified as visual staging, not falsely presented as game logic.");
+   assert.match(await games.locator("#pageContent .fc3d-mini-stage .fc3d-label").innerText(),/3D VISUAL STAGE/,"The Babylon layer must be clearly identified as visual staging, not falsely presented as game logic.");
    const arena=games.locator("#pageContent .fc3d-mini-stage");
    await arena.waitFor({state:"visible",timeout:5000});
    assert.equal(await arena.locator("canvas").count(),1,"Only one active 3D arena should be mounted per game screen");
