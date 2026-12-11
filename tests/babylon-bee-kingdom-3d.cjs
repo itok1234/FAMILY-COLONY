@@ -70,7 +70,7 @@ const { chromium } = require("playwright");
   await female.addInitScript(()=>localStorage.setItem("fc3dAvatarGender","female"));
   await female.goto("http://127.0.0.1:4173/app/src/main/assets/bee-kingdom-3d.html",{waitUntil:"load"});
   await female.waitForFunction(()=>window.FC3D?.humanoidAssetLoaded===true,{timeout:20000});
-  const femaleLoaded=await female.evaluate(()=>({loaded:window.FC3D.humanoidAssetLoaded,gender:document.querySelector("#status").innerText.toLowerCase()}));
+  const femaleLoaded=await female.evaluate(()=>({loaded:window.FC3D.humanoidAssetLoaded,gender:window.FC3D.humanoidGender}));
   assert.ok(femaleLoaded.loaded&&femaleLoaded.gender.includes("female"),"Female rigged humanoid GLB must load from the local asset bundle.");
   await female.close();
   assert.deepEqual(errors,[],"Browser runtime must not emit uncaught errors");
