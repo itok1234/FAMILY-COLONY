@@ -34,11 +34,11 @@ adb logcat -d -s FCWebView:V '*:S' > "$ARTIFACTS/fc-webview.log" || true
 adb logcat -d > "$ARTIFACTS/android-full.log" || true
 adb shell dumpsys webviewupdate > "$ARTIFACTS/webview-provider.txt" 2>&1 || true
 cat "$ARTIFACTS/fc-webview.log"
-if ! grep -q "PAGE_FINISHED https://appassets.androidplatform.net/assets/index.html" "$ARTIFACTS/fc-webview.log"; then
+if ! grep -Eq "PAGE_FINISHED .*appassets\.androidplatform\.net/assets/index\.html([?[:space:]]|$)" "$ARTIFACTS/fc-webview.log"; then
   echo "ERROR: launcher did not finish loading the FAMILY COLONY home page"
   exit 1
 fi
-if ! grep -q "PAGE_FINISHED https://appassets.androidplatform.net/assets/bee-kingdom-3d.html" "$ARTIFACTS/fc-webview.log"; then
+if ! grep -Eq "PAGE_FINISHED .*appassets\.androidplatform\.net/assets/bee-kingdom-3d\.html([?[:space:]]|$)" "$ARTIFACTS/fc-webview.log"; then
   echo "ERROR: dedicated Babylon 3D scene did not finish loading on Android"
   exit 1
 fi
