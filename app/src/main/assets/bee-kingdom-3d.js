@@ -442,7 +442,8 @@ try{
  const animatedStandards=scene.meshes.filter(m=>m.name==="royalStandard");
  scene.onBeforeRenderObservable.add(()=>{const dt=Math.min(engine.getDeltaTime()/1000,.05);const before=avatar.position.clone();if((Math.abs(move.x)+Math.abs(move.y)>.02)){const forward=new BABYLON.Vector3(Math.sin(camera.alpha),0,Math.cos(camera.alpha));const right=new BABYLON.Vector3(forward.z,0,-forward.x);const dir=forward.scale(-move.y).add(right.scale(move.x));if(dir.lengthSquared()>.001){
  dir.normalize();const step=dir.scale(dt*(interior?3.25:4.2));
- const obstacles=scene.meshes.filter(m=>interior?/^(bedBase|bedsideCabinet|readingChair|honeyTable|tableLeg|floorLamp|interiorPlantPot)/i.test(m.name):/^(honeyCastle|castleGate|castleFrontColumn|castleStep|treeTrunk|treeCrown|memberHouse|houseDoor|housePorch|royalPond|royalHedge|palacePilaster)/i.test(m.name));\n const blocked=(x,z)=>{if(interior&&(x<4.55||x>11.45||z< -5.55||z> .18))return true;return obstacles.some(m=>{m.computeWorldMatrix(true);const b=m.getBoundingInfo().boundingBox;return x>b.minimumWorld.x-.48&&x<b.maximumWorld.x+.48&&z>b.minimumWorld.z-.48&&z<b.maximumWorld.z+.48;});};
+ const obstacles=scene.meshes.filter(m=>interior?/^(bedBase|bedsideCabinet|readingChair|honeyTable|tableLeg|floorLamp|interiorPlantPot)/i.test(m.name):/^(honeyCastle|castleGate|castleFrontColumn|castleStep|treeTrunk|treeCrown|memberHouse|houseDoor|housePorch|royalPond|royalHedge|palacePilaster)/i.test(m.name));
+ const blocked=(x,z)=>{if(interior&&(x<4.55||x>11.45||z< -5.55||z> .18))return true;return obstacles.some(m=>{m.computeWorldMatrix(true);const b=m.getBoundingInfo().boundingBox;return x>b.minimumWorld.x-.48&&x<b.maximumWorld.x+.48&&z>b.minimumWorld.z-.48&&z<b.maximumWorld.z+.48;});};
  const nx=avatar.position.x+step.x,nz=avatar.position.z+step.z;
  if(!blocked(nx,avatar.position.z))avatar.position.x=nx;
  if(!blocked(avatar.position.x,nz))avatar.position.z=nz;
