@@ -200,7 +200,7 @@ try{
  avatar.position.set(0,.15,5.5);avatar.scaling.setAll(.92);
  // Load the inspected, locally packaged rigged humanoid. Keep the procedural model as a safe fallback.
  const proceduralAvatarMeshes=avatar.getChildMeshes(false);
- let humanoidAnimationGroups=[],humanoidMotion="idle",humanoidAssetLoaded=false,humanoidModelRoot=null;
+ let humanoidAnimationGroups=[],humanoidMotion="idle",humanoidAssetLoaded=false,humanoidModelRoot=null,humanoidGender="male";
  const setHumanoidMotion=(motion)=>{
   if(!humanoidAssetLoaded||humanoidMotion===motion)return;
   const target=humanoidAnimationGroups.find(g=>g.name.toLowerCase().includes(motion))||humanoidAnimationGroups[0];
@@ -212,6 +212,7 @@ try{
  const loadHumanoidAsset=async()=>{
   if(!BABYLON.SceneLoader||!BABYLON.SceneLoader.IsPluginForExtensionAvailable(".glb")){assetHealth.humanoid="failed: GLB loader unavailable";reportAssetHealth();return;}
   const gender=(localStorage.getItem("fc3dAvatarGender")||"male").toLowerCase()==="female"?"female":"male";
+  humanoidGender=gender;
   const file=gender==="female"?"human_female_candidate.glb":"human_male_candidate.glb";
   try{
    const imported=await BABYLON.SceneLoader.ImportMeshAsync(null,"./models/",file,scene);
@@ -483,7 +484,7 @@ try{
  })();
  engine.runRenderLoop(()=>{if(scene&&scene.activeCamera)scene.render();});
  window.addEventListener("resize",()=>{engine.resize();applyResponsiveCamera();});
- window.FC3D={engine,scene,camera,avatar,get interior(){return interior;},get objectCount(){return scene.meshes.length;},get humanoidAssetLoaded(){return humanoidAssetLoaded;},get humanoidAnimations(){return humanoidAnimationGroups.map(g=>g.name);},get humanoidMotion(){return humanoidMotion;},get petFlightRig(){return {wings:wings.length,articulatedLegs:petLegs.length,animated:true};},get riggedBeeLoaded(){return riggedBeeLoaded;},get riggedBeeAnimations(){return riggedBeeAnimations.map(a=>a.name);},get riggedBeeVisibleMeshes(){return riggedBeeRenderableMeshes.filter(m=>m.isEnabled()).length;},get riggedBeeMotion(){return riggedBeeMotion;},get palaceAssetLoaded(){return palaceAssetLoaded;},get assetHealth(){return {...assetHealth};}};
+ window.FC3D={engine,scene,camera,avatar,get interior(){return interior;},get objectCount(){return scene.meshes.length;},get humanoidAssetLoaded(){return humanoidAssetLoaded;},get humanoidGender(){return humanoidGender;},get humanoidAnimations(){return humanoidAnimationGroups.map(g=>g.name);},get humanoidMotion(){return humanoidMotion;},get petFlightRig(){return {wings:wings.length,articulatedLegs:petLegs.length,animated:true};},get riggedBeeLoaded(){return riggedBeeLoaded;},get riggedBeeAnimations(){return riggedBeeAnimations.map(a=>a.name);},get riggedBeeVisibleMeshes(){return riggedBeeRenderableMeshes.filter(m=>m.isEnabled()).length;},get riggedBeeMotion(){return riggedBeeMotion;},get palaceAssetLoaded(){return palaceAssetLoaded;},get assetHealth(){return {...assetHealth};}};
  statusEl.textContent="Dunia 3D aktif · "+scene.meshes.length+" objek";
 }catch(error){console.error(error);fail("Gagal memulai Babylon.js: "+error.message);}
 })();
