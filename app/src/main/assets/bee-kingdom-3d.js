@@ -222,7 +222,7 @@ try{
    modelRoot.computeWorldMatrix(true);
    const bounds=modelRoot.getHierarchyBoundingVectors(true);
    const height=Math.max(.001,bounds.max.y-bounds.min.y);
-   const factor=2.95/height;
+   const factor=3.45/height;
    modelRoot.scaling.setAll(factor);
    modelRoot.position.y=-bounds.min.y*factor;
    modelRoot.parent=avatar;humanoidModelRoot=modelRoot;
@@ -440,10 +440,9 @@ try{
  }
  const beaconBase=beacon.scaling.clone();
  const animatedStandards=scene.meshes.filter(m=>m.name==="royalStandard");
- scene.onBeforeRenderObservable.add(()=>{const dt=Math.min(engine.getDeltaTime()/1000,.05);const before=avatar.position.clone();if(!interior&&(Math.abs(move.x)+Math.abs(move.y)>.02)){const forward=new BABYLON.Vector3(Math.sin(camera.alpha),0,Math.cos(camera.alpha));const right=new BABYLON.Vector3(forward.z,0,-forward.x);const dir=forward.scale(-move.y).add(right.scale(move.x));if(dir.lengthSquared()>.001){
- dir.normalize();const step=dir.scale(dt*4.2);
- const obstacles=scene.meshes.filter(m=>/^(honeyCastle|castleGate|castleFrontColumn|castleStep|treeTrunk|treeCrown|memberHouse|houseDoor|housePorch|royalPond|royalHedge|palacePilaster)/i.test(m.name));
- const blocked=(x,z)=>obstacles.some(m=>{m.computeWorldMatrix(true);const b=m.getBoundingInfo().boundingBox;return x>.0+b.minimumWorld.x-.42&&x<b.maximumWorld.x+.42&&z>b.minimumWorld.z-.42&&z<b.maximumWorld.z+.42;});
+ scene.onBeforeRenderObservable.add(()=>{const dt=Math.min(engine.getDeltaTime()/1000,.05);const before=avatar.position.clone();if((Math.abs(move.x)+Math.abs(move.y)>.02)){const forward=new BABYLON.Vector3(Math.sin(camera.alpha),0,Math.cos(camera.alpha));const right=new BABYLON.Vector3(forward.z,0,-forward.x);const dir=forward.scale(-move.y).add(right.scale(move.x));if(dir.lengthSquared()>.001){
+ dir.normalize();const step=dir.scale(dt*(interior?3.25:4.2));
+ const obstacles=scene.meshes.filter(m=>interior?/^(bedBase|bedsideCabinet|readingChair|honeyTable|tableLeg|floorLamp|interiorPlantPot)/i.test(m.name):/^(honeyCastle|castleGate|castleFrontColumn|castleStep|treeTrunk|treeCrown|memberHouse|houseDoor|housePorch|royalPond|royalHedge|palacePilaster)/i.test(m.name));\n const blocked=(x,z)=>{if(interior&&(x<4.55||x>11.45||z< -5.55||z> .18))return true;return obstacles.some(m=>{m.computeWorldMatrix(true);const b=m.getBoundingInfo().boundingBox;return x>b.minimumWorld.x-.48&&x<b.maximumWorld.x+.48&&z>b.minimumWorld.z-.48&&z<b.maximumWorld.z+.48;});};
  const nx=avatar.position.x+step.x,nz=avatar.position.z+step.z;
  if(!blocked(nx,avatar.position.z))avatar.position.x=nx;
  if(!blocked(avatar.position.x,nz))avatar.position.z=nz;
@@ -452,7 +451,7 @@ try{
  petLegs.forEach((leg,i)=>{const swing=Math.sin(t*8+leg.phase+(leg.side<0?Math.PI:0))*.12;leg.upper.rotation.z=leg.side*(.72+swing);leg.lower.rotation.z=leg.side*(-.28-swing*.7);});
  petHead.rotation.x=Math.sin(t*2.1)*.035;petHead.rotation.y=Math.sin(t*1.4)*.06;
  const petMoving=Math.abs(move.x)+Math.abs(move.y)>.02;const desiredBeeMotion=petMoving?"fly":"idle";if(riggedBeeLoaded&&desiredBeeMotion!==riggedBeeMotion){const nextBee=riggedBeeAnimations.find(a=>a.name.toLowerCase().includes(desiredBeeMotion));if(nextBee){riggedBeeAnimations.forEach(a=>{if(a!==nextBee)a.stop();});nextBee.start(true);riggedBeeMotion=desiredBeeMotion;}}const petOffset=new BABYLON.Vector3(.72+Math.sin(t*1.2)*.12,1.58+Math.sin(t*3)*.08,.12);const petTarget=avatar.position.add(petOffset);petRoot.position=BABYLON.Vector3.Lerp(petRoot.position,petTarget,Math.min(1,dt*5));petRoot.position.y+=Math.sin(t*5.2)*.035;petRoot.rotation.y=avatar.rotation.y+Math.sin(t*1.1)*.18;if(Math.abs(move.x)+Math.abs(move.y)>.02){avatar.position.y=.035+Math.abs(Math.sin(t*8))*.045;}else{avatar.position.y=Math.sin(t*1.4)*.012;}if(Date.now()<skillUntil){petAura.isVisible=true;petAura.scaling.setAll(1.35+Math.sin(t*7)*.12);}else if(stageForLevel(petProgress.level||1)<2){petAura.isVisible=false;}const skillButton=document.getElementById("petSkillBtn");if(Date.now()<skillReadyAt){skillButton.disabled=true;if(Math.floor(Date.now()/1000)!==Math.floor((Date.now()-dt*1000)/1000))skillButton.textContent="PULIH "+Math.ceil((skillReadyAt-Date.now())/1000)+"s";}else if(skillButton.disabled&&petProgress.level>=3){skillButton.disabled=false;skillButton.textContent="AKTIFKAN SKILL";}});
- document.getElementById("enterHouse").addEventListener("click",()=>{interior=!interior;houseExterior.forEach(m=>m.setEnabled(!interior));houseInterior.forEach(m=>m.setEnabled(interior));interiorGlow.setEnabled(interior);if(interior){avatar.position.set(8,0,-3);camera.setTarget(new BABYLON.Vector3(8,1,-3));camera.radius=11;document.getElementById("enterHouse").textContent="KELUAR RUMAH";statusEl.textContent="Di dalam Rumah Anggota";}else{avatar.position.set(0,0,5.5);camera.alpha=Math.PI/2;applyResponsiveCamera();document.getElementById("enterHouse").textContent="MASUK RUMAH";statusEl.textContent="Unity Empire · Bee Kingdom";}});
+ document.getElementById("enterHouse").addEventListener("click",()=>{interior=!interior;houseExterior.forEach(m=>m.setEnabled(!interior));houseInterior.forEach(m=>m.setEnabled(interior));interiorGlow.setEnabled(interior);if(interior){avatar.position.set(8,0,-.15);camera.setTarget(new BABYLON.Vector3(8,1.35,-3));camera.radius=12.5;document.getElementById("enterHouse").textContent="KELUAR RUMAH";statusEl.textContent="Di dalam Rumah Anggota";}else{avatar.position.set(0,0,5.5);camera.alpha=Math.PI/2;applyResponsiveCamera();document.getElementById("enterHouse").textContent="MASUK RUMAH";statusEl.textContent="Unity Empire · Bee Kingdom";}});
  document.getElementById("resetCamera").addEventListener("click",()=>{camera.alpha=Math.PI/2;camera.beta=1.18;applyResponsiveCamera();});
  const joy=document.getElementById("joystick"),stick=document.getElementById("stick");let pointer=null;
  joy.addEventListener("pointerdown",e=>{pointer=e.pointerId;joy.setPointerCapture(pointer);updateJoy(e);});
