@@ -212,6 +212,33 @@ html,body{max-width:100%;overflow-x:hidden}
  .fc-world-stage{height:calc(100dvh - 105px);min-height:420px}
 }
 
+
+/* ROYAL GATE LOGIN — new visual identity, existing authentication flow preserved. */
+.fc-royal-gate{background:radial-gradient(ellipse at 50% 12%,#b8edff 0,#4e9fdb 34%,#164f91 70%,#092b59 100%);backdrop-filter:none;overflow-y:auto}
+.fc-royal-gate:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.45;background:radial-gradient(circle at 12% 18%,#fff 0 2px,transparent 3px),radial-gradient(circle at 82% 24%,#fff8 0 3px,transparent 4px),radial-gradient(circle at 25% 78%,#ffe9a4 0 2px,transparent 3px);background-size:95px 110px,130px 140px,160px 170px}
+.fc-royal-card{position:relative;isolation:isolate;width:min(440px,100%);padding:26px 22px 20px;border:3px solid #ffe6a0;border-radius:28px;background:linear-gradient(180deg,#fffdf0 0%,#fff4cf 100%);color:#17345d;box-shadow:0 0 0 5px #b77a2d,0 22px 65px #031b42aa,inset 0 2px #fff;overflow:hidden}
+.fc-royal-card:before{content:"";position:absolute;z-index:-1;left:-12%;right:-12%;top:-90px;height:190px;border-radius:50%;background:linear-gradient(135deg,#8bd8f5,#347ec1 65%,#174b8a);border-bottom:5px solid #f6cf67}
+.fc-login-crest{width:74px;height:74px;margin:0 auto 10px;display:grid;place-items:center;border:4px solid #fff0ad;border-radius:50%;background:linear-gradient(145deg,#ffe89a,#e6a92f 68%,#a45d1d);font-size:42px;box-shadow:0 0 0 3px #9a641f,0 8px 18px #17345d66}
+.fc-login-kicker{text-align:center;color:#fff1b5;font-weight:1000;font-size:10px;letter-spacing:.18em;text-shadow:0 2px 3px #17345d}
+.fc-royal-card h2{text-align:center;color:#fff8d8;font-size:29px;margin:4px 0 20px;text-shadow:0 3px 4px #17345d,0 0 12px #17345d}
+.fc-login-copy{text-align:center;color:#526783;font-size:13px;line-height:1.5;margin:0 0 18px}
+.fc-royal-card .field{margin:13px 0;gap:6px}
+.fc-royal-card .field label{color:#76501c;font-size:10px;letter-spacing:.1em;font-weight:1000}
+.fc-royal-card .field input{border:2px solid #e8c66d;border-radius:13px;background:#fff;color:#18375e;padding:14px;font-weight:700}
+.fc-royal-card .field input:focus{border-color:#2778b5;box-shadow:0 0 0 3px #5db5e633}
+.fc-royal-card .notice{background:#fff0d4;color:#74451c;border-color:#e5bd63}
+.fc-login-submit{border:2px solid #fff0ae!important;border-radius:14px!important;background:linear-gradient(145deg,#fff0a4,#efb93d 65%,#bd7922)!important;color:#20365a!important;box-shadow:0 5px 0 #96601d,0 9px 15px #17395b44!important;font-weight:1000!important}
+.fc-login-guest{border:1px solid #8cb9d5!important;border-radius:13px!important;color:#25527a!important;background:#eaf7ff!important}
+.fc-login-foot{text-align:center;margin-top:18px;color:#9a6a27;font-size:9px;font-weight:1000;letter-spacing:.13em}
+#developerGate.dev-gate{background:radial-gradient(ellipse at 50% 12%,#a9e7ff,#1c5897 72%,#08264e);backdrop-filter:none}
+#developerGate .dev-gate-card{border:3px solid #ffe6a0;border-radius:24px;background:linear-gradient(180deg,#fffdf0,#fff1c9);color:#17345d;box-shadow:0 0 0 4px #b77a2d,0 22px 65px #031b42aa}
+#developerGate .dev-gate-card h2,#developerGate .dev-gate-card h3{color:#214d7c}
+#developerGate .dev-gate-card .tiny{color:#526783}
+#developerGate .dev-gate-card .field label{color:#76501c}
+#developerGate .dev-gate-card .field input{background:#fff;color:#18375e;border:2px solid #e8c66d}
+#developerGate .dev-gate-card .btn.primary{background:linear-gradient(145deg,#fff0a4,#efb93d 65%,#bd7922);color:#20365a;border:2px solid #fff0ae;box-shadow:0 4px 0 #96601d}
+@media(max-height:620px){.fc-royal-card{padding:16px 18px}.fc-login-crest{width:56px;height:56px;font-size:32px}.fc-royal-card h2{font-size:23px;margin-bottom:12px}.fc-royal-card .field{margin:9px 0}}
+
 </style>
 <script>window.FC_SUPABASE_URL="https://irwtnqekrwhgompulach.supabase.co";</script>
 </head>
@@ -232,15 +259,18 @@ html,body{max-width:100%;overflow-x:hidden}
 </section>
 <div class="footer">FAMILY COLONY — BEE KINGDOM · DIGITAL COLONY EXPERIENCE<br>Beranda utama • Akses umum tanpa login anggota • Developer access tersembunyi</div>
 </main>
-<div id="memberLoginGate" class="dev-gate hidden" role="dialog" aria-modal="true" aria-labelledby="memberLoginTitle">
-  <div class="dev-gate-card login-panel">
-    <div class="eyebrow">MEMBER ACCESS</div><h2 id="memberLoginTitle">Login Anggota</h2>
-    <p class="tiny">Masuk menggunakan username dan password akun Family Colony yang sudah terdaftar.</p>
-    <div class="field"><label for="memberName">Username Family Colony</label><input id="memberName" type="text" autocomplete="username" autocapitalize="none" placeholder="Masukkan username"></div>
-    <div class="field"><label for="memberPassword">Password</label><input id="memberPassword" type="password" autocomplete="current-password" placeholder="Masukkan password"></div>
+<div id="memberLoginGate" class="dev-gate fc-royal-gate hidden" role="dialog" aria-modal="true" aria-labelledby="memberLoginTitle">
+  <div class="dev-gate-card fc-royal-card login-panel">
+    <div class="fc-login-crest">🐝</div>
+    <div class="fc-login-kicker">WELCOME TO THE KINGDOM</div>
+    <h2 id="memberLoginTitle">Masuk Koloni</h2>
+    <p class="fc-login-copy">Bergabung kembali bersama keluarga besar FAMILY COLONY.</p>
+    <div class="field"><label for="memberName">USERNAME MEMBER</label><input id="memberName" type="text" autocomplete="username" autocapitalize="none" placeholder="Masukkan username"></div>
+    <div class="field"><label for="memberPassword">PASSWORD</label><input id="memberPassword" type="password" autocomplete="current-password" placeholder="Masukkan password"></div>
     <div id="memberFeedback" class="notice hidden" role="status"></div>
-    <button class="btn primary" style="width:100%" type="button" onclick="requestAccess()">MASUK KE FAMILY COLONY</button>
-    <button class="btn ghost" style="width:100%;margin-top:10px" type="button" onclick="closeMemberLogin()">KEMBALI KE BERANDA / TAMU</button>
+    <button class="btn primary fc-login-submit" style="width:100%" type="button" onclick="requestAccess()">MASUK KE FAMILY COLONY</button>
+    <button class="btn ghost fc-login-guest" style="width:100%;margin-top:10px" type="button" onclick="closeMemberLogin()">KEMBALI SEBAGAI TAMU</button>
+    <div class="fc-login-foot">👑 BEE KINGDOM · TOGETHER STRONGER</div>
   </div>
 </div>
 <div id="developerGate" class="dev-gate hidden" role="dialog" aria-modal="true" aria-labelledby="devGateTitle">
