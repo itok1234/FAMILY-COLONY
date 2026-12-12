@@ -241,6 +241,40 @@ html,body{max-width:100%;overflow-x:hidden}
 
 
 .fc-royal-card .btn:active{transform:translateY(2px);box-shadow:0 2px 0 #96601d!important}.fc-royal-card input::placeholder{color:#9aa9b8}.fc-royal-card button:focus-visible{outline:3px solid #2778b5;outline-offset:3px}
+
+/* FAMILY COLONY: four-step Royal Gate entry flow. */
+.fc-welcome-gate{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;overflow:hidden;background:#061d4b}
+.fc-welcome-gate.hidden{display:none!important}
+.fc-welcome-scene{position:relative;isolation:isolate;width:100%;height:100%;min-height:580px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:0;padding:calc(env(safe-area-inset-top) + 24px) 20px calc(env(safe-area-inset-bottom) + 24px);overflow:hidden;background:linear-gradient(180deg,#0874d4 0%,#49b4ef 34%,#e9f6ff 56%,#174b83 100%)}
+.fc-welcome-scene:before{content:"";position:absolute;z-index:-2;inset:0;background:radial-gradient(ellipse at 50% 46%,#fff8 0 8%,transparent 38%),radial-gradient(ellipse at 50% 100%,#14335a 0 23%,transparent 60%),linear-gradient(180deg,transparent 48%,#194c65 100%)}
+.fc-welcome-scene:after{content:"";position:absolute;z-index:-1;inset:38% -15% -5%;background:repeating-linear-gradient(90deg,transparent 0 12%,#fff2 12.2% 12.5%,transparent 12.8% 25%),linear-gradient(180deg,#f8d984,#b77a31 45%,#274b6a);clip-path:polygon(0 25%,12% 25%,12% 0,22% 0,22% 24%,34% 24%,34% 8%,45% 8%,45% 0,55% 0,55% 10%,68% 10%,68% 0,78% 0,78% 25%,100% 25%,100% 100%,0 100%);opacity:.92}
+.fc-welcome-sky{position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at 12% 12%,#fff 0 2px,transparent 4px),radial-gradient(circle at 82% 17%,#fff 0 2px,transparent 4px),radial-gradient(circle at 28% 32%,#fff7 0 3px,transparent 5px);background-size:95px 110px,130px 140px,170px 160px}
+.fc-welcome-moon{position:absolute;top:9%;right:13%;color:#fff4a5;font-size:34px;text-shadow:0 0 24px #fff}
+.fc-welcome-brand{position:absolute;top:7%;left:10%;right:10%;display:flex;flex-direction:column;align-items:center;text-align:center;color:#fff0a4;text-shadow:0 4px 2px #683b17,0 7px 12px #08264f;font-weight:1000;line-height:.88}
+.fc-welcome-brand>span{font-size:40px;margin-bottom:-3px}
+.fc-welcome-brand strong{font-size:clamp(42px,12vw,68px);letter-spacing:-.06em;-webkit-text-stroke:1.5px #713e19}
+.fc-welcome-brand em{font-style:normal;color:#45c7ff;-webkit-text-stroke:1.5px #124477}
+.fc-welcome-brand small{margin-top:12px;padding:7px 28px;border:2px solid #ffeaa0;border-radius:30px;background:linear-gradient(90deg,#176a43,#2c9a57,#176a43);font-size:14px;letter-spacing:.15em}
+.fc-welcome-towers{position:absolute;top:34%;left:0;right:0;display:flex;align-items:flex-end;justify-content:space-between;padding:0 3%;font-size:clamp(56px,15vw,100px);filter:drop-shadow(0 8px 5px #09284b88)}
+.fc-welcome-towers i{font-style:normal;color:#f8d36e}
+.fc-welcome-bee{position:absolute;top:49%;left:8%;font-size:clamp(62px,17vw,104px);filter:drop-shadow(0 8px 5px #09284b66);animation:fcBeeFloat 3.8s ease-in-out infinite}
+@keyframes fcBeeFloat{50%{transform:translateY(-12px) rotate(4deg)}}
+.fc-welcome-plaque{width:min(94%,620px);margin:0 0 22px;padding:18px 14px;text-align:center;border:3px solid #ffe39a;border-radius:24px;background:linear-gradient(145deg,#0e4384,#1262a8 55%,#0a376c);box-shadow:0 0 0 4px #9b6828,0 12px 28px #051c3e88,inset 0 2px #fff8;color:#fff}
+.fc-welcome-plaque h1{margin:0;font-size:clamp(28px,8vw,42px);font-weight:1000;text-shadow:0 3px 3px #061d3d}
+.fc-welcome-plaque p{margin:8px 0 0;color:#ffe29a;font-weight:800;font-size:clamp(14px,4vw,19px)}
+.fc-welcome-actions{width:min(94%,620px);display:grid;gap:12px}
+.fc-welcome-actions button{min-height:66px;border-radius:40px;font-weight:1000;font-size:clamp(17px,5vw,24px);border:3px solid #fff0ad;box-shadow:0 6px 0 #89551c,0 10px 20px #051c3e77}
+.fc-welcome-guest{background:linear-gradient(180deg,#fff0a0,#f3bd39 60%,#d98c1e);color:#60350d}
+.fc-welcome-member{width:82%;justify-self:center;min-height:54px!important;background:linear-gradient(180deg,#267fc0,#12477f);color:#fff}
+.fc-welcome-note{margin-top:18px;padding:8px 14px;border:1px solid #ffe49a88;border-radius:20px;background:#071d43b8;color:#fff;font-size:12px;text-align:center}
+.fc-dev-entry{display:block;margin:12px auto 0;padding:7px 18px;border:0;border-bottom:1px dashed #a67b32;background:transparent;color:#745019;font-weight:900}
+#developerGate.dev-gate{background:radial-gradient(ellipse at 50% 10%,#233e81 0,#0b1c4c 55%,#030b24 100%)!important}
+#developerGate .dev-gate-card{background:linear-gradient(155deg,#143d80,#082453 72%,#061a3b)!important;border:3px solid #f4cf70!important;box-shadow:0 0 0 4px #9c6a25,0 25px 70px #000b!important;color:#fff!important}
+#developerGate .dev-gate-card h2,#developerGate .dev-gate-card h3,#developerGate .dev-gate-card .tiny,#developerGate .dev-gate-card .eyebrow{color:#fff0b2!important}
+#developerGate .dev-gate-card .field label{color:#ffe49a!important}
+#developerGate .dev-gate-card .field input{background:#071b43!important;color:#fff!important;border:1px solid #d6b65e!important}
+#developerGate .dev-gate-card .btn.primary{background:linear-gradient(145deg,#45a9ff,#1262c4 70%,#073b82)!important;color:#fff!important;border:2px solid #ffe49a!important;box-shadow:0 4px 0 #062a5c!important}
+@media(max-height:720px){.fc-welcome-brand{top:3%}.fc-welcome-towers{top:27%}.fc-welcome-bee{top:43%}.fc-welcome-plaque{margin-bottom:12px;padding:12px}.fc-welcome-actions button{min-height:56px}.fc-welcome-note{margin-top:10px}}
 </style>
 <script>window.FC_SUPABASE_URL="https://irwtnqekrwhgompulach.supabase.co";</script>
 </head>
@@ -261,6 +295,23 @@ html,body{max-width:100%;overflow-x:hidden}
 </section>
 <div class="footer">FAMILY COLONY — BEE KINGDOM · DIGITAL COLONY EXPERIENCE<br>Beranda utama • Akses umum tanpa login anggota • Developer access tersembunyi</div>
 </main>
+
+<div id="fcWelcomeGate" class="fc-welcome-gate" role="dialog" aria-modal="true" aria-labelledby="fcWelcomeTitle">
+ <div class="fc-welcome-scene">
+  <div class="fc-welcome-sky"></div><div class="fc-welcome-moon">✦</div>
+  <div class="fc-welcome-brand"><span>👑</span><strong>FAMILY<br><em>COLONY</em></strong><small>BEE KINGDOM</small></div>
+  <div class="fc-welcome-towers" aria-hidden="true"><i>♜</i><i>🏰</i><i>♜</i></div>
+  <div class="fc-welcome-bee" aria-hidden="true">🐝</div>
+  <section class="fc-welcome-plaque">
+   <h1 id="fcWelcomeTitle">Selamat Datang!</h1><p>Jelajahi kerajaan sebagai tamu</p>
+  </section>
+  <div class="fc-welcome-actions">
+   <button type="button" class="fc-welcome-guest" onclick="enterAsGuest()">👑 <span>MASUK SEBAGAI TAMU</span></button>
+   <button type="button" class="fc-welcome-member" onclick="openMemberLogin()">Login Member</button>
+  </div>
+  <div class="fc-welcome-note">🔒 Progres tamu dapat tersimpan di perangkat ini</div>
+ </div>
+</div>
 <div id="memberLoginGate" class="dev-gate fc-royal-gate hidden" role="dialog" aria-modal="true" aria-labelledby="memberLoginTitle">
   <div class="dev-gate-card fc-royal-card login-panel">
     <div class="fc-login-crest">🐝</div>
@@ -271,7 +322,8 @@ html,body{max-width:100%;overflow-x:hidden}
     <div class="field"><label for="memberPassword">PASSWORD</label><input id="memberPassword" type="password" autocomplete="current-password" placeholder="Masukkan password"></div>
     <div id="memberFeedback" class="notice hidden" role="status"></div>
     <button class="btn primary fc-login-submit" style="width:100%" type="button" onclick="requestAccess()">MASUK KE FAMILY COLONY</button>
-    <button class="btn ghost fc-login-guest" style="width:100%;margin-top:10px" type="button" onclick="closeMemberLogin()">KEMBALI SEBAGAI TAMU</button>
+    <button class="btn ghost fc-login-guest" style="width:100%;margin-top:10px" type="button" onclick="enterAsGuest()">MASUK SEBAGAI TAMU</button>
+    <button class="fc-dev-entry" type="button" onclick="openDeveloperGate()">⚙ Akses Developer</button>
     <div class="fc-login-foot">👑 BEE KINGDOM · TOGETHER STRONGER</div>
   </div>
 </div>
@@ -458,8 +510,10 @@ async function bootstrapDeveloper(){
  }catch(err){$("developerBootstrapResult").textContent=fcFriendlyError(String(err.message||"").split(":")[0]);$("developerBootstrapResult").classList.remove("hidden")}
  finally{if(button){button.disabled=false;button.textContent="BUAT KODE AKTIVASI AKUN DEVELOPER TERPISAH"}}
 }
-function openMemberLogin(){const gate=$("memberLoginGate");if(!gate)return;gate.classList.remove("hidden");setTimeout(()=>$("memberName")?.focus(),40)}
+function openMemberLogin(){const welcome=$("fcWelcomeGate");if(welcome)welcome.classList.add("hidden");const gate=$("memberLoginGate");if(!gate)return;gate.classList.remove("hidden");setTimeout(()=>$("memberName")?.focus(),40)}
 function closeMemberLogin(){const gate=$("memberLoginGate");if(gate)gate.classList.add("hidden");$("memberPassword").value="";$("memberFeedback").classList.add("hidden")}
+function enterAsGuest(){const welcome=$("fcWelcomeGate");if(welcome)welcome.classList.add("hidden");closeMemberLogin();startGuestSession();syncBeeHomeFrame()}
+function openDeveloperGate(){const welcome=$("fcWelcomeGate");if(welcome)welcome.classList.add("hidden");$("memberLoginGate")?.classList.add("hidden");const gate=$("developerGate");gate?.classList.remove("hidden");setTimeout(()=>$("developerPinInput")?.focus(),40)}
 function developerLogin(){developerPinLogin()}
 async function developerPinFeedback(message){const box=$("developerPinFeedback");if(box){box.textContent=message;box.classList.remove("hidden")}}
 async function developerPinSetup(){
