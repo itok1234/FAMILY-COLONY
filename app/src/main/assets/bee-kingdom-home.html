@@ -185,6 +185,10 @@ html,body{background:#1c6eae}
 .world-label{top:11%!important}
 .fc-enter-colony{min-width:180px;letter-spacing:.04em}
 @media(max-width:380px){.fc-game-header .brand strong{font-size:clamp(14px,4vw,19px)}.fc-wallet button{gap:3px}.fc-login-shortcut{width:30px;height:30px}}
+/* Actual Babylon.js scene replaces the former flat SVG castle on the colony home. */
+.fc-home-3d-frame{position:absolute;inset:0;z-index:1;width:100%;height:100%;border:0;display:block;background:#4b9bc4;pointer-events:auto}
+.world.fc-storybook-world:before,.world.fc-storybook-world:after{pointer-events:none}
+.world-label,.fc-world-caption,.fc-enter-colony{pointer-events:auto}
 </style></head><body><main class="app" id="app">
 <header class="topbar fc-game-header">
  <button class="crest" id="beeDevGate" aria-label="Logo lebah FAMILY COLONY — ketuk 5 kali untuk Developer" title="Ketuk logo 5 kali untuk Developer">🐝</button>
@@ -200,46 +204,7 @@ html,body{background:#1c6eae}
 <section class="world fc-storybook-world" aria-label="Ilustrasi kerajaan lebah FAMILY COLONY">
  <div class="world-sky-glow"></div>
  <div class="world-label">✦ BEE KINGDOM · TOGETHER STRONGER ✦</div>
- <svg class="fc-castle-art" viewBox="0 0 600 520" role="img" aria-label="Kastil kerajaan lebah dengan taman dan pegunungan">
-  <defs>
-   <linearGradient id="fcSky" x2="0" y2="1"><stop stop-color="#1686d7"/><stop offset=".58" stop-color="#a9e6f2"/><stop offset="1" stop-color="#e6f5c8"/></linearGradient>
-   <linearGradient id="fcStone" x2="0" y2="1"><stop stop-color="#fff4c8"/><stop offset=".55" stop-color="#e9bd70"/><stop offset="1" stop-color="#b87535"/></linearGradient>
-   <linearGradient id="fcRoof" x2="0" y2="1"><stop stop-color="#6fd0f4"/><stop offset=".5" stop-color="#1768bd"/><stop offset="1" stop-color="#083a83"/></linearGradient>
-   <linearGradient id="fcGold" x2="0" y2="1"><stop stop-color="#fff2a7"/><stop offset=".5" stop-color="#f4c34c"/><stop offset="1" stop-color="#a9631d"/></linearGradient>
-   <filter id="fcShadow"><feGaussianBlur stdDeviation="7"/></filter>
-  </defs>
-  <rect width="600" height="520" fill="url(#fcSky)"/>
-  <circle cx="505" cy="70" r="38" fill="#fff6b8" opacity=".8"/>
-  <g fill="#fff" opacity=".8"><ellipse cx="90" cy="90" rx="65" ry="17"/><ellipse cx="125" cy="80" rx="39" ry="25"/><ellipse cx="455" cy="135" rx="75" ry="18"/><ellipse cx="485" cy="122" rx="38" ry="25"/></g>
-  <path d="M0 285 80 180 132 245 205 150 282 260 365 165 445 255 515 172 600 280V520H0Z" fill="#6b9e9a" opacity=".7"/>
-  <path d="M0 330 95 250 160 310 255 225 330 320 420 245 510 310 600 235V520H0Z" fill="#4c9272"/>
-  <ellipse cx="300" cy="475" rx="330" ry="80" fill="#397d46"/>
-  <path d="M245 520Q285 430 300 372Q315 430 360 520Z" fill="#e7c982"/>
-  <ellipse cx="300" cy="430" rx="174" ry="28" fill="#234e40" opacity=".2" filter="url(#fcShadow)"/>
-  <g stroke="#996020" stroke-width="5" stroke-linejoin="round">
-   <rect x="196" y="245" width="208" height="165" rx="12" fill="url(#fcStone)"/>
-   <rect x="236" y="188" width="128" height="222" rx="12" fill="url(#fcStone)"/>
-   <rect x="132" y="286" width="78" height="124" rx="10" fill="url(#fcStone)"/>
-   <rect x="390" y="286" width="78" height="124" rx="10" fill="url(#fcStone)"/>
-   <rect x="255" y="310" width="90" height="100" rx="42" fill="#8d4e22"/>
-   <path d="M255 410V352Q300 290 345 352V410Z" fill="#75401f"/>
-   <rect x="274" y="354" width="52" height="56" rx="24" fill="#f4c55b" stroke="#fff0a6"/>
-   <rect x="275" y="245" width="50" height="55" rx="24" fill="#6bc7e7" stroke="#fff5c7" stroke-width="4"/>
-   <rect x="155" y="315" width="30" height="42" rx="15" fill="#70cbed" stroke="#fff5c7" stroke-width="4"/>
-   <rect x="411" y="315" width="30" height="42" rx="15" fill="#70cbed" stroke="#fff5c7" stroke-width="4"/>
-   <rect x="270" y="210" width="60" height="30" rx="8" fill="url(#fcGold)"/>
-  </g>
-  <g stroke="#80501d" stroke-width="4" stroke-linejoin="round">
-   <path d="M118 290 171 165 224 290Z" fill="url(#fcRoof)"/><path d="M378 290 429 165 482 290Z" fill="url(#fcRoof)"/>
-   <path d="M218 196 300 65 382 196Z" fill="url(#fcRoof)"/><path d="M230 197H370" stroke="#fff0a0" stroke-width="7"/>
-   <path d="M255 210 300 128 345 210Z" fill="url(#fcRoof)"/>
-  </g>
-  <g fill="url(#fcGold)" stroke="#8e5a1c" stroke-width="3"><path d="M300 28 307 52 330 52 312 66 319 88 300 74 281 88 288 66 270 52 293 52Z"/><path d="M171 143 176 160 193 160 179 171 184 188 171 178 158 188 163 171 149 160 166 160Z"/><path d="M429 143 434 160 451 160 437 171 442 188 429 178 416 188 421 171 407 160 424 160Z"/></g>
-  <g fill="#fff" opacity=".9"><circle cx="300" cy="270" r="9"/><circle cx="170" cy="335" r="7"/><circle cx="430" cy="335" r="7"/></g>
-  <g fill="#f4c54e" stroke="#9a5b1c" stroke-width="3"><path d="M50 410q30-34 58 0l-9 31H60Z"/><path d="M490 410q30-34 58 0l-9 31h-39Z"/></g>
-  <g fill="#fff" stroke="#d5a74b" stroke-width="2"><circle cx="70" cy="455" r="10"/><circle cx="93" cy="465" r="8"/><circle cx="520" cy="455" r="10"/><circle cx="545" cy="465" r="8"/></g>
-  <g font-size="40"><text x="72" y="270">🐝</text><text x="475" y="290">🐝</text></g>
- </svg>
+ <iframe class="fc-home-3d-frame" title="Lingkungan 3D Bee Kingdom" src="bee-kingdom-3d.html?embed=1&amp;home=1" loading="eager" allow="fullscreen" tabindex="0"></iframe>
  <div class="fc-world-caption">BERANDA KOLONI · JELAJAHI KERAJAAN KITA</div>
  <button class="enter fc-enter-colony" id="enterColony" data-open="Beranda">🏠 BERANDA</button>
 </section>
