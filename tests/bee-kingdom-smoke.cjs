@@ -123,7 +123,8 @@ async function openFeature(browser, label) {
 
     // Existing guest modules remain accessible without gaining privileged roles.
     {
-      const { page } = await openApp(browser);
+      const { page, frame } = await openApp(browser);
+      await frame.locator('button[data-open="Chat Room"]').first().click();
       await page.locator("#workspace:not(.hidden)").waitFor();
       const guestModules = [
         ["kingdom", "Selamat Datang di Koloni"],
@@ -152,7 +153,8 @@ async function openFeature(browser, label) {
 
     // Verify local chat/game interactions still work in an isolated guest session.
     {
-      const { page } = await openApp(browser);
+      const { page, frame } = await openApp(browser);
+      await frame.locator('button[data-open="Chat Room"]').first().click();
       await page.locator("#workspace:not(.hidden)").waitFor();
       await page.evaluate(() => navigate("groupChat"));
       const message = "FC automated chat interaction check";
