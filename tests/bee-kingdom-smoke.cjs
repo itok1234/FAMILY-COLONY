@@ -68,7 +68,13 @@ async function openFeature(browser, label) {
     }
     const { page, frame } = await openApp(browser);
     assert.match(await frame.locator(".brand").innerText(), /FAMILY COLONY/);
-    assert.equal(await frame.locator(".fc-castle-art").count(), 1, "Illustrated Bee Kingdom castle must be visible on home");
+    // The home now uses the actual Babylon.js scene instead of the retired flat SVG castle.
+    const home3D = frame.locator("iframe.fc-home-3d-frame");
+    assert.equal(await home3D.count(), 1, "Babylon 3D world must be embedded on colony home");
+    assert.match(await home3D.getAttribute("src"), /bee-kingdom-3d\.html\?embed=1/);
+    // Welcome gate also carries the same 3D kingdom backdrop beneath the 2D controls.
+    assert.equal(await page.locator("#fcWelcomeGate iframe.fc-welcome-3d-frame").count(), 1,
+      "Babylon 3D world must be present on welcome screen");
     assert.equal(await frame.locator(".bottomnav button").count(), 6);
     assert.equal(await frame.locator('button[data-open="Dunia"]').isVisible(), true);
     assert.equal(await frame.locator('button[data-open="Karakter"]').isVisible(), true);
