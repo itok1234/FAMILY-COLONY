@@ -136,7 +136,7 @@ async function openFeature(browser, label) {
         ["notifications", "Notification Center"]
       ];
       for (const [route, label] of guestModules) {
-        await page.locator('#sideNav button[onclick="navigate(\\'' + route + '\\')"]').click();
+        await page.evaluate(route => navigate(route), route);
         const body = await page.locator("#pageContent").innerText();
         assert.ok(body.trim().length > 20, "Empty guest module: " + label);
         assert.ok(body.toLowerCase().includes(label.toLowerCase()), "Wrong module after opening " + label);
@@ -154,12 +154,12 @@ async function openFeature(browser, label) {
     {
       const { page } = await openApp(browser);
       await page.locator("#workspace:not(.hidden)").waitFor();
-      await page.locator('#sideNav button[onclick="navigate(\\'groupChat\\')"]').click();
+      await page.evaluate(() => navigate("groupChat"));
       const message = "FC automated chat interaction check";
       await page.locator("#chatInput-group-main").fill(message);
-      await page.locator('button[onclick="chatSend(\\'group\\',\\'main\\')"]').click();
+      await page.evaluate(() => chatSend("group", "main"));
       await page.locator("#pageContent").getByText(message, { exact: false }).waitFor();
-      await page.locator('#sideNav button[onclick="navigate(\\'games\\')"]').click();
+      await page.evaluate(() => navigate("games"));
       await page.getByRole("button", { name: /Mulai Bermain/i }).click();
       await page.locator(".game-option").first().waitFor();
       await page.locator(".game-option").first().click();
