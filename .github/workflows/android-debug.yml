@@ -131,11 +131,11 @@ jobs:
           home = (assets / "bee-kingdom-home.html").read_text(encoding="utf-8")
           if 'src="world.html"' in home:
               raise SystemExit("Broken world.html reference remains in active Bee Kingdom home.")
-          for marker in ['world-3d-frame', 'bee-kingdom-3d.html?embed=1', 'Community Chat House', 'Colony Hall', 'Arcade Mini Game', 'Music House', 'beeDevGate']:
+          for marker in ['fc-castle-art', 'Dunia', 'Karakter', 'Mini Game', 'Sosial', 'beeDevGate']:
               if marker not in home:
                   raise SystemExit("Active Bee Kingdom home is missing: " + marker)
-          if re.search(r"""<svg[^>]*class=["']world-art["'][^>]*>""", home, flags=re.I):
-              raise SystemExit("Legacy SVG homepage artwork must not ship; Babylon.js world is the active scene.")
+          if "'Dunia':'kingdom3d'" not in home or "window.location.href='bee-kingdom-3d.html'" not in home:
+              raise SystemExit("Dunia button must open the standalone Babylon.js kingdom scene.")
           world3d = (assets / "bee-kingdom-3d.html").read_text(encoding="utf-8")
           world3d_js = (assets / "bee-kingdom-3d.js").read_text(encoding="utf-8")
           for marker in ['id="renderCanvas"', 'babylon.js', 'bee-kingdom-3d.js']:
