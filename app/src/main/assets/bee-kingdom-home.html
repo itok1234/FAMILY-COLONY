@@ -180,6 +180,11 @@ html,body{background:#1c6eae}
 
 
 .fc-login-shortcut{width:34px;height:34px;flex:none;border:2px solid #fff0a5;border-radius:50%;background:linear-gradient(145deg,#fff1a4,#e9ad35);color:#17375e;font-size:18px;box-shadow:0 3px 0 #8e5a1b,0 5px 9px #14395a55}
+
+/* Validation fixes from Android 11 screenshot review. */
+.world-label{top:11%!important}
+.fc-enter-colony{min-width:180px;letter-spacing:.04em}
+@media(max-width:380px){.fc-game-header .brand strong{font-size:clamp(14px,4vw,19px)}.fc-wallet button{gap:3px}.fc-login-shortcut{width:30px;height:30px}}
 </style></head><body><main class="app" id="app">
 <header class="topbar fc-game-header">
  <button class="crest" id="beeDevGate" aria-label="Logo lebah FAMILY COLONY — ketuk 5 kali untuk Developer" title="Ketuk logo 5 kali untuk Developer">🐝</button>
@@ -189,7 +194,7 @@ html,body{background:#1c6eae}
 </header>
 <section class="profile">
  <div class="avatar" id="memberAvatar">👑</div>
- <div class="welcome">Welcome Back,<b id="memberName">Tamu Koloni</b><small id="memberRole">TAMU · AKSES UMUM</small></div>
+ <div class="welcome">Selamat Datang,<b id="memberName">Tamu Koloni</b><small id="memberRole">TAMU · AKSES UMUM</small></div>
  <div class="total">👥 TOTAL ANGGOTA<strong id="memberTotal">—</strong><div class="total-stats"><span id="memberActive">—<small>Aktif</small></span><span id="memberRate">—<small>Aktivitas</small></span><span>👑<small>Koloni</small></span></div></div>
 </section>
 <section class="world fc-storybook-world" aria-label="Ilustrasi kerajaan lebah FAMILY COLONY">
@@ -236,7 +241,7 @@ html,body{background:#1c6eae}
   <g font-size="40"><text x="72" y="270">🐝</text><text x="475" y="290">🐝</text></g>
  </svg>
  <div class="fc-world-caption">SELAMAT DATANG DI KERAJAAN KITA</div>
- <button class="enter fc-enter-colony" id="enterColony" data-open="Masuk Koloni">👑 MASUK KOLONI</button>
+ <button class="enter fc-enter-colony" id="enterColony" data-open="Beranda">🏠 BERANDA</button>
 </section>
 <section class="lower fc-home-lower">
  <div class="announcement"><span class="announce-icon">📣</span><div class="announce-copy"><b>Pengumuman Koloni</b><small id="latestAnnouncement">Selamat datang di Family Colony, mari tumbuh bersama!</small></div><button data-open="Pengumuman">DETAIL ›</button></div>
