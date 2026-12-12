@@ -72,8 +72,8 @@ async function openFeature(browser, label) {
     assert.equal(await frame.locator(".bottomnav button").count(), 6);
     assert.equal(await frame.locator('button[data-open="Dunia"]').isVisible(), true);
     assert.equal(await frame.locator('button[data-open="Karakter"]').isVisible(), true);
-    assert.equal(await frame.locator('button[data-open="Mini Game Center"]').isVisible(), true);
-    assert.equal(await frame.locator('button[data-open="Sosial"]').isVisible(), true);
+    assert.equal(await frame.locator('button[data-open="Mini Game Center"]').first().isVisible(), true);
+    assert.equal(await frame.locator('button[data-open="Sosial"]').first().isVisible(), true);
     assert.equal(await page.locator("#developerGate").isVisible(), false);
 
     // Member login and Developer access remain separate; Developer is still protected by the 6-digit server PIN flow.
