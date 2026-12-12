@@ -178,11 +178,14 @@ html,body{background:#1c6eae}
 @media(max-height:680px){.world.fc-storybook-world{top:145px;bottom:190px}.fc-home-lower{bottom:60px}.fc-home-lower .announcement{height:36px}.fc-feature{min-height:40px}.fc-bottomnav{height:60px}}
 @media(max-width:370px){.fc-game-header{padding-inline:7px}.fc-wallet{min-width:39%;gap:4px}.fc-wallet button{height:26px}.fc-feature{gap:4px}.total{min-width:105px}}
 
+
+.fc-login-shortcut{width:34px;height:34px;flex:none;border:2px solid #fff0a5;border-radius:50%;background:linear-gradient(145deg,#fff1a4,#e9ad35);color:#17375e;font-size:18px;box-shadow:0 3px 0 #8e5a1b,0 5px 9px #14395a55}
 </style></head><body><main class="app" id="app">
 <header class="topbar fc-game-header">
  <button class="crest" id="beeDevGate" aria-label="Logo lebah FAMILY COLONY — ketuk 5 kali untuk Developer" title="Ketuk logo 5 kali untuk Developer">🐝</button>
  <div class="brand"><strong>FAMILY COLONY</strong><small>👑 BEE KINGDOM</small></div>
  <div class="fc-wallet"><button data-open="Royal Koin Emas" aria-label="Royal Koin Emas"><span>🪙</span><b id="goldBalance">—</b><i>+</i></button><button data-open="Royal Koin Biru" aria-label="Royal Koin Biru"><span>💎</span><b id="blueBalance">—</b><i>+</i></button></div>
+ <button class="fc-login-shortcut" data-open="Login Anggota" aria-label="Login Anggota" title="Login Anggota">👤</button>
 </header>
 <section class="profile">
  <div class="avatar" id="memberAvatar">👑</div>
@@ -256,7 +259,7 @@ html,body{background:#1c6eae}
  const routes={
   'Beranda':'world','Komunitas':'groupChat','Prestasi':'achievementCenter',
   'Ranking':'economy','Reward':'dailyMission','Lainnya':'settings',
-  'Notifikasi':'notifications','Pengaturan':'settings','Logout':'logout','Login Anggota':'memberLogin',
+  'Notifikasi':'notifications','Pengaturan':'settings','Logout':'logout','Login Anggota':'memberLogin','Royal Koin Emas':'economy','Royal Koin Biru':'economy',
   'Pengumuman':'notifications','Masuk Koloni':'kingdom3d',
   'Mini Game Center':'games','Store':'store','Event Spesial':'specialMission',
   'Member Area':'profile','Profil':'profile','Chat Room':'groupChat','Music Hall':'music','Community Chat House':'groupChat',
