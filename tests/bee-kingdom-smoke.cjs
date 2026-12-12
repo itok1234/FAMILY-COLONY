@@ -42,7 +42,7 @@ async function openApp(browser, seedStore = null) {
 
 async function openFeature(browser, label) {
   const { page, frame } = await openApp(browser);
-  await frame.locator('button[data-open="' + label + '"]').click();
+  await frame.locator('button[data-open="' + label + '"]').first().click();
   await page.locator("#workspace:not(.hidden)").waitFor();
   assert.equal(await page.locator("#topUser").innerText(), "Tamu Koloni · Tamu");
   await page.close();
