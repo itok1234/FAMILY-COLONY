@@ -3,23 +3,7 @@ const { chromium } = require("playwright");
 (async()=>{
  const browser=await chromium.launch({headless:true,args:["--use-gl=angle","--use-angle=swiftshader","--enable-webgl","--ignore-gpu-blocklist"]});
  try{
-  const shell=await browser.newPage({viewport:{width:390,height:844}});
-  await shell.goto("http://127.0.0.1:4173/app/src/main/assets/index.html",{waitUntil:"domcontentloaded"});
-  const home=shell.frameLocator("iframe.bee-home-frame");
-  await home.locator(".tag-hall").click();
-  await home.locator("#title").waitFor({state:"visible",timeout:15000});
-  assert.equal(await home.locator("#title").innerText(),"🐝 BEE KINGDOM 3D","Beranda entry must open the Babylon scene");
-  await home.locator("#status").waitFor();
-  await shell.frameLocator("iframe.bee-home-frame").locator("#backHome").click();
-  const homeFrame=shell.frameLocator("iframe.bee-home-frame");
-  await homeFrame.locator("iframe.world-3d-frame").waitFor({state:"visible"});
-  await homeFrame.frameLocator("iframe.world-3d-frame").locator("#renderCanvas").waitFor({state:"visible"});
-  const embeddedHud=homeFrame.frameLocator("iframe.world-3d-frame");
-  const embeddedPanels=await embeddedHud.locator("body").evaluate(()=>({pet:getComputedStyle(document.querySelector("#petPanel")).display,avatar:getComputedStyle(document.querySelector("#avatarPanel")).display}));
-  assert.equal(embeddedPanels.pet,"none","Pet progression/editor panel must not cover the home kingdom viewport.");
-  assert.equal(embeddedPanels.avatar,"none","Avatar customization controls must not cover the home kingdom viewport.");
-  assert.equal(await homeFrame.locator(".world").getAttribute("data-render-mode"),"3d","Home must return to the active Babylon 3D renderer");
-  await shell.close();
+  // The illustrated Beranda is a separate screen; Babylon runs as the explorable Dunia page.
   const page=await browser.newPage({viewport:{width:412,height:915},deviceScaleFactor:1});
   const errors=[],requests=[];page.on("pageerror",e=>errors.push(e.message));page.on("request",r=>requests.push(r.url()));
   await page.goto("http://127.0.0.1:4173/app/src/main/assets/bee-kingdom-3d.html",{waitUntil:"load"});
