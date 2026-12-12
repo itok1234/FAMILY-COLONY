@@ -136,38 +136,116 @@ body{background:linear-gradient(180deg,#6ec2e8 0%,#d8f2f3 48%,#74b76b 100%);colo
 .dialog button{background:linear-gradient(145deg,#fff0a5,#e9ad36);color:#17375d;box-shadow:0 4px 0 #99631d}
 .dialog button.secondary{background:linear-gradient(145deg,#2b78a9,#174477);color:#fff4d1}
 
+
+/* FAMILY COLONY STORYBOOK HOME — rebuilt to match the supplied colorful kingdom reference. */
+html,body{background:#1c6eae}
+.app{max-width:760px;background:linear-gradient(180deg,#0c65ad,#a6dce4 46%,#4d914c 100%);box-shadow:0 0 55px #08264b88}
+.fc-game-header{height:clamp(70px,10dvh,94px);padding:7px 10px;background:linear-gradient(105deg,#0d4b8d,#167db5 62%,#0a477f);border-bottom:3px solid #f8d77b}
+.fc-game-header .crest{border-radius:50%;font-size:clamp(28px,5dvh,42px);box-shadow:0 0 0 3px #fff0a4,0 5px 12px #12395f88}
+.fc-game-header .brand strong{font-size:clamp(15px,4.2vw,24px);color:#fff0b4;text-shadow:0 3px 3px #633d18}
+.fc-game-header .brand small{font-size:clamp(7px,1.8vw,10px);color:#ffdf86}
+.fc-wallet{display:grid;gap:5px;min-width:36%;max-width:48%}
+.fc-wallet button{display:flex;align-items:center;gap:5px;height:29px;padding:2px 6px;border:1px solid #fff0a4;border-radius:20px;background:linear-gradient(100deg,#fff0a4,#e8b13a 75%,#b87320);color:#18375d;box-shadow:0 3px 0 #88561b,0 5px 9px #14395a55;font-size:clamp(9px,2.4vw,12px)}
+.fc-wallet button span{font-size:17px}.fc-wallet button b{flex:1;text-align:right;font-variant-numeric:tabular-nums}.fc-wallet button i{font-style:normal;font-size:18px;font-weight:1000;border-radius:50%;width:22px;height:22px;background:#164b86;color:#fff;line-height:22px}
+.profile{margin:7px 10px 0;min-height:clamp(58px,8.5dvh,78px);padding:6px 9px;background:linear-gradient(105deg,#fff9e8f5,#e2f4fff5 70%,#fff0c5f5);border:2px solid #f5d37a;box-shadow:0 5px 0 #98601d33,0 9px 18px #17395b55}
+.avatar{border:3px solid #fff0a5;box-shadow:0 0 0 2px #a56b24,0 3px 9px #17395b55}
+.welcome{color:#365577}.welcome b{color:#173d70;text-shadow:none}.welcome small{color:#55718d}
+.total{background:linear-gradient(145deg,#fff4b9,#f2c24f 72%,#d88d28);border:2px solid #fff0a5;box-shadow:inset 0 2px 6px #fff9,0 4px 0 #98601d,0 7px 12px #17395b44}
+.total-stats span{color:#18366b}
+.world.fc-storybook-world{top:clamp(145px,20dvh,182px);bottom:clamp(202px,28dvh,246px);min-height:230px;border-top:2px solid #fff0a5;border-bottom:2px solid #fff0a5;overflow:hidden;background:linear-gradient(180deg,#1b8bd0,#b5e8e8 48%,#6db36b 76%,#2d7043)}
+.fc-storybook-world:before{z-index:1;background:linear-gradient(180deg,#fff3,transparent 38%,#123d2c22 100%);pointer-events:none}
+.fc-storybook-world:after{content:"";position:absolute;z-index:1;inset:45% 0 0;background:linear-gradient(180deg,transparent,#245c3740);pointer-events:none}
+.world-sky-glow{position:absolute;inset:0;background:radial-gradient(circle at 80% 14%,#fff9 0 2px,transparent 4px),radial-gradient(circle at 17% 20%,#fff9 0 2px,transparent 4px);background-size:100px 90px;z-index:0}
+.fc-castle-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;filter:drop-shadow(0 8px 9px #143e3a66) saturate(1.12)}
+.world-label{top:4%;z-index:3;padding:5px 12px;background:linear-gradient(145deg,#fff2bfed,#e8b74aeb);color:#17385e;border:2px solid #fff0a5;box-shadow:0 4px 0 #97611d55,0 7px 13px #17395b55;text-shadow:0 1px #fff}
+.fc-world-caption{position:absolute;z-index:3;left:50%;top:73%;transform:translateX(-50%);width:max-content;max-width:90%;padding:5px 10px;border:1px solid #fff0a5;border-radius:99px;background:#124c39dd;color:#fff4c7;font-size:clamp(8px,2vw,10px);font-weight:1000;letter-spacing:.08em;text-shadow:0 2px 2px #123}
+.fc-enter-colony{z-index:4;bottom:4%;padding:10px 24px;border:2px solid #fff3b2;border-radius:18px;background:linear-gradient(145deg,#fff1a4,#edb83e 62%,#b96e16);color:#18375d;box-shadow:0 5px 0 #85521c,0 9px 16px #1239,inset 0 2px 5px #fff8;font-size:clamp(12px,3vw,15px)}
+.fc-home-lower{bottom:clamp(65px,9.3dvh,84px);padding:0 9px 6px;background:linear-gradient(180deg,transparent,#2b7045c9 17%,#174b3af7 100%)}
+.fc-home-lower .announcement{height:clamp(34px,5.2dvh,46px);padding:4px 8px;border:1px solid #f5d37a;border-radius:12px;background:linear-gradient(100deg,#fff9e9f5,#e0f4fff5);box-shadow:0 4px 0 #8e612333,0 7px 13px #17395b44;color:#18375d}
+.fc-home-lower .announce-icon{font-size:19px}.fc-home-lower .announce-copy b{font-size:clamp(9px,2.4vw,12px);color:#1c568b}.fc-home-lower .announce-copy small{font-size:clamp(7px,1.8vw,9px);color:#526d87}
+.fc-home-lower .announcement button{padding:5px 8px;font-size:8px}
+.fc-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:6px}
+.fc-feature{min-height:clamp(42px,6.8dvh,56px);padding:4px 6px;flex-direction:row;justify-content:center;gap:7px;border:2px solid #fff0a5;border-radius:14px;color:#18375d;font-size:clamp(9px,2.5vw,12px);text-shadow:0 1px #fff;box-shadow:0 4px 0 #81551f,0 7px 11px #1237,inset 0 2px 4px #fff}
+.fc-feature span{font-size:clamp(21px,4.8vw,29px)}
+.fc-feature.blue{background:linear-gradient(145deg,#c9ecff,#398bd0)}
+.fc-feature.gold{background:linear-gradient(145deg,#fff0a9,#e7a92e)}
+.fc-feature.green{background:linear-gradient(145deg,#d9f6a6,#65b64e)}
+.fc-feature.purple{background:linear-gradient(145deg,#f1d5ff,#a26bd0)}
+.fc-bottomnav{height:clamp(64px,9.3dvh,82px);grid-template-columns:repeat(6,1fr);padding:4px 5px max(4px,env(safe-area-inset-bottom));background:linear-gradient(105deg,#07356e,#155d99 55%,#0b3b73);border:2px solid #f5d37a;border-bottom:0;border-radius:17px 17px 0 0;box-shadow:0 -5px 18px #0008}
+.fc-bottomnav button{font-size:clamp(7px,1.9vw,9px);color:#fff5d5}
+.fc-bottomnav button span{font-size:clamp(18px,4.2vw,24px)}
+.fc-bottomnav button.active{background:linear-gradient(145deg,#fff0a5,#e9ad35 68%,#b8751d);color:#15264a;border:1px solid #fff0a8}
+@media(max-height:680px){.world.fc-storybook-world{top:145px;bottom:190px}.fc-home-lower{bottom:60px}.fc-home-lower .announcement{height:36px}.fc-feature{min-height:40px}.fc-bottomnav{height:60px}}
+@media(max-width:370px){.fc-game-header{padding-inline:7px}.fc-wallet{min-width:39%;gap:4px}.fc-wallet button{height:26px}.fc-feature{gap:4px}.total{min-width:105px}}
+
 </style></head><body><main class="app" id="app">
-<header class="topbar">
- <button class="crest" id="beeDevGate" aria-label="Logo lebah FAMILY COLONY — ketuk 5 kali untuk Developer">🐝</button>
- <div class="brand"><strong>FAMILY COLONY</strong><small>👑 BEE KINGDOM · TOGETHER STRONGER</small></div>
- <div class="head-actions"><button data-open="Login Anggota" aria-label="Login Anggota" title="Login Anggota">👤</button><button data-open="Notifikasi" aria-label="Notifikasi">🔔</button><button data-open="Pengaturan" aria-label="Pengaturan">⚙️</button><button data-open="Logout" aria-label="Keluar">⏻</button></div>
+<header class="topbar fc-game-header">
+ <button class="crest" id="beeDevGate" aria-label="Logo lebah FAMILY COLONY — ketuk 5 kali untuk Developer" title="Ketuk logo 5 kali untuk Developer">🐝</button>
+ <div class="brand"><strong>FAMILY COLONY</strong><small>👑 BEE KINGDOM</small></div>
+ <div class="fc-wallet"><button data-open="Royal Koin Emas" aria-label="Royal Koin Emas"><span>🪙</span><b id="goldBalance">—</b><i>+</i></button><button data-open="Royal Koin Biru" aria-label="Royal Koin Biru"><span>💎</span><b id="blueBalance">—</b><i>+</i></button></div>
 </header>
 <section class="profile">
  <div class="avatar" id="memberAvatar">👑</div>
  <div class="welcome">Welcome Back,<b id="memberName">Tamu Koloni</b><small id="memberRole">TAMU · AKSES UMUM</small></div>
  <div class="total">👥 TOTAL ANGGOTA<strong id="memberTotal">—</strong><div class="total-stats"><span id="memberActive">—<small>Aktif</small></span><span id="memberRate">—<small>Aktivitas</small></span><span>👑<small>Koloni</small></span></div></div>
 </section>
-<section class="world" data-render-mode="3d" aria-label="Pemandangan 2.5D kerajaan Family Colony">
- <div class="world-label">✦ UNITY EMPIRE · BEE KINGDOM ✦</div>
- <iframe class="world-3d-frame" src="bee-kingdom-3d.html?embed=1" title="Kerajaan FAMILY COLONY 3D" loading="eager"></iframe>
- 
- 
-
- <button type="button" class="building-tag tag-chat" data-open="Community Chat House" aria-label="Buka Community Chat House">💬 COMMUNITY<br>CHAT HOUSE</button><button type="button" class="building-tag tag-hall" data-open="Colony Hall" aria-label="Buka Colony Hall">👑 COLONY HALL</button><button type="button" class="building-tag tag-arcade" data-open="Arcade Mini Game" aria-label="Buka Arcade Mini Game">🎮 ARCADE<br>MINI GAME</button><button type="button" class="building-tag tag-music" data-open="Music House" aria-label="Buka Music House">♫ MUSIC HOUSE</button>
- <button class="enter" id="enterColony" data-open="Member Area">👤 AREA ANGGOTA</button>
+<section class="world fc-storybook-world" aria-label="Ilustrasi kerajaan lebah FAMILY COLONY">
+ <div class="world-sky-glow"></div>
+ <div class="world-label">✦ BEE KINGDOM · TOGETHER STRONGER ✦</div>
+ <svg class="fc-castle-art" viewBox="0 0 600 520" role="img" aria-label="Kastil kerajaan lebah dengan taman dan pegunungan">
+  <defs>
+   <linearGradient id="fcSky" x2="0" y2="1"><stop stop-color="#1686d7"/><stop offset=".58" stop-color="#a9e6f2"/><stop offset="1" stop-color="#e6f5c8"/></linearGradient>
+   <linearGradient id="fcStone" x2="0" y2="1"><stop stop-color="#fff4c8"/><stop offset=".55" stop-color="#e9bd70"/><stop offset="1" stop-color="#b87535"/></linearGradient>
+   <linearGradient id="fcRoof" x2="0" y2="1"><stop stop-color="#6fd0f4"/><stop offset=".5" stop-color="#1768bd"/><stop offset="1" stop-color="#083a83"/></linearGradient>
+   <linearGradient id="fcGold" x2="0" y2="1"><stop stop-color="#fff2a7"/><stop offset=".5" stop-color="#f4c34c"/><stop offset="1" stop-color="#a9631d"/></linearGradient>
+   <filter id="fcShadow"><feGaussianBlur stdDeviation="7"/></filter>
+  </defs>
+  <rect width="600" height="520" fill="url(#fcSky)"/>
+  <circle cx="505" cy="70" r="38" fill="#fff6b8" opacity=".8"/>
+  <g fill="#fff" opacity=".8"><ellipse cx="90" cy="90" rx="65" ry="17"/><ellipse cx="125" cy="80" rx="39" ry="25"/><ellipse cx="455" cy="135" rx="75" ry="18"/><ellipse cx="485" cy="122" rx="38" ry="25"/></g>
+  <path d="M0 285 80 180 132 245 205 150 282 260 365 165 445 255 515 172 600 280V520H0Z" fill="#6b9e9a" opacity=".7"/>
+  <path d="M0 330 95 250 160 310 255 225 330 320 420 245 510 310 600 235V520H0Z" fill="#4c9272"/>
+  <ellipse cx="300" cy="475" rx="330" ry="80" fill="#397d46"/>
+  <path d="M245 520Q285 430 300 372Q315 430 360 520Z" fill="#e7c982"/>
+  <ellipse cx="300" cy="430" rx="174" ry="28" fill="#234e40" opacity=".2" filter="url(#fcShadow)"/>
+  <g stroke="#996020" stroke-width="5" stroke-linejoin="round">
+   <rect x="196" y="245" width="208" height="165" rx="12" fill="url(#fcStone)"/>
+   <rect x="236" y="188" width="128" height="222" rx="12" fill="url(#fcStone)"/>
+   <rect x="132" y="286" width="78" height="124" rx="10" fill="url(#fcStone)"/>
+   <rect x="390" y="286" width="78" height="124" rx="10" fill="url(#fcStone)"/>
+   <rect x="255" y="310" width="90" height="100" rx="42" fill="#8d4e22"/>
+   <path d="M255 410V352Q300 290 345 352V410Z" fill="#75401f"/>
+   <rect x="274" y="354" width="52" height="56" rx="24" fill="#f4c55b" stroke="#fff0a6"/>
+   <rect x="275" y="245" width="50" height="55" rx="24" fill="#6bc7e7" stroke="#fff5c7" stroke-width="4"/>
+   <rect x="155" y="315" width="30" height="42" rx="15" fill="#70cbed" stroke="#fff5c7" stroke-width="4"/>
+   <rect x="411" y="315" width="30" height="42" rx="15" fill="#70cbed" stroke="#fff5c7" stroke-width="4"/>
+   <rect x="270" y="210" width="60" height="30" rx="8" fill="url(#fcGold)"/>
+  </g>
+  <g stroke="#80501d" stroke-width="4" stroke-linejoin="round">
+   <path d="M118 290 171 165 224 290Z" fill="url(#fcRoof)"/><path d="M378 290 429 165 482 290Z" fill="url(#fcRoof)"/>
+   <path d="M218 196 300 65 382 196Z" fill="url(#fcRoof)"/><path d="M230 197H370" stroke="#fff0a0" stroke-width="7"/>
+   <path d="M255 210 300 128 345 210Z" fill="url(#fcRoof)"/>
+  </g>
+  <g fill="url(#fcGold)" stroke="#8e5a1c" stroke-width="3"><path d="M300 28 307 52 330 52 312 66 319 88 300 74 281 88 288 66 270 52 293 52Z"/><path d="M171 143 176 160 193 160 179 171 184 188 171 178 158 188 163 171 149 160 166 160Z"/><path d="M429 143 434 160 451 160 437 171 442 188 429 178 416 188 421 171 407 160 424 160Z"/></g>
+  <g fill="#fff" opacity=".9"><circle cx="300" cy="270" r="9"/><circle cx="170" cy="335" r="7"/><circle cx="430" cy="335" r="7"/></g>
+  <g fill="#f4c54e" stroke="#9a5b1c" stroke-width="3"><path d="M50 410q30-34 58 0l-9 31H60Z"/><path d="M490 410q30-34 58 0l-9 31h-39Z"/></g>
+  <g fill="#fff" stroke="#d5a74b" stroke-width="2"><circle cx="70" cy="455" r="10"/><circle cx="93" cy="465" r="8"/><circle cx="520" cy="455" r="10"/><circle cx="545" cy="465" r="8"/></g>
+  <g font-size="40"><text x="72" y="270">🐝</text><text x="475" y="290">🐝</text></g>
+ </svg>
+ <div class="fc-world-caption">SELAMAT DATANG DI KERAJAAN KITA</div>
+ <button class="enter fc-enter-colony" id="enterColony" data-open="Masuk Koloni">👑 MASUK KOLONI</button>
 </section>
-<section class="lower">
- <div class="announcement"><span class="announce-icon">📣</span><div class="announce-copy"><b>Pengumuman Terbaru</b><small id="latestAnnouncement">Selamat datang di Family Colony, mari tumbuh bersama!</small></div><button data-open="Pengumuman">Lihat Detail ›</button></div>
- <div class="shortcuts">
-  <button class="shortcut" data-open="Member Area"><span>👤</span>Area Anggota</button>
-  <button class="shortcut" data-open="Mini Game Center"><span>🏆</span>Mini Game Center</button>
-  <button class="shortcut" data-open="Store"><span>🛒</span>Store</button>
-  <button class="shortcut" data-open="Event Spesial"><span>🎁</span>Event Spesial</button>
-  <button class="shortcut" data-open="Member Area"><span>🌟</span>Member Area</button>
+<section class="lower fc-home-lower">
+ <div class="announcement"><span class="announce-icon">📣</span><div class="announce-copy"><b>Pengumuman Koloni</b><small id="latestAnnouncement">Selamat datang di Family Colony, mari tumbuh bersama!</small></div><button data-open="Pengumuman">DETAIL ›</button></div>
+ <div class="shortcuts fc-feature-grid">
+  <button class="shortcut fc-feature blue" data-open="Mini Game Center"><span>🎮</span>Mini Game</button>
+  <button class="shortcut fc-feature gold" data-open="Masuk Koloni"><span>🏰</span>Masuk Koloni</button>
+  <button class="shortcut fc-feature green" data-open="Chat Room"><span>💬</span>Chat Room</button>
+  <button class="shortcut fc-feature purple" data-open="Music Hall"><span>🎵</span>Music Hall</button>
  </div>
 </section>
-<nav class="bottomnav" aria-label="Navigasi utama">
- <button class="active" data-open="Beranda"><span>🏠</span>Beranda</button><button data-open="Komunitas"><span>👥</span>Komunitas</button><button data-open="Prestasi"><span>🏆</span>Prestasi</button><button data-open="Ranking"><span>👑</span>Ranking</button><button data-open="Reward"><span>🎁</span>Reward</button><button data-open="Lainnya"><span>▦</span>Lainnya</button>
+<nav class="bottomnav fc-bottomnav" aria-label="Navigasi utama">
+ <button class="active" data-open="Beranda"><span>🏠</span>Beranda</button><button data-open="Chat Room"><span>💬</span>Chat</button><button data-open="Mini Game Center"><span>🎮</span>Mini Game</button><button data-open="Music Hall"><span>🎵</span>Musik</button><button data-open="Profil"><span>👤</span>Profil</button><button data-open="Pengaturan"><span>⚙️</span>Pengaturan</button>
 </nav>
 <div id="overlay" role="dialog" aria-modal="true" aria-labelledby="dialogTitle"><div class="dialog"><h2 id="dialogTitle">FAMILY COLONY</h2><p id="dialogText"></p><div class="dialog-actions"><button class="secondary" id="closeDialog">Kembali</button></div></div></div>
 </main><script>
@@ -179,9 +257,9 @@ body{background:linear-gradient(180deg,#6ec2e8 0%,#d8f2f3 48%,#74b76b 100%);colo
   'Beranda':'world','Komunitas':'groupChat','Prestasi':'achievementCenter',
   'Ranking':'economy','Reward':'dailyMission','Lainnya':'settings',
   'Notifikasi':'notifications','Pengaturan':'settings','Logout':'logout','Login Anggota':'memberLogin',
-  'Pengumuman':'notifications','Masuk Koloni':'profile',
+  'Pengumuman':'notifications','Masuk Koloni':'kingdom3d',
   'Mini Game Center':'games','Store':'store','Event Spesial':'specialMission',
-  'Member Area':'profile','Community Chat House':'groupChat',
+  'Member Area':'profile','Profil':'profile','Chat Room':'groupChat','Music Hall':'music','Community Chat House':'groupChat',
   'Arcade Mini Game':'games','Music House':'music','Colony Hall':'kingdom3d'
  };
  const sync=(data={})=>{
